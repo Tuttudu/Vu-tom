@@ -1,5 +1,7 @@
 # Kiem tra choi nhieu vu: mo ban luu cu, tat han trinh duyet roi mo lai o tung buoc nghi vu, tien va do mang sang vu sau, anh chup.
-import json,os,sys,tempfile
+import json,os,sys,tempfile,threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parent.parent;SHOTS=ROOT/'tools'/'shots';SHOTS.mkdir(exist_ok=True)
@@ -68,7 +70,24 @@ with sync_playwright() as p:
         ctx.close()
     if PHAN=='luu':print('Loi:',errs or 'khong co');raise SystemExit(1 if errs else 0)
     # so sai de benh hon that: cung hat giong
-    b=p.chromium.launch(**kw);q=b.new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.goto(PAGE,wait_until='domcontentloaded')
+    b=p.chromium.launch(**kw)
+    # che do thu: chi hien tren localhost, hai nut ra dung kieu ao
+    class Im(SimpleHTTPRequestHandler):
+        def log_message(self,*a):pass
+    mc=ThreadingHTTPServer(('0.0.0.0',0),partial(Im,directory=str(ROOT)));threading.Thread(target=mc.serve_forever,daemon=True).start();cong=mc.server_address[1]
+    for dc in(PAGE,f'http://127.0.0.2:{cong}/'):
+        q=b.new_context().new_page();q.goto(dc,wait_until='domcontentloaded');q.evaluate("()=>{S=newGame(60);tamDung()}");ok(not q.locator('.thu').count() and 'Thử' not in q.inner_text('#dopts'),dc+': khong phai localhost ma hien nut thu')
+    for tot,ten in((1,'tốt'),(0,'lỗ')):
+        q=b.new_context(viewport={'width':360,'height':740}).new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.goto(f'http://localhost:{cong}/',wait_until='domcontentloaded')
+        q.screenshot(path=str(SHOTS/'thu-tua-dt.png'));q.click(f'.thu:has-text("{ten}")');kq=[]
+        for i in range(8): # lan sau bam trong bang Tam dung, tien khong duoc cong don qua cac lan nhay
+            if i:q.evaluate("()=>{S.trai.fans=2;S.trai.dauTu=S.dauTu=0;tamDung()}");q.locator('#dopts button',has_text=f'ao nuôi {ten}').click()
+            s=q.evaluate('()=>S');loi=q.evaluate("()=>{const c=JSON.parse(JSON.stringify(S));sell(c,1);return profit(c)}");kq.append(round(loi))
+            ok(s['day']==28 and s['h']<6.2 and not s['sick'] and (loi>20 if tot else loi<-10),f"thu ao {ten}: ngay {s['day']}, benh {s['sick']}, loi {loi:.0f}")
+        print(f'Che do thu, ao nuoi {ten}: ban het duoc loi lo',kq)
+        q.evaluate("()=>{S=newGame(120);tamDung()}");q.wait_for_timeout(100);q.screenshot(path=str(SHOTS/'thu-tam-dung-dt.png'));q.locator('#dopts button',has_text=f'ao nuôi {ten}').click()
+        t=q.evaluate('()=>S.trai');ok(gan(t['money'],q.evaluate('VON+profit(S)-S.dauTu')),'thu: tien khong khop so');q.evaluate('keoLuoi()');q.click('#dopts button');ok(('Lời' if tot else 'Lỗ') in q.inner_text('.hai'),'thu: tong ket sai')
+    mc.shutdown();q=b.new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.goto(PAGE,wait_until='domcontentloaded')
     r=q.evaluate('''()=>['ky','so'].map(k=>{let c=0;for(let i=0;i<3000;i++){const s=newGame(120,moiTrai(),k);for(s.day=6;s.day<30&&s.sick!='dom';){s.health=90;s.n=1e5;s.neighbor=0;s.sick=null;s.h=23;night(s)}c+=s.sick=='dom'}return c/3000})''')
     print('Ty le vu dinh dom trang, cai tao ky / so sai:',r);ok(r[1]>r[0]+.08,'so sai khong de benh hon')
     # anh cac man nghi vu: vu loi, vu lo; may tinh va dien thoai 360

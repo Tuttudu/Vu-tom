@@ -16,7 +16,7 @@ function bieuDo(){const d=$('dextra'),W=Math.min(d.clientWidth,680),H=190,L=38,B
   `<text x="0" y="${top+6}">size</text><path class="truc" d="M${L} ${Y(0)}H${W-10}"/><path class="mt" d="${duong(MUC_TIEU)}"/><path class="ao" d="${duong(S.hist)}"/><rect x="${X(n1)-5}" y="${Y(w1)-5}" width="10" height="10"/></svg><div>Sáng nay size <b>${num(1000/w1)}</b>, mục tiêu ${num(1000/mt)}: ${k<.93?'đang chậm hơn':k>1.07?'đang lớn nhanh hơn':'đang theo kịp'}.</div></div>`}
 const mark=()=>opts.forEach((b,i)=>b.classList.toggle('sel',i==si));
 function tamDung(){if(!S||S.over||open||busy)return;
- say('Tạm dừng','Đồng hồ đang đứng. Bấm P hoặc Chơi tiếp để quay lại ao, hoặc chọn tốc độ:',[['Chơi tiếp'],...Object.keys(GIAY_MOI_GIO).map(k=>[TEN_NHIP[k]+(k==nhip?' · đang chọn':''),()=>{datNhip(k);tamDung()},`1 giờ trong game = ${GIAY_MOI_GIO[k]} giây`])],null,0,1);
+ say('Tạm dừng','Đồng hồ đang đứng. Bấm P hoặc Chơi tiếp để quay lại ao, hoặc chọn tốc độ:',[['Chơi tiếp'],...Object.keys(GIAY_MOI_GIO).map(k=>[TEN_NHIP[k]+(k==nhip?' · đang chọn':''),()=>{datNhip(k);tamDung()},`1 giờ trong game = ${GIAY_MOI_GIO[k]} giây`]),...nutThu()],null,0,1);
  dung=1;$('dstop').hidden=true;$('dlg').classList.add('dung')}
 function close(){open=0;$('dlg').hidden=true;cv.focus({preventScroll:true})}
 function fade(f){busy=1;$('fade').style.opacity=1;setTimeout(()=>{busy=0;f();hud();$('fade').style.opacity=0},420)}

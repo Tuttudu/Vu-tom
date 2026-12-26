@@ -22,7 +22,8 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 11. `js/nghi-vu.js`: các màn giữa hai vụ `NGHI`, kết thúc vụ `finish`, bảng mật độ `MAT_DO`, vào vụ mới `vaoVu`, mở lại bản lưu `tiepTuc`.
 12. `js/giao-dien.js`: hộp thoại `say`, bảng chỉ số `hud`, gợi ý `hint`.
 13. `js/am-thanh.js`: tiếng động `snd` và nhạc nền.
-14. `js/luu-game.js`: lưu và mở game, bắt đầu vụ, phím và cảm ứng, vòng lặp `frame`, `boot`, `window.VT` cho playtest.
+14. `js/che-do-thu.js`: chế độ thử, chỉ bật trên localhost: nút nhảy tới ngày 28 với ao tốt hoặc ao lỗ, ở màn hình tựa và bảng Tạm dừng.
+15. `js/luu-game.js`: lưu và mở game, bắt đầu vụ, phím và cảm ứng, vòng lặp `frame`, `boot`, `window.VT` cho playtest.
 
 `css/giao-dien.css`: toàn bộ kiểu dáng và font.
 
@@ -61,10 +62,11 @@ Chạy sau mỗi thay đổi số liệu hoặc điều khiển. Kết quả ph�
 - Đêm dự báo oxy dưới 3 mà quạt chạy hết: cho nửa cữ chiều phải lợi hơn cho đủ.
 
 `python3 tools/test-nhieu-vu.py` kiểm tra bản lưu cũ, tắt hẳn trình duyệt rồi mở lại ở từng bước nghỉ vụ, tiền và đồ mang sang vụ sau, và chụp ảnh `nghi-*.png`. Chạy sau khi sửa phần lưu, tiền hoặc nghỉ vụ. Lời lỗ in trong playtest có trừ tiền thiết bị, để so với mốc cũ. Playtest có thể chạy riêng `playtest.py so` (mô phỏng) và `playtest.py man` (màn hình) cùng lúc cho nhanh.
+Muốn chơi thử nhanh khúc cuối vụ và nghỉ vụ: chạy `python3 -m http.server 8000 --bind 127.0.0.1` rồi mở `http://localhost:8000`, bấm nút Thử.
 Máy có sẵn Chromium thì đặt biến `CHROME` trỏ tới nó, khỏi cài lại. `test-nhieu-vu.py` cũng tách được `luu` và `anh`.
 
 ## Hướng đi dự kiến (chưa làm, chờ tôi chốt từng mục)
-1. Chơi nhiều vụ nối tiếp, tiền lời mang sang vụ sau.
+1. Chơi nhiều vụ nối tiếp. Chặng A đã xong (trại, nghỉ vụ, đầu tư thiết bị, chế độ thử). Chặng B chờ tôi đồng ý: lãi nợ và trả ao, cho ăn nhanh, tủ thành tích, playtest chuỗi 5 vụ.
 2. Nâng cấp trại: lót bạt, ao lắng, thêm ao.
 3. Tôm sú, mùa mưa và mùa khô.
 4. Thân thiết với cô Ba, chú Sáu và chuyện riêng của họ.
