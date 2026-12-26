@@ -38,7 +38,7 @@ function draw(){
  for(const n of nets){const r=n.t<.5?n.t*2:1-(n.t-.5)*.6;g.strokeStyle='rgba(255,250,225,.9)';for(const k of[1,.66,.33]){g.beginPath();g.ellipse(n.x,n.y,30*r*k,17*r*k,0,0,TAU);g.stroke()}}
  for(const p of parts){g.fillStyle=p.c;g.fillRect(p.x|0,p.y|0,p.s,p.s)}
  // chỉ dấu trên vật có việc
- if(S&&!open){const mark=(x,y)=>{const k=Math.sin(T*5)*2|0;g.fillStyle='#2b1a1c';g.fillRect(x-3,y-1+k,6,12);g.fillStyle='#f0b02e';g.fillRect(x-2,y+k,4,6);g.fillRect(x-2,y+8+k,4,2)};if(S.tray&&!S.tray.seen&&S.h>=S.tray.at)mark(280,236);if(S.sick=='dom')mark(158,374);if(S.o<3.5&&S.on<S.fans)mark(182,134);if(trangCu(S,1)=='cho'){const[x,y]=mepAo(me.x,me.y);mark(x|0,(y|0)-9)}}
+ if(S&&!open){const mark=(x,y)=>{const k=Math.sin(T*5)*2|0;g.fillStyle='#2b1a1c';g.fillRect(x-3,y-1+k,6,12);g.fillStyle='#f0b02e';g.fillRect(x-2,y+k,4,6);g.fillRect(x-2,y+8+k,4,2)};if(S.tray&&!S.tray.seen&&S.h>=S.tray.at)mark(280,236);if(S.sick=='dom')mark(158,374);if(S.o<3.5&&S.on<S.trai.fans)mark(182,134);if(trangCu(S,1)=='cho'){const[x,y]=mepAo(me.x,me.y);mark(x|0,(y|0)-9)}}
  g.setTransform(1,0,0,1,0,0);
  if(rain){g.fillStyle='rgba(215,240,255,.6)';for(let i=0;i<rain*(calm?25:90);i++){const x=(hsh(i,1)*VW*1.3-T*60-cx+VW*9)%VW,y=(hsh(i,2)*VH+T*330)%VH;g.fillRect(x|0,y|0,1,5)}g.fillStyle=`rgba(40,60,90,${rain*.11})`;g.fillRect(0,0,VW,VH)}
  if(wx=='nong'&&h<17){g.fillStyle='rgba(255,200,80,.09)';g.fillRect(0,0,VW,VH)}
@@ -70,7 +70,7 @@ function tick(dt){
  // vô cữ chiều mà chưa cho ăn: rung chuông, một lần mỗi ngày
  if(c==1&&!S.fed[1]&&!S.did.chuong){S.did.chuong=1;fl(me.x,me.y-30,'Tới cữ chiều rồi!');snd('chuong')}
  // cò
- if(S.w>2.5&&S.h<17&&S.h>7&&birds.length<2&&!S.net&&R()<gio*CO_XUONG){const t=R()<.5;birds.push({x:215+R()*270,y:t?186:356,fly:0,t:0});if(!S.tips.co){S.tips.co=1;fl(me.x,me.y-30,'Có cò xuống ăn tôm, chạy lại đuổi!')}}
+ if(S.w>2.5&&S.h<17&&S.h>7&&birds.length<2&&!S.trai.net&&R()<gio*CO_XUONG){const t=R()<.5;birds.push({x:215+R()*270,y:t?186:356,fly:0,t:0});if(!S.tips.co){S.tips.co=1;fl(me.x,me.y-30,'Có cò xuống ăn tôm, chạy lại đuổi!')}}
  for(let i=birds.length;i--;){const b=birds[i];if(b.fly){b.x+=70*dt;b.y-=55*dt;if(b.y<-20)birds.splice(i,1)}else{const e=S.n*CO_AN*gio;S.n-=e;S.dead+=e;if(Math.hypot(b.x-me.x,b.y-me.y)<44||S.h>18){b.fly=1;fl(b.x,b.y-14,'Quác!');snd('blip')}}}
  near=target();
 }

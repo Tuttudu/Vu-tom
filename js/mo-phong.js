@@ -20,30 +20,32 @@ const WX={nang:['Nắng đẹp',1],nong:['Nắng gắt',1.15],may:['Nhiều mây
 const PRICE=[[250,45],[150,68],[100,88],[80,98],[60,112],[50,122],[40,136],[30,158],[25,170]];
 const rate=w=>.085*Math.pow(w,-.36);
 function price(w){const s=1000/w;if(s>=250)return 45*250/s;for(let i=1;i<PRICE.length;i++){const[a,p]=PRICE[i-1],[b,q]=PRICE[i];if(s>=b)return p+(q-p)*(a-s)/(a-b)}return 170}
-const BAN=2; // đổi cấu trúc S thì tăng số này và thêm bước chuyển vào nangCap
+const BAN=3; // đổi cấu trúc S thì tăng số này và thêm bước chuyển vào nangCap
 // sổ ước lượng trong ngày: lon là số gam lớn thêm, mat là phần sức ăn mất theo từng lý do, qua là size, giá, bệnh lúc sáng
 const moiUoc=(w,m=1,b=0)=>({lon:0,mat:{},qua:{w,m,b}});
 // nhận bản lưu cũ, trả về bản dùng được hoặc null
 function nangCap(s){if(!s||!(s.v>=1&&s.v<=BAN))return null;
  if(s.v<2)Object.assign(s,moiUoc(s.estW,s.market,s.sick?1:0),{an:[...s.fed],bo:0,doi:0,tieu:0,hist:[[s.day,+s.estW.toFixed(2)]]}); // hist cũ ghi số tôm thật nên bỏ, biểu đồ vẽ tiếp từ hôm nay
+ if(s.v<3)tachTrai(s);
  s.v=BAN;return s}
 // an: phần sức ăn đã ăn ở từng cữ hôm nay; bo: vừa bỏ cữ mà chưa cho ăn lại; doi: số ngày liên tiếp có bỏ cữ; tieu: kg thức ăn còn trong bụng cả đàn
 // Đường mục tiêu: gam mỗi con lúc sáng của một vụ nuôi tốt. ƯỚC LƯỢNG, lấy trung vị các vụ chăm kỹ, đủ hai cữ do máy chơi; bốn mật độ gần như nhau.
 const MUC_TIEU=[[1,1.5],[5,2.8],[10,5.3],[15,8.3],[20,11.8],[25,16.1],[30,21]];
 const mucTieu=d=>{for(let i=1;i<MUC_TIEU.length;i++){const[a,p]=MUC_TIEU[i-1],[b,q]=MUC_TIEU[i];if(d<=b)return p+(q-p)*(d-a)/(b-a)}return MUC_TIEU.at(-1)[1]};
-function newGame(d){
+// thả vụ mới cho trại; không đưa trại vào thì mở trại mới
+function newGame(d,trai=moiTrai()){
  const wx=['nang','nang'];
  while(wx.length<LAST+4){const p=wx.at(-1),r=R();wx.push(p=='bao'?(r<.5?'mua':'may'):p=='mua'?(r<.2?'bao':r<.5?'mua':r<.8?'may':'nang'):r<.45?'nang':r<.62?'nong':r<.82?'may':r<.95?'mua':'bao')}
- const n=d*1000;
- return{v:BAN,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,sludge:5,phb:7.9,health:92,on:1,fans:2,gen:0,net:0,
-  money:80-n*.00012,cost:{giong:n*.00012,an:0,dien:0,xuly:0,maymoc:0,lai:0},income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,
-  item:{voi:2,vs:2,oxy:2},did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[[1,1.5]],over:0,tips:{},...moiUoc(1.5),an:[0,0],bo:0,doi:0,tieu:0}
+ const n=d*1000,giong=n*.00012;trai.money-=giong;
+ return{v:BAN,trai,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,sludge:5,phb:7.9,health:92,on:1,
+  cost:{giong,an:0,dien:0,xuly:0,maymoc:0,lai:0},income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,
+  did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[[1,1.5]],over:0,tips:{},...moiUoc(1.5),an:[0,0],bo:0,doi:0,tieu:0}
 }
 const bio=S=>S.n*S.w/1000;
 const ph=(S,h=S.h)=>S.phb+S.algae/100*1.1*Math.cos((h-15)/24*TAU);
 function hour(S,h,dry){
  const sun=h>=6&&h<18?Math.sin((h-6)/12*Math.PI):0,wf=WX[S.wx[S.day-1]][1],B=bio(S),rain=S.wx[S.day-1]=='mua'?1:S.wx[S.day-1]=='bao'?2:0;
- const off=S.outage&&h>=19&&!S.gen,f=off?0:S.on;
+ const off=S.outage&&h>=19&&!S.trai.gen,f=off?0:S.on;
  S.o=cl(S.o+sun*wf*1.5*S.algae/50-(.12+S.algae*.006+S.sludge*.004+B*.00045+(S.tieu-need(S)*TIEU_NEN)*TIEU_OXY)+(.06+f*.13)*(7.5-S.o),0,13);
  const ngop=cl(NO_NGOP-S.o,0,1)*cl(S.tieu/need(S),0,1.5);S.tieu*=1-TIEU_GIO;
  const doi=cl(S.doi-1,0,DOI_MAX);
@@ -59,7 +61,7 @@ function hour(S,h,dry){
  // hết giờ một cữ thì xét có bỏ cữ không; hết cữ chiều thì tính ngày đói, ăn đủ lại thì hồi trong 1 tới 2 ngày
  const c=HET_CU.indexOf(h);if(c>=0&&S.an[c]<CU_DU)S.bo=1;
  if(c==1)S.doi=Math.min(...S.an)<CU_DU?S.doi+1:Math.max(0,Math.min(S.doi,2)-1);
- if(!dry&&!off){const c=S.on*.02;S.money-=c;S.cost.dien+=c}
+ if(!dry&&!off){const c=S.on*.02;S.trai.money-=c;S.cost.dien+=c}
 }
 const sucAn=S=>({oxy:cl((S.o-1.5)/3,.15,1),gas:cl(1.15-S.gas*.09,.3,1),benh:S.sick=='phan'?.5:S.sick=='dom'?.25:1,yeu:cl(S.health/70,.4,1),mua:S.wx[S.day-1]=='bao'?.75:1}); // từng thứ làm tôm ăn yếu
 const appetite=S=>Object.values(sucAn(S)).reduce((a,b)=>a*b,1);
@@ -80,7 +82,7 @@ function ghiUoc(S,kg){const a=advise(S),tran=anDuoc(S),an=Math.min(kg/a,tran),th
  S.mat.thieu=(S.mat.thieu||0)+tran-an;S.mat[vi]=(S.mat[vi]||0)+1-tran;S.lon+=them;S.estW+=them}
 function feed(S,kg){
  const slot=S.h<HET_CU[0]?0:1,n=need(S)*appetite(S)*1.04,eat=Math.min(kg,n),left=(kg-eat)/kg;
- S.fed[slot]=1;S.an[slot]=eat/n;if(eat/n>=CU_DU)S.bo=0;S.tieu+=eat;ghiUoc(S,kg);S.kg+=kg;S.lastKg=kg;const c=kg*FEED;S.money-=c;S.cost.an+=c;
+ S.fed[slot]=1;S.an[slot]=eat/n;if(eat/n>=CU_DU)S.bo=0;S.tieu+=eat;ghiUoc(S,kg);S.kg+=kg;S.lastKg=kg;const c=kg*FEED;S.trai.money-=c;S.cost.an+=c;
  S.w+=eat*1000/(S.n*1.25)*cl(1.08-bio(S)/16000,.7,1);
  S.sludge=cl(S.sludge+(eat*.25+(kg-eat))*.045,0,100);S.algae=cl(S.algae+kg*.012,0,100);
  S.tray={left,hungry:eat/n>.97&&left<.02,at:S.h+1.5,seen:0};
@@ -93,7 +95,7 @@ function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
  S.day++;S.h=6;for(let h=0;h<6;h++)hour(S,h);
  S.algae+=2+S.sludge*.05-({mua:4,bao:9}[S.wx[S.day-2]]||0);S.algae=cl(S.algae,8,100);S.sludge*=.99;
  if(S.algae>88&&R()<.5){S.algae=22;S.o=Math.min(S.o,3);S.sludge+=14;S.gas+=1;log.push('Tảo tàn đồng loạt! Nước trong hẳn, oxy tụt, đáy ao dơ thêm.')}
- if(S.money<0){const i=-S.money*.005;S.money-=i;S.cost.lai+=i}
+ if(S.trai.money<0){const i=-S.trai.money*.005;S.trai.money-=i;S.cost.lai+=i}
  S.market=cl(S.market+(R()-.5)*.09+(1-S.market)*.1,.78,1.25);
  const hl=S.health;
  if(!S.sick&&S.day>5){
@@ -109,7 +111,7 @@ function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
   else if(r<.13&&!S.neighbor){S.neighbor=3;log.push('Ao hàng xóm bị đốm trắng rồi xả nước ra kênh. Ba ngày tới đừng thay nước!')}
   else if(r<.18){S.market=Math.min(1.28,S.market+.14);log.push('Nhà máy đang gom hàng, giá tôm nhích mạnh.')}
   else if(r<.23){S.market=Math.max(.75,S.market-.13);log.push('Tôm ra rộ khắp vùng, thương lái ép giá.')}
-  else if(r<.27){S.item.vs++;log.push('Hội nuôi tôm ấp cho 1 gói vi sinh dùng thử.')}
+  else if(r<.27){S.trai.item.vs++;log.push('Hội nuôi tôm ấp cho 1 gói vi sinh dùng thử.')}
  }
  if(S.doi>1&&S.bo)log.push(`Tôm đói ${S.doi} ngày liền: yếu sức dần, con lớn ăn con nhỏ. Cho ăn đủ hai cữ thì 1 tới 2 ngày là lại sức.`);
  const lo=[0,1].filter(c=>!S.fed[c]),q=S.qua;S.mat.bo=lo.length;
@@ -119,5 +121,5 @@ function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
  S.dead0=S.dead;S.w0=S.w;S.did={};S.fed=[0,0];S.an=[0,0];S.tray=null;S.hist.push([S.day,+S.estW.toFixed(2)]); // size ước lượng mỗi sáng, cho biểu đồ
  return res
 }
-function sell(S,part){const kg=bio(S)*part*(.97),p=price(S.w)*S.market*(S.sick?.72:1),v=kg*p/1000;S.n*=1-part;S.estN*=1-part;S.sold+=kg;S.income+=v;S.money+=v;return{kg,p,v}}
+function sell(S,part){const kg=bio(S)*part*(.97),p=price(S.w)*S.market*(S.sick?.72:1),v=kg*p/1000;S.n*=1-part;S.estN*=1-part;S.sold+=kg;S.income+=v;S.trai.money+=v;return{kg,p,v}}
 const profit=S=>S.income-Object.values(S.cost).reduce((a,b)=>a+b,0);

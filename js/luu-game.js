@@ -8,7 +8,7 @@ $('help').onclick=()=>{if(!open)how()};$('stop').onclick=tamDung;
 // chuyển tab thì dừng; gọi cả lúc quay lại, phòng khi lúc rời đi màn hình đang tối dần
 document.addEventListener('visibilitychange',tamDung);
 function start(){
- $('title').hidden=true;const go=d=>()=>{S=newGame(d);S.w0=1.5;me={x:140,y:176,d:0,f:0};save();hud();say('Ngày đầu tiên',`Đã thả ${num(d)} nghìn con xuống ao 1.000 m². Trong túi còn ${mon(S.money)}.\nNhìn ô xanh góc trái để biết việc cần làm.`,[['Bắt đầu'],['Xem cách chơi',how]])};
+ $('title').hidden=true;const go=d=>()=>{S=newGame(d);S.w0=1.5;me={x:140,y:176,d:0,f:0};save();hud();say('Ngày đầu tiên',`Đã thả ${num(d)} nghìn con xuống ao 1.000 m². Trong túi còn ${mon(S.trai.money)}.\nNhìn ô xanh góc trái để biết việc cần làm.`,[['Bắt đầu'],['Xem cách chơi',how]])};
  say('Thả bao nhiêu tôm?','Thả dày thì lời lớn, nhưng tôm giành nhau oxy và ao mau dơ.',[
  ['Thả thưa · 60 con/m²',go(60),'Dễ thở, hợp vụ đầu'],['Vừa phải · 120 con/m²',go(120),'Cần mua thêm quạt về cuối vụ'],['Thả dày · 200 con/m²',go(200),'Phải lo oxy, đáy ao và nợ mỗi ngày'],['Liều mạng · 300 con/m²',go(300),'Một đêm cúp điện là xong']],null,1,1)}
 $('new').onclick=()=>{wake();start()};$('cont').onclick=()=>{wake();S=load();if(!S)return start();$('title').hidden=true;hud();cv.focus()};

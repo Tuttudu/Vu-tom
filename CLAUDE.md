@@ -5,33 +5,37 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 ## Hiện trạng
 - JavaScript thuần: không framework, không bước build, không file ảnh. Hình vẽ bằng code trên canvas, font VT323 nhúng sẵn trong CSS. Mở thẳng `index.html` là chơi được, không cần máy chủ.
 - Nhịp thời gian: `GIAY_MOI_GIO` trong `js/trang-thai.js` (1 giờ game = 9, 6 hoặc 3 giây thật; người chơi chọn, nhớ ở khóa `vutom1_nhip`). Giờ hết cữ ăn: `HET_CU` trong `js/mo-phong.js`. Việc gì ảnh hưởng tới tôm phải tính theo giờ trong game, không theo giây thật.
-- Một ao, một vụ 30 ngày. 1 ngày trong game ~ 3 ngày thật. Tiền tính bằng triệu đồng.
+- Một ao, nhiều vụ nối tiếp, mỗi vụ 30 ngày. 1 ngày trong game ~ 3 ngày thật. Tiền tính bằng triệu đồng.
 
 ## Cấu trúc file
 `index.html` chỉ có khung HTML và danh sách script, nạp theo đúng thứ tự này:
 1. `js/mo-phong.js`: mô phỏng ao, số liệu, giá, bệnh, thời tiết; kèm `R`, `cl`, `TAU` dùng chung.
-2. `js/hinh-anh.js`: nền đất, nhân vật, nhà cửa, biểu tượng; danh sách vật thể `props` và va chạm `solid`.
-3. `js/anh-sang.js`: bóng đổ theo giờ, tông màu trong ngày, đèn đêm, đom đóm (chỉ để nhìn).
-4. `js/mat-nuoc.js`: mặt ao và kênh: màu nước `mauNuoc`, phản chiếu, sóng, bọt quạt, vòng mưa (chỉ để nhìn).
-5. `js/tom.js`: hình con tôm theo cỡ, búng nước khi rải thức ăn, nổi đầu khi thiếu oxy (chỉ để nhìn).
-6. `js/canh-vat.js`: cảnh vật trang trí không va chạm: cỏ, lau sậy, rào, xe máy, dây phơi, lục bình (chỉ để nhìn).
-7. `js/chuyen-dong.js`: gió lay cây cỏ (khung vẽ sẵn), khói bếp, chuồn chuồn (chỉ để nhìn).
-8. `js/trang-thai.js`: biến trạng thái (`S`, `me`, `sel`...), vẽ khung hình `draw`, cập nhật `tick`; kèm `$`, `calm`.
-9. `js/tuong-tac.js`: các điểm tương tác `SPOTS`, dụng cụ, cho ăn, ngủ, mua bán, kết thúc vụ.
-10. `js/giao-dien.js`: hộp thoại `say`, bảng chỉ số `hud`, gợi ý `hint`.
-11. `js/am-thanh.js`: tiếng động `snd` và nhạc nền.
-12. `js/luu-game.js`: lưu và mở game, bắt đầu vụ, phím và cảm ứng, vòng lặp `frame`, `boot`, `window.VT` cho playtest.
+2. `js/trai.js`: phần trại giữ lại qua từng vụ `moiTrai`, tách bản lưu cũ `tachTrai`. Không đụng DOM.
+3. `js/hinh-anh.js`: nền đất, nhân vật, nhà cửa, biểu tượng; danh sách vật thể `props` và va chạm `solid`.
+4. `js/anh-sang.js`: bóng đổ theo giờ, tông màu trong ngày, đèn đêm, đom đóm (chỉ để nhìn).
+5. `js/mat-nuoc.js`: mặt ao và kênh: màu nước `mauNuoc`, phản chiếu, sóng, bọt quạt, vòng mưa (chỉ để nhìn).
+6. `js/tom.js`: hình con tôm theo cỡ, búng nước khi rải thức ăn, nổi đầu khi thiếu oxy (chỉ để nhìn).
+7. `js/canh-vat.js`: cảnh vật trang trí không va chạm: cỏ, lau sậy, rào, xe máy, dây phơi, lục bình (chỉ để nhìn).
+8. `js/chuyen-dong.js`: gió lay cây cỏ (khung vẽ sẵn), khói bếp, chuồn chuồn (chỉ để nhìn).
+9. `js/trang-thai.js`: biến trạng thái (`S`, `me`, `sel`...), vẽ khung hình `draw`, cập nhật `tick`; kèm `$`, `calm`.
+10. `js/tuong-tac.js`: các điểm tương tác `SPOTS`, dụng cụ, cho ăn, ngủ, mua bán, kết thúc vụ.
+11. `js/giao-dien.js`: hộp thoại `say`, bảng chỉ số `hud`, gợi ý `hint`.
+12. `js/am-thanh.js`: tiếng động `snd` và nhạc nền.
+13. `js/luu-game.js`: lưu và mở game, bắt đầu vụ, phím và cảm ứng, vòng lặp `frame`, `boot`, `window.VT` cho playtest.
 
 `css/giao-dien.css`: toàn bộ kiểu dáng và font.
 
 ## Hàm chính của phần mô phỏng
-- `newGame(mậtĐộ)` tạo trạng thái `S`. `S` phải luôn là JSON thuần để lưu được.
+- Trạng thái có hai phần, lưu chung một khóa, luôn là JSON thuần:
+  - `S`: vụ đang nuôi (ao, tôm, ngày, thời tiết, bệnh, chi phí của vụ).
+  - `S.trai`: trại, đi theo qua từng vụ. `money` (âm là đang nợ), `fans`, `gen`, `net`, `item` (vật tư còn dư), `soVu`, `su` (lịch sử các vụ).
+- `newGame(mậtĐộ,trại)` tạo `S` cho vụ mới và trừ tiền giống; không đưa trại vào thì mở trại mới.
 - `hour(S,h)` chạy một giờ: oxy, khí độc, pH, sức tôm, tôm chết, tiền điện.
 - `feed(S,kg)` cho ăn một cữ. `night(S)` chạy tới 6 giờ sáng, gồm bệnh, sự kiện, giá.
 - `forecast(S,kg)` dự báo oxy thấp nhất đêm nay, tính thử như vừa rải thêm `kg`. `sell(S,tỉLệ)` bán tôm.
 - `S.n`, `S.w` là số thật; `S.estN`, `S.estW` là số người chơi ước lượng. Giao diện chỉ được hiện số ước lượng. Ngoại lệ: chú Sáu bắt mẫu tại chỗ nên nói size và giá mỗi ký thật; tổng tiền thì vẫn theo `S.estN`, hiện dạng khoảng (`giaUoc`, `khoang`).
 - Phần cho ăn: `trangCu(S,c)` trạng thái cữ sáng/chiều; `tangUoc`, `tangToiDa`, `giaUoc`, `ghiUoc` tính số cho cảnh báo và báo cáo sáng, chỉ từ số ước lượng. `S.an`, `S.bo`, `S.doi` theo dõi đói; `S.tieu` là kg thức ăn còn trong bụng, làm tốn oxy; `S.hist` là `[ngày, size ước lượng]` cho biểu đồ.
-- `nangCap(s)` chuyển bản lưu cũ lên `BAN` (hiện là 2).
+- `nangCap(s)` chuyển bản lưu cũ lên `BAN` (hiện là 3). Bản lưu thật của các đời trước nằm ở `tools/ban-luu-cu/`, dùng để kiểm tra; tăng `BAN` thì thêm một bản.
 
 ## Quy tắc
 - Dùng `<script src>` thường, không dùng `type="module"`/`import`: trình duyệt chặn module khi mở file trực tiếp từ máy.

@@ -63,7 +63,7 @@ function veAo(s,h,wx){
  veSui(s);
  // quạt nước
  const pw=!(s.outage&&h>=19&&!s.gen);
- for(let i=0;i<s.fans;i++){const[x,y]=FANP[i],on=pw&&i<s.on;soi(wg,fanS[0],x,y+8,.26);wg.fillStyle='rgba(8,36,52,.26)';wg.fillRect(x-17,y+8,34,3);wg.fillRect(x-14,y+11,28,1);
+ for(let i=0;i<s.trai.fans;i++){const[x,y]=FANP[i],on=pw&&i<s.on;soi(wg,fanS[0],x,y+8,.26);wg.fillStyle='rgba(8,36,52,.26)';wg.fillRect(x-17,y+8,34,3);wg.fillRect(x-14,y+11,28,1);
   if(on){wg.drawImage(bot[(t*7+i*2|0)%6],x-52,y-24)}
   wg.drawImage(fanS[on?(T*9|0)%2:0],x-19,y-10)}
  if(rain)vongMua(wg,rain*(calm?12:34),205,182,294,176,trongAo);

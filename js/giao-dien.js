@@ -58,12 +58,12 @@ function hint(){
 function hud(){
  if(!S||S.over){$('hud').hidden=!S;return}$('hud').hidden=false;
  const H=Math.floor(S.h),set=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v};
- set('day',`Ngày ${S.day}/${LAST}`);set('wx',`${H}:${String(Math.floor((S.h%1)*6)*10).padStart(2,'0')} · ${WX[S.wx[S.day-1]][0]}`);veCu(0);veCu(1);set('money',mon(S.money));$('money').className=S.money<0?'neg':'';
+ set('day',`Ngày ${S.day}/${LAST}`);set('wx',`${H}:${String(Math.floor((S.h%1)*6)*10).padStart(2,'0')} · ${WX[S.wx[S.day-1]][0]}`);veCu(0);veCu(1);set('money',mon(S.trai.money));$('money').className=S.trai.money<0?'neg':'';
  const p=ph(S),B=[[S.o/10,dec(S.o),S.o<3.3?2:S.o<4.5?1:0],[(p-6)/4,dec(p),p<7.2||p>9.1?2:p<7.4||p>8.8?1:0],[S.gas/6,dec(S.gas),S.gas>2.6?2:S.gas>1.6?1:0],[S.algae/100,num(S.algae)+'%',S.algae>88?2:S.algae>75?1:0],[S.health/100,num(S.health)+'%',S.health<50?2:S.health<70?1:0]];
  [...$('bars').children].forEach((e,i)=>{const[v,t,c]=B[i];e.className='bar'+(i==0||i==2?'':' phu')+['',' warn',' bad'][c];e.querySelector('u').style.width=cl(v,.03,1)*100+'%';e.lastChild.textContent=t});
  set('size',`Ước size ${num(1000/S.estW)} · ${num(S.estN/1000)} nghìn con`);
  $('tua').hidden=!!open||!!busy||!xongBuoi();set('tua',cuAn(S.h)?'Về ngủ':'Tua tới chiều');
  const[t,b]=hint();set('hint',t);$('hint').className=b?'bad':'';
- [...$('hot').children].forEach((e,i)=>{e.className=i==sel?'on':'';const k=TOOLS[i][0];e.querySelector('em').textContent=S.item[k]??''});set('tool',TOOLS[sel][1]+': '+HELP[TOOLS[sel][0]]);
+ [...$('hot').children].forEach((e,i)=>{e.className=i==sel?'on':'';const k=TOOLS[i][0];e.querySelector('em').textContent=S.trai.item[k]??''});set('tool',TOOLS[sel][1]+': '+HELP[TOOLS[sel][0]]);
 }
 function tip(){const e=$('tip');if(!near||open||busy||!S){e.hidden=true;return}e.hidden=false;const t=(matchMedia('(pointer:coarse)').matches?'':'E · ')+near.n;if(e.textContent!==t)e.textContent=t;e.style.left=cl((me.x-cam[0])*SC,100,innerWidth-100)+'px';e.style.top=(me.y-30-cam[1])*SC+'px'}

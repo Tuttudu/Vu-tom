@@ -7,7 +7,7 @@ function target(){let b=null,bd=99;for(const s of SPOTS){if(s.c&&!s.c())continue
  if(!b&&pondD(me.x,me.y)<17){const[k,n]=TOOLS[sel];b={x:me.x,y:me.y-22,n:k=='an'?'Rải thức ăn':k=='chai'?'Quăng chài':'Tạt '+n.toLowerCase(),f:useTool}}return b}
 function act(){if(open||busy||!S)return;near=target();if(near){snd('blip');near.f()}}
 const inP=()=>{const a=Math.atan2(PC[1]-me.y,PC[0]-me.x);let x=me.x+Math.cos(a)*42,y=me.y+Math.sin(a)*34;return[x,y]};
-function pay(c,k){if(S.money-c<-DEBT){fl(me.x,me.y-28,'Đại lý không cho nợ thêm!');snd('bad');return 0}S.money-=c;S.cost[k]+=c;snd('coin');return 1}
+function pay(c,k){if(S.trai.money-c<-DEBT){fl(me.x,me.y-28,'Đại lý không cho nợ thêm!');snd('bad');return 0}S.trai.money-=c;S.cost[k]+=c;snd('coin');return 1}
 const mon=v=>(v<0?'−':'')+(Math.abs(v)>=10?Math.abs(v).toFixed(0):Math.abs(v).toFixed(1).replace('.',','))+' triệu',num=v=>Math.round(v).toLocaleString('vi-VN'),dec=(v,k=1)=>v.toFixed(k).replace('.',','),gam=v=>dec(v,v<1?2:1);
 // "180 tới 220 triệu" quanh số đoán v
 const khoang=v=>{const d=moiChai(S)?DOAN_HEP:DOAN_RONG,[a,b]=[v*(1-d),v*(1+d)],k=b>=100?5:b>=10?1:.1,ghi=x=>mon(Math.round(x/k)*k).replace(' triệu','');return`${ghi(a)} tới ${ghi(b)} triệu`};
@@ -16,22 +16,22 @@ function useTool(){
  if(k=='an')return feedUI();
  if(k=='chai'){if(S.did.chai)return fl(me.x,me.y-28,'Hôm nay chài rồi, để tôm yên');S.did.chai=1;nets.push({x,y,t:0});snd('splash');burst(x,y,'#fff',20);S.estW=S.w*(.97+R()*.06);S.estN=S.n*(.92+R()*.16);S.sampled=S.day;S.qua.w=Math.max(.5,S.estW-S.lon);S.hist.at(-1)[1]=S.qua.w;
   setTimeout(()=>say('Mẻ chài',`Tôm cỡ ${num(1000/S.estW)} con/kg, nặng chừng ${dec(S.estW)} g.\nƯớc còn khoảng ${num(S.estN/1000)} nghìn con, tức ${num(S.estN*S.estW/1000)} kg trong ao.\n`+(S.sick=='dom'?'Vỏ có đốm trắng. Phải thu gấp!':S.sick=='phan'?'Ruột tôm trắng đục, đứt khúc.':S.health>75?'Vỏ bóng, ruột đầy. Tôm khỏe.':S.health>50?'Râu cụt, vỏ hơi nhám. Tôm đang bị stress.':'Tôm lờ đờ, vỏ mềm. Rất dễ dính bệnh!'),[['Biết rồi']]),900);return}
- if(!S.item[k])return fl(me.x,me.y-28,'Hết rồi, qua cô Ba mua thêm');
- S.item[k]--;snd('splash');burst(x,y,{voi:'#fff',vs:'#8fd070',oxy:'#bff0ff'}[k],34);
+ if(!S.trai.item[k])return fl(me.x,me.y-28,'Hết rồi, qua cô Ba mua thêm');
+ S.trai.item[k]--;snd('splash');burst(x,y,{voi:'#fff',vs:'#8fd070',oxy:'#bff0ff'}[k],34);
  if(k=='voi'){S.phb+=.35;fl(x,y,'pH tăng')}
  if(k=='oxy'){S.o=Math.min(9,S.o+2.6);fl(x,y,'+ Oxy')}
  if(k=='vs'){S.gas*=.6;S.sludge*=.76;S.algae=Math.max(12,S.algae-9);S.o-=.3;fl(x,y,'− Khí độc, − Đáy dơ');if(S.sick=='phan'&&++S.cure>1){S.sick=null;S.health=Math.max(S.health,60);fl(me.x,me.y-34,'Tôm hết phân trắng!')}}
  hud()}
 // oxy thấp nhất đêm nay nếu rải kg này, đổi theo từng lần bấm + −
 function nhacOxy(kg,base){const low=forecast(S,kg),d=$('oxy');d.innerHTML='';
- const e=document.createElement('div');e.textContent=`Oxy thấp nhất đêm nay: khoảng ${dec(low)} mg/l, bật ${S.on}/${S.fans} quạt${cuAn(S.h)?'':', chưa tính cữ chiều'}.`;d.append(e);
+ const e=document.createElement('div');e.textContent=`Oxy thấp nhất đêm nay: khoảng ${dec(low)} mg/l, bật ${S.on}/${S.trai.fans} quạt${cuAn(S.h)?'':', chưa tính cữ chiều'}.`;d.append(e);
  if(WX[S.wx[S.day-1]]==WX.bao)canhBao(`Mưa lớn, tôm ăn yếu: nên bớt còn khoảng ${num(base*.75)} kg.`,d);
- if(low<3.5)canhBao(S.on<S.fans?'Oxy đêm nay dưới 3,5. Bật thêm quạt, không thì bớt cám.':low<3?'Oxy đêm nay dưới 3 mà quạt đã chạy hết. Bớt cám lợi hơn: tôm no bụng ngộp chết nhiều hơn.':'Oxy đêm nay dưới 3,5 mà quạt đã chạy hết. Nên bớt cám hoặc mua thêm quạt.',d)}
+ if(low<3.5)canhBao(S.on<S.trai.fans?'Oxy đêm nay dưới 3,5. Bật thêm quạt, không thì bớt cám.':low<3?'Oxy đêm nay dưới 3 mà quạt đã chạy hết. Bớt cám lợi hơn: tôm no bụng ngộp chết nhiều hơn.':'Oxy đêm nay dưới 3,5 mà quạt đã chạy hết. Nên bớt cám hoặc mua thêm quạt.',d)}
 function feedUI(){
  const slot=cuAn(S.h);if(slot<0)return fl(me.x,me.y-28,`Quá ${HET_CU[1]} giờ, để mai cho ăn`);if(S.fed[slot])return fl(me.x,me.y-28,slot?'Cữ chiều cho rồi':`Cữ sáng cho rồi, ${HET_CU[0]} giờ quay lại`);
  const base=advise(S),st=base>60?5:base>20?2:1;let kg=Math.max(1,Math.round((base)/st)*st);
  say(slot?'Cữ chiều':'Cữ sáng',`Sách vở khuyên khoảng ${num(base)} kg, tính theo số tôm bạn nghĩ là còn trong ao.${S.lastTray?'\nLần trước rải '+num(S.lastKg)+' kg: '+S.lastTray:'\nRải xong nhớ ra cầu xem sàng để biết thừa hay thiếu.'}`,
- [[`Rải thức ăn`,()=>{if(S.money-kg*FEED<-DEBT){fl(me.x,me.y-28,'Hết hạn mức nợ, không lấy được cám!');return}feed(S,kg);const[x,y]=inP();burst(x,y,'#b9763c',40,30);raiThucAn(x,y);snd('splash');fl(x,y,num(kg)+' kg')}],['Để sau']]);
+ [[`Rải thức ăn`,()=>{if(S.trai.money-kg*FEED<-DEBT){fl(me.x,me.y-28,'Hết hạn mức nợ, không lấy được cám!');return}feed(S,kg);const[x,y]=inP();burst(x,y,'#b9763c',40,30);raiThucAn(x,y);snd('splash');fl(x,y,num(kg)+' kg')}],['Để sau']]);
  const d=$('dextra');d.innerHTML='<div id="step"><button id="kgm" aria-label="Bớt">−</button><output id="kgv"></output><button id="kgp" aria-label="Thêm">+</button><span id="kgc"></span></div><div id="oxy"></div>';
  const up=()=>{$('kgv').textContent=num(kg)+' kg';$('kgc').textContent=mon(kg*FEED);nhacOxy(kg,base)};$('kgm').onclick=()=>{kg=Math.max(1,kg-st);up()};$('kgp').onclick=()=>{kg+=st;up()};up()}
 function tray(){
@@ -47,7 +47,7 @@ function nhacBoCu(){const l=cuSeLo(S);if(!l.length)return;
  canhBao(`Chưa cho ăn cữ ${l.map(c=>c?'chiều':'sáng').join(' và cữ ')}, tôm sẽ lớn chậm khoảng ${gam(tangUoc(S,advise(S)*anDuoc(S))*l.length)} g.`+(cuAn(S.h)<0?` Quá ${HET_CU[1]} giờ rồi, hết cho ăn được.`:''))}
 function bed(){
  const c=cuAn(S.h),doi=choCuDau(),nhac=doi?'Cho ăn cữ sáng trước đã':'',low=forecast(S),o=[['Ngủ tới sáng mai',doSleep,nhac,doi]];if(c==0)o.unshift([`Nằm võng nghỉ tới ${HET_CU[0]} giờ`,tuaChieu,nhac,doi]);if(c>=0&&!S.fed[c])o.unshift(['Ra cho ăn',()=>{sel=0}]);o.push(['Ra ngoài tiếp']);
- say('Nhà',`Bật ${S.on}/${S.fans} quạt như bây giờ thì oxy đêm nay xuống thấp nhất khoảng ${dec(low)} mg/l.\n${low<2?'Ngủ kiểu này sáng ra vớt tôm chết!':low<3.5?'Tôm sẽ bị ngộp, yếu đi.':'Yên tâm mà ngủ.'}${S.outage&&!S.gen?' Đã tính cả vụ cúp điện.':''}`,o);nhacBoCu()}
+ say('Nhà',`Bật ${S.on}/${S.trai.fans} quạt như bây giờ thì oxy đêm nay xuống thấp nhất khoảng ${dec(low)} mg/l.\n${low<2?'Ngủ kiểu này sáng ra vớt tôm chết!':low<3.5?'Tôm sẽ bị ngộp, yếu đi.':'Yên tâm mà ngủ.'}${S.outage&&!S.trai.gen?' Đã tính cả vụ cúp điện.':''}`,o);nhacBoCu()}
 // phần số liệu của báo cáo sáng, toàn bộ là số ước lượng
 const LY_DO={thieu:()=>'thiếu ăn, rải ít hơn sức ăn',oxy:()=>'oxy thấp, tôm bỏ ăn',gas:()=>'khí độc cao, tôm ăn yếu',benh:()=>'tôm đang bệnh, ăn yếu',yeu:()=>'tôm yếu sức, ăn ít',mua:()=>'mưa lớn, tôm ăn yếu',bo:r=>'bỏ cữ '+r.lo.map(c=>c?'chiều':'sáng').join(' và cữ ')};
 function baoCao(r){const k=cl(r.lon/r.toiDa,0,1),it=k<.85,v=r.gia1-r.gia0,e=document.createElement('div');e.id='bao';
@@ -60,10 +60,10 @@ function doSleep(){fade(()=>{const r=night(S);birds.length=0;me.x=108;me.y=142;m
  say('Sáng ngày '+S.day,[`${WX[S.wx[S.day-1]][0]}. Đêm qua oxy thấp nhất ${dec(r.low)} mg/l${r.low<2?', tôm chết ngộp!':r.low<3.5?', tôm nổi đầu.':'.'}`,`${d>6?'Tôm chết nhiều, nổi đỏ góc ao!':d>2?'Có vớt được mớ tôm chết.':'Hao hụt không đáng kể.'}`,...r.log,S.day==25?'Tôm sắp tới lứa. Canh giá chú Sáu, lên size thì lời hơn nhưng rủi ro cũng lớn hơn.':''].filter(Boolean).join('\n'),[['Ra ao thôi']]);baoCao(r)})}
 function shopUI(){
  const I=[['vs','Vi sinh',1.2,'Giảm khí độc và đáy dơ'],['voi','Vôi',.4,'Nâng pH sau mưa'],['oxy','Oxy viên',1,'Cấp cứu tôm nổi đầu']];
- const o=I.map(([k,n,c,s])=>[`${n} · ${mon(c)}`,()=>{if(pay(c,'xuly'))S.item[k]++;shopUI()},s+'. Đang có '+S.item[k]]);
- o.push([`Dàn quạt nước · ${mon(12)}`,()=>{if(pay(12,'maymoc')){S.fans++;S.on++}shopUI()},S.fans>5?'Ao hết chỗ đặt':'Thêm oxy. Đang có '+S.fans,S.fans>5],[`Máy phát điện · ${mon(14)}`,()=>{if(pay(14,'maymoc'))S.gen=1;shopUI()},S.gen?'Đã có':'Cúp điện quạt vẫn chạy',S.gen],[`Lưới chắn cò · ${mon(5)}`,()=>{if(pay(5,'maymoc')){S.net=1;birds.length=0}shopUI()},S.net?'Đã giăng':'Khỏi phải chạy đuổi cò',S.net],['Đi ra']);
- say('Cô Ba đại lý',S.money<0?`Con đang nợ cô ${mon(-S.money)}, hạn mức ${DEBT} triệu, lãi tính theo ngày nghen.`:S.gas>2?'Nước ao có mùi trứng thối hả? Đánh vi sinh, rồi xi phông đáy đi con.':'Cám thì cứ rải, cô ghi sổ. Còn cần gì nữa con?',o,baS,1)}
-function fanUI(){const o=[];for(let i=0;i<=S.fans;i++)o.push([i?`Bật ${i} dàn`:'Tắt hết',()=>{S.on=i;fl(182,146,i?i+' quạt chạy':'Đã tắt quạt')},i?`Tiền điện ${dec(i*.48,2)} triệu mỗi ngày`:'']);say('Tủ điện',`Đang chạy ${S.on}/${S.fans} dàn. Ban đêm tảo cũng thở nên oxy tụt mạnh nhất lúc gần sáng.`,o,null,1)}
+ const o=I.map(([k,n,c,s])=>[`${n} · ${mon(c)}`,()=>{if(pay(c,'xuly'))S.trai.item[k]++;shopUI()},s+'. Đang có '+S.trai.item[k]]);
+ o.push([`Dàn quạt nước · ${mon(12)}`,()=>{if(pay(12,'maymoc')){S.trai.fans++;S.on++}shopUI()},S.trai.fans>5?'Ao hết chỗ đặt':'Thêm oxy. Đang có '+S.trai.fans,S.trai.fans>5],[`Máy phát điện · ${mon(14)}`,()=>{if(pay(14,'maymoc'))S.trai.gen=1;shopUI()},S.trai.gen?'Đã có':'Cúp điện quạt vẫn chạy',S.trai.gen],[`Lưới chắn cò · ${mon(5)}`,()=>{if(pay(5,'maymoc')){S.trai.net=1;birds.length=0}shopUI()},S.trai.net?'Đã giăng':'Khỏi phải chạy đuổi cò',S.trai.net],['Đi ra']);
+ say('Cô Ba đại lý',S.trai.money<0?`Con đang nợ cô ${mon(-S.trai.money)}, hạn mức ${DEBT} triệu, lãi tính theo ngày nghen.`:S.gas>2?'Nước ao có mùi trứng thối hả? Đánh vi sinh, rồi xi phông đáy đi con.':'Cám thì cứ rải, cô ghi sổ. Còn cần gì nữa con?',o,baS,1)}
+function fanUI(){const o=[];for(let i=0;i<=S.trai.fans;i++)o.push([i?`Bật ${i} dàn`:'Tắt hết',()=>{S.on=i;fl(182,146,i?i+' quạt chạy':'Đã tắt quạt')},i?`Tiền điện ${dec(i*.48,2)} triệu mỗi ngày`:'']);say('Tủ điện',`Đang chạy ${S.on}/${S.trai.fans} dàn. Ban đêm tảo cũng thở nên oxy tụt mạnh nhất lúc gần sáng.`,o,null,1)}
 function pumpUI(){say('Máy bơm','Nước cấp lấy từ kênh.'+(S.neighbor?' Ao hàng xóm đang có bệnh, thay nước lúc này rất liều!':''),[
  [`Thay 25% nước · ${mon(1.5)}`,()=>{if(pay(1.5,'xuly')){S.did.water=1;S.gas*=.7;S.algae*=.75;S.sludge*=.93;S.phb+=(7.9-S.phb)*.4;S.o+=.5;fl(536,248,'Nước mới vô ao');snd('splash')}},S.did.water?'Hôm nay làm rồi':'Loãng tảo và khí độc, kéo pH về giữa',S.did.water],
  [`Xi phông đáy · ${mon(1.8)}`,()=>{if(pay(1.8,'xuly')){S.did.si=1;S.sludge*=.52;S.gas*=.82;fl(536,248,'Hút sạch bùn đáy');snd('splash')}},S.did.si?'Hôm nay làm rồi':'Hút phân và thức ăn thừa, gốc của khí độc',S.did.si],['Thôi']])}
