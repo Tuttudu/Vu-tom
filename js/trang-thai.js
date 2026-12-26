@@ -1,7 +1,7 @@
 /* ================= TRẠNG THÁI & VÒNG LẶP ================= */
 const $=i=>document.getElementById(i);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const cv=$('cv'),g=cv.getContext('2d'),water=mk(MW,MH),wg=water.getContext('2d'),dark=mk(8,8),dg=dark.getContext('2d');
+const cv=$('cv'),g=cv.getContext('2d'),water=mk(312,190),wg=water.getContext('2d'),dark=mk(8,8),dg=dark.getContext('2d');
 let S=null,me={x:130,y:172,d:0,f:0},sel=0,VW=0,VH=0,SC=3,cam=[0,0],busy=0,T=0,last=0,open=0,near=null;
 const demo=newGame(120);demo.h=16;demo.w=14;demo.on=2;demo.algae=45;
 const keys={},joy=[0,0],parts=[],birds=[],nets=[];
@@ -15,19 +15,7 @@ function draw(){
  const fx=S?me.x:352+Math.sin(T/9)*60,fy=S?me.y-8:262;
  cam=[Math.round(cl(fx-VW/2,0,MW-VW)),Math.round(cl(fy-VH/2,0,MH-VH))];
  const[cx,cy]=cam;g.setTransform(1,0,0,1,0,0);g.drawImage(ground,-cx,-cy);g.translate(-cx,-cy);
- // nước ao: màu đổi theo tảo và khí độc
- const a=s.algae/100,q=cl(s.gas/5,0,1),mix=(c,d,t)=>c.map((v,i)=>v+(d[i]-v)*t);let c=mix([104,190,200],[86,158,74],cl(a*1.15,0,1));c=mix(c,[104,88,58],q*.75);
- wg.globalCompositeOperation='source-over';wg.fillStyle=`rgb(${c.map(Math.round)})`;wg.fillRect(196,176,312,190);wg.drawImage(depth,0,0);
- const gasp=s.o<3.3,L=cl(2+Math.sqrt(s.w)*1.5,3,10),cnt=Math.min(70,Math.round(14+s.n/4500));
- for(let i=0;i<cnt;i++){const f=shr[i],C=Math.cos(f.a),D=Math.sin(f.a);wg.fillStyle=gasp?'#ffb79a':'rgba(40,52,52,.5)';for(let k=0;k<L;k+=1){const b=Math.sin(k/L*2.4+f.a)*1.3;wg.fillRect(Math.round(f.x-C*k-D*b),Math.round(f.y-D*k*.8+C*b),k<L*.6&&L>5?2:1,k<L*.6&&L>5?2:1)}if(gasp&&(T*3+i)%5<1){wg.fillStyle='#fff';wg.fillRect(f.x|0,(f.y|0)-2,2,1)}}
- wg.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<46;i++){const x=205+hsh(i,3)*290,y=186+hsh(i,9)*168,l=Math.sin(T*1.1+i*1.7);if(l>.1)wg.fillRect((x+Math.sin(T*.3+i)*5)|0,y|0,(3+l*6)|0,1)}
- const dn=Math.min(26,Math.round((s.dead-(s.dead0||0))/s.n0*260));wg.fillStyle='#f0866a';for(let i=0;i<dn;i++){const x=214+hsh(i,21)*270,y=190+hsh(i,33)*18+(i%2)*142;wg.fillRect(x|0,y|0,4,1);wg.fillRect((x|0)+1,(y|0)+1,2,1)}
- const pw=!(s.outage&&h>=19&&!s.gen);
- for(let i=0;i<s.fans;i++){const[x,y]=FANP[i],on=pw&&i<s.on;if(on){wg.fillStyle='rgba(255,255,255,.55)';for(let k=0;k<16;k++){const r=8+(T*22+k*9)%26,t=k*2.4;wg.fillRect((x+Math.cos(t)*r)|0,(y+Math.sin(t)*r*.55)|0,2,1)}}wg.drawImage(fanS[on?(T*9|0)%2:0],x-19,y-10)}
- wg.globalCompositeOperation='destination-in';wg.drawImage(mask,0,0);g.drawImage(water,0,0);
- // kênh
- g.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<34;i++){const y=(hsh(i,5)*MH+T*7)%MH,x=canalX(y)+8+hsh(i,8)*66;g.fillRect(x|0,y|0,5,1)}
- g.drawImage(boat,640,200+Math.sin(T)*1.2|0);
+ veAo(s,h,wx);veKenh(wx);
  // ống nước, cầu ao, sàng ăn
  g.fillStyle='#17616f';g.fillRect(494,254,84,4);g.fillStyle='#3a93a3';g.fillRect(494,254,84,1);
  {const[x,y,w,H]=PIER;g.fillStyle='#4a2f22';for(let i=8;i<w;i+=20){g.fillRect(x+i,y+H,3,6)}g.fillStyle='#8b5a38';g.fillRect(x,y,w,H+2);for(let i=0;i<w;i+=6){g.fillStyle=i%12?'#c08a55':'#b07c49';g.fillRect(x+i,y,5,H)}g.fillStyle='#d9a76e';g.fillRect(x,y,w,1)}
@@ -47,7 +35,7 @@ function draw(){
  if(rain){g.fillStyle='rgba(215,240,255,.6)';for(let i=0;i<rain*(calm?25:90);i++){const x=(hsh(i,1)*VW*1.3-T*60-cx+VW*9)%VW,y=(hsh(i,2)*VH+T*330)%VH;g.fillRect(x|0,y|0,1,5)}g.fillStyle=`rgba(40,60,90,${rain*.11})`;g.fillRect(0,0,VW,VH)}
  if(wx=='nong'&&h<17){g.fillStyle='rgba(255,200,80,.09)';g.fillRect(0,0,VW,VH)}
  // tông màu theo giờ, đèn, đom đóm
- veSang(h,wx,cx,cy);g.translate(-cx,-cy);veDom(h,wx);g.setTransform(1,0,0,1,0,0);
+ veSang(h,wx,cx,cy);g.translate(-cx,-cy);veAnhNuoc(h,wx);veDom(h,wx);g.setTransform(1,0,0,1,0,0);
 }
 const shadow=(x,y,r)=>{g.fillStyle='rgba(20,30,20,.2)';g.fillRect(x-r|0,y-2,r*2,4);g.fillRect((x-r|0)-2,y-1,r*2+4,2)};
 function burst(x,y,c,n=16,up=40){for(let i=0;i<n;i++)parts.push({x:x+(R()-.5)*30,y:y+(R()-.5)*16,vx:(R()-.5)*30,vy:-R()*up,c,s:R()<.5?1:2,t:.6+R()*.5})}
