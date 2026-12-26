@@ -23,22 +23,30 @@ function soi(c,s,x,y,a,nguoc=1){const w=s.width,H=s.height;c.globalAlpha=a;for(l
 const mua2=(wx)=>wx=='mua'?1:wx=='bao'?2:0;
 function vongMua(c,n,x0,y0,w,h,ok){const t=calm?.45:T;for(let i=0;i<n;i++){const u=t*1.5+hsh(i,41),k=Math.floor(u),f=u-k,x=x0+hsh(i*3+k,k*5+11)*w,y=y0+hsh(k*7+i,i+29)*h;if(!ok(x,y))continue;if(f<.16){c.fillStyle='#fff';c.fillRect(x|0,(y|0)-2,1,3)}else veVong(c,x,y,1+f*6,(1-f)*.8)}}
 
-// chiều xuống: nước ngả vàng cam theo trời, vệt nắng dài rọi từ phía tây
-const nenNang=anh(AOW,AOH,(x,y)=>[255,130,40,bac((1-x/250)*(1-Math.abs(y-66)/120),x,y,4)*.2]);
+// chiều xuống: nền nước giữ nguyên màu tảo và khí độc, chỉ có vệt nắng lấp lánh rọi từ phía tây
+const nenNang=anh(AOW,AOH,(x,y)=>{const d=Math.abs(y-66+Math.sin(x/17)*3)/(9+x*.07);return d<1&&x<250?[255,176,84,bac((1-x/250)*(1-d)*1.3,x,y,4)*.5]:0});
 function nangChieu(h,rain){const k=cl(1.25-Math.abs(h-17.6)/1.2,0,1)*(rain?.25:1);if(!k)return;const t=tr();
- wg.globalCompositeOperation='lighter';wg.fillStyle=`rgba(255,120,30,${.12*k})`;wg.fillRect(AOX,AOY,AOW,AOH);wg.globalAlpha=k;wg.drawImage(nenNang,AOX,AOY);wg.globalCompositeOperation='source-over';
- if(!rain)for(let i=0;i<70;i++){const u=hsh(i,111),l=calm?.7:.5+.5*Math.sin(t*2+i*2.4);if(l<.25)continue;const x=206+u*200,y=242+(hsh(i,113)+hsh(i,117)-1)*(12+u*20),n=3+l*8*(1-u*.5)|0;wg.globalAlpha=k*(1-u*.75)*(.4+l*.5);wg.fillStyle=i%3?'#ffe3a0':'#fff6d6';wg.fillRect(x|0,y|0,n,1)}
+ wg.globalAlpha=k;wg.drawImage(nenNang,AOX,AOY);
+ if(!rain)for(let i=0;i<120;i++){const u=hsh(i,111),l=calm?.7:.5+.5*Math.sin(t*2+i*2.4);if(l<.25)continue;const x=206+u*200,y=242+(hsh(i,113)+hsh(i,117)-1)*(11+u*18),n=3+l*8*(1-u*.5)|0;wg.globalAlpha=k*(1-u*.75)*(.4+l*.5);wg.fillStyle=i%3?(i%2?'#ffb95e':'#ffd88a'):'#fff3cc';wg.fillRect(x|0,y|0,n,1)}
  wg.globalAlpha=1}
 const trongAo=(x,y)=>pondD(x,y)<-6;
-// màu nước đổi theo tảo và khí độc
-function mauNuoc(s){const a=s.algae/100,q=cl(s.gas/5,0,1);return pha(pha([104,190,200],[86,158,74],cl(a*1.15,0,1)),[104,88,58],q*.75)}
+// màu nước: xanh ngọc là bình thường, xanh lá đậm là tảo dày, nâu là khí độc
+function mauNuoc(s){return pha(pha([104,190,200],[70,150,44],muot(.2,.88,s.algae/100)),[112,76,44],muot(.8,4,s.gas)*.86)}
+// khí độc sủi từ đáy: đốm nâu nổi dần, thành bong bóng trên mặt rồi vỡ. Bắt đầu lúc thanh khí độc chuyển vàng
+const botKhi=[5,7].map(d=>anh(d,d,(x,y)=>{const m=(d-1)/2,r=Math.hypot(x-m,y-m);return r>m+.35?0:r>m-.7?[196,146,88,1]:x<m&&y<=m&&r>.5?[250,232,190,1]:[104,70,38,.75]}));
+function veSui(s){const n=s.gas<=1.6?0:Math.round(5+cl((s.gas-1.6)/2.4,0,1)*27);
+ for(let i=0;i<n;i++){const u=(calm?0:T*.42)+hsh(i,131)+i*.37,k=Math.floor(u),f=u-k,x=212+hsh(i*3+k,133+k*5)*280|0,y=190+hsh(k*7+i,i+137)*160|0;if(!trongAo(x,y))continue;
+  if(f<.55)for(let j=0;j<3;j++){wg.globalAlpha=.35+f;wg.fillStyle=j%2?'#6b4a26':'#3f2a18';const c=f>.3?2:1;wg.fillRect(x+Math.round(Math.sin(u*14+j*2)*2)+(j-1)*3,y+Math.round((.55-f)*22)+j*3,c,c)}
+  else if(f<.88){wg.globalAlpha=1;wg.drawImage(botKhi[i%2],x,y);if(f>.62)wg.drawImage(botKhi[0],x+8,y+3);if(f>.7)wg.drawImage(botKhi[0],x-5,y+5)}
+  else{const v=(f-.88)/.12;veVong(wg,x+2,y+2,4+v*5,(1-v)*.8)}}
+ wg.globalAlpha=1}
 function veAo(s,h,wx){
  const t=tr(),rain=mua2(wx),gasp=s.o<3.3;
  wg.setTransform(1,0,0,1,-AOX,-AOY);wg.globalCompositeOperation='source-over';wg.fillStyle=rgb(mauNuoc(s));wg.fillRect(AOX,AOY,AOW,AOH);wg.drawImage(depth,0,0);
  if(!gasp)veTom(s,0);
  // trời và mây
  const key=Math.round(h*4);if(key!==mayKhoa){mayKhoa=key;const m=mayMau.getContext('2d');m.globalCompositeOperation='copy';m.drawImage(mayHinh,0,0);m.globalCompositeOperation='source-in';m.fillStyle=rgb(mauTroi(h));m.fillRect(0,0,420,AOH)}
- const mx=Math.round(t*2.2)%420,ho=Math.max(1-Math.abs(h-17.8)/1.6,0);wg.globalAlpha=.13+.08*ho-(h>19.5?.05:0);wg.drawImage(mayMau,AOX-mx,AOY);wg.drawImage(mayMau,AOX-mx+420,AOY);wg.globalAlpha=1;
+ const mx=Math.round(t*2.2)%420,ho=Math.max(1-Math.abs(h-17.8)/1.6,0);wg.globalAlpha=.13+.3*ho-(h>19.5?.05:0);wg.drawImage(mayMau,AOX-mx,AOY);wg.drawImage(mayMau,AOX-mx+420,AOY);wg.globalAlpha=1;
  nangChieu(h,rain);
  // chỉ cầu gỗ và vật sát mép nước soi bóng: người, cò (quạt vẽ ở dưới)
  {const[x,y,w,H]=PIER;wg.fillStyle='rgba(38,30,34,.34)';for(let j=0;j<14;j+=2)wg.fillRect(x+Math.round(Math.sin(t*2+j*.8)*1.2),y+H+j,w-(j>9?3:0),j>9?1:2);wg.fillStyle='rgba(38,24,20,.45)';for(let i=8;i<w;i+=20)for(let j=0;j<12;j+=2)wg.fillRect(x+i+Math.round(Math.sin(t*2.4+j)*1),y+H+6+j,3,2)}
@@ -52,6 +60,7 @@ function veAo(s,h,wx){
  const dn=Math.min(26,Math.round((s.dead-(s.dead0||0))/s.n0*260));for(let i=0;i<dn;i++){const x=214+hsh(i,21)*270,y=190+hsh(i,33)*18+(i%2)*142;wg.fillStyle='#f0866a';wg.fillRect(x|0,y|0,4,1);wg.fillRect((x|0)+1,(y|0)+1,2,1)}
  if(gasp)veTom(s,1);
  veRai();
+ veSui(s);
  // quạt nước
  const pw=!(s.outage&&h>=19&&!s.gen);
  for(let i=0;i<s.fans;i++){const[x,y]=FANP[i],on=pw&&i<s.on;soi(wg,fanS[0],x,y+8,.26);wg.fillStyle='rgba(8,36,52,.26)';wg.fillRect(x-17,y+8,34,3);wg.fillRect(x-14,y+11,28,1);

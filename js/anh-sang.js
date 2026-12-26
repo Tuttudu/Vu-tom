@@ -53,6 +53,7 @@ const satCua=(c,k)=>anh(56,46,(x,y)=>{const w=10+y*.36,u=Math.abs(x-27.5)/w;retu
 const satPha=anh(84,52,(x,y)=>{const w=4+x*.27,u=Math.abs(y-25.5)/w;return u>1?0:[...AM,bac((1-x/84)*(1.25-u*.7),x,y)]});
 // mặt ao ngả màu nhẹ hơn trên bờ để nước vẫn báo đúng tảo và khí độc
 const aoSang=mk(MW,MH);{const x=aoSang.getContext('2d');x.drawImage(mask,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,MW,MH)}
+const aoDem=mk(MW,MH);{const x=aoDem.getContext('2d');x.drawImage(aoSang,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#b2bcae';x.fillRect(0,0,MW,MH)}
 const DEN=[[denVua,80,104],[denVua,138,104],[denTo,488,112],[denTo,488,106],[denNho,182,160],[denVua,272,256],[denNho,131,420]];
 const SAT=[[cuaSang,52,126],[cuaSang,110,126],[satPha,130,396]];
 // lớp vàng ấm phủ lên sau khi nhân tối, để cỏ và nước ngả vàng thật chứ không chỉ bớt tối
@@ -60,7 +61,7 @@ const VAG=[[cuaVang,52,126],[cuaVang,110,126],[amTo,434,64],[amVua,142,122],[amV
 function veAm(h){const k=demToi(h);if(!k)return;g.globalAlpha=k;for(const[s,x,y]of VAG)g.drawImage(s,x,y);if(S)g.drawImage(amNguoi,Math.round(me.x)-30,Math.round(me.y)-40);g.globalAlpha=1}
 function veSang(h,wx,cx,cy){ // bản đồ sáng: nền là tông màu, cộng thêm đèn, rồi nhân lên hình
  const c=tongMau(h,wx),k=demToi(h);if(c[0]>254&&c[1]>254&&c[2]>254)return;
- dg.globalCompositeOperation='source-over';dg.globalAlpha=1;dg.fillStyle=rgb(c);dg.fillRect(0,0,VW,VH);dg.globalAlpha=.12;dg.drawImage(aoSang,-cx,-cy);dg.globalAlpha=1;
+ dg.globalCompositeOperation='source-over';dg.globalAlpha=1;dg.fillStyle=rgb(c);dg.fillRect(0,0,VW,VH);dg.globalAlpha=.65*(1-k);dg.drawImage(aoSang,-cx,-cy);if(k){dg.globalAlpha=.55*k;dg.drawImage(aoDem,-cx,-cy)}dg.globalAlpha=1;
  if(k>0){dg.globalCompositeOperation='lighter';dg.globalAlpha=k;for(const[s,x,y]of DEN)dg.drawImage(s,x-s.width/2-cx,y-s.height/2-cy);for(const[s,x,y]of SAT)dg.drawImage(s,x-cx,y-cy);if(S)dg.drawImage(denNguoi,Math.round(me.x)-38-cx,Math.round(me.y)-48-cy);dg.globalAlpha=1}
  g.globalCompositeOperation='multiply';g.drawImage(dark,0,0);g.globalCompositeOperation='source-over'}
 // cửa sổ, cửa tiệm, bóng đèn sáng lên: vẽ ngay sau căn nhà để người đứng trước vẫn che được
