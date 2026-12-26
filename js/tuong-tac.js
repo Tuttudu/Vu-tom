@@ -62,7 +62,7 @@ $('tua').onclick=()=>{cv.focus({preventScroll:true});if(!S||open||busy||!xongBuo
 function nhacBoCu(){const l=cuSeLo(S);if(!l.length)return;
  canhBao(`Chưa cho ăn cữ ${l.map(c=>c?'chiều':'sáng').join(' và cữ ')}, tôm sẽ lớn chậm khoảng ${gam(tangUoc(S,advise(S)*anDuoc(S))*l.length)} g.`+(cuAn(S.h)<0?` Quá ${HET_CU[1]} giờ rồi, hết cho ăn được.`:''))}
 function bed(){
- const c=cuAn(S.h),doi=choCuDau(),nhac=doi?'Cho ăn cữ sáng trước đã':'',low=forecast(S),o=[['Ngủ tới sáng mai',doSleep,nhac,doi]];if(c==0)o.unshift([`Nằm võng nghỉ tới ${HET_CU[0]} giờ`,tuaChieu,nhac,doi]);if(c>=0&&!S.fed[c])o.unshift(['Ra cho ăn',()=>{sel=0}]);o.push(['Ra ngoài tiếp']);
+ const c=cuAn(S.h),doi=choCuDau(),nhac=doi?'Cho ăn cữ sáng trước đã':'',low=forecast(S),o=[['Ngủ tới sáng mai',doSleep,nhac,doi]];if(c==0)o.unshift([`Nằm võng nghỉ tới ${HET_CU[0]} giờ`,tuaChieu,nhac,doi]);if(c>=0&&!S.fed[c])o.unshift(['Ra cho ăn',()=>{sel=0}]);o.push(['Tủ thành tích',tuThanhTich,S.trai.su.length?`Đã nuôi xong ${S.trai.su.length} vụ`:'Chưa có vụ nào'],['Ra ngoài tiếp']);
  say('Nhà',`Bật ${S.on}/${S.trai.fans} quạt như bây giờ thì oxy đêm nay xuống thấp nhất khoảng ${dec(low)} mg/l.\n${low<2?'Ngủ kiểu này sáng ra vớt tôm chết!':low<3.5?'Tôm sẽ bị ngộp, yếu đi.':'Yên tâm mà ngủ.'}${S.outage&&!S.trai.gen?' Đã tính cả vụ cúp điện.':''}`,o);nhacBoCu()}
 // phần số liệu của báo cáo sáng, toàn bộ là số ước lượng
 const LY_DO={thieu:()=>'thiếu ăn, rải ít hơn sức ăn',oxy:()=>'oxy thấp, tôm bỏ ăn',gas:()=>'khí độc cao, tôm ăn yếu',benh:()=>'tôm đang bệnh, ăn yếu',yeu:()=>'tôm yếu sức, ăn ít',mua:()=>'mưa lớn, tôm ăn yếu',bo:r=>'bỏ cữ '+r.lo.map(c=>c?'chiều':'sáng').join(' và cữ ')};

@@ -49,9 +49,11 @@ function manTraAo(){const t=S.trai,con=giaBanHet(S);
 const nutChoiLai=()=>[`Chơi lại vụ ${S.trai.soVu}`,()=>{choiLai(S)?moBuoc():start()},S.dau?`Về lúc chuẩn bị vụ ${S.trai.soVu}: tiền, nợ, thiết bị như cũ`:'Về lúc mới mở trại'];
 // bảng các vụ đã nuôi
 const bangVu=su=>{const hay=su.reduce((a,b)=>b.loi>a.loi?b:a,su[0]);return`<table class="ss vu"><tr>${['Vụ','Con/m²','Ngày','Size','Lời lỗ, tr'].map(x=>`<th>${x}</th>`).join('')}</tr>${su.map(v=>`<tr class="${v.loi<0?'am':''}${v==hay&&v.loi>0?' hay':''}"><td>${v.vu}${v==hay&&v.loi>0?' ★':''}</td><td>${v.d}</td><td>${v.ngay}</td><td>${v.sap?'sập ao':v.size}</td><td>${num(v.loi).replace('-','−')}</td></tr>`).join('')}</table>`};
+function tuThanhTich(){const su=S.trai.su;
+ say('Tủ thành tích',su.length?`Vụ ${S.trai.soVu} đang nuôi. Các vụ đã xong, vụ lời nhất có ngôi sao:`:'Tủ còn trống trơn. Xong vụ đầu tiên thì có cái để ghi vô.',[['Đóng tủ',bed]],null,0,1);if(su.length)$('dextra').innerHTML=`<div class="dai">${bangVu(su)}</div>`}
 function manDoiTrai(){const t=S.trai,c=t.chi,su=t.su,loi=su.reduce((a,v)=>a+v.loi,0),d=(n,v)=>Math.abs(v)>.04?dongSo(n,v):'';
  say('Tổng kết đời trại',`Trại trụ được ${su.length} vụ, ${num(su.reduce((a,v)=>a+v.ngay,0))} ngày, bán ${num(su.reduce((a,v)=>a+v.kg,0))} kg tôm.`,[nutChoiLai(),['Mở trại mới',start,'Bỏ trại này, làm lại từ đầu']],null,1,1);
- $('dextra').innerHTML=bangVu(su)+`<div class="so">${dongSo('Vốn mở trại',VON)}${dongSo(loi<0?'Lỗ các vụ cộng lại':'Lời các vụ cộng lại',loi)}${d('Mua thiết bị',-t.dauTu)}${d('Bán lại thiết bị',c.ban)}${d('Chi phí gia đình',-c.giaDinh)}${d('Cải tạo ao',-c.caiTao)}${d('Lãi nợ lúc nghỉ vụ',-c.lai)}${dongSo(t.money<0?'Còn nợ cô Ba':'Còn lại',Math.abs(t.money),t.money<0?'tong do':'tong')}</div>`}
+ $('dextra').innerHTML=`<div class="dai">${bangVu(su)}</div><div class="so">${dongSo('Vốn mở trại',VON)}${dongSo(loi<0?'Lỗ các vụ cộng lại':'Lời các vụ cộng lại',loi)}${d('Mua thiết bị',-t.dauTu)}${d('Bán lại thiết bị',c.ban)}${d('Chi phí gia đình',-c.giaDinh)}${d('Cải tạo ao',-c.caiTao)}${d('Lãi nợ lúc nghỉ vụ',-c.lai)}${dongSo(t.money<0?'Còn nợ cô Ba':'Còn lại',Math.abs(t.money),t.money<0?'tong do':'tong')}</div>`}
 function manCaiTao(){
  const m=S.trai.money,{ky,so}=CAI_TAO,lai=laiNghi(S),sau=k=>m-lai-GIA_DINH-k.gia,con=k=>{const v=sau(k);return v<0?`Trừ xong còn nợ ${mon(-v)}`:`Trừ xong còn ${mon(v)}`},chon=k=>()=>{traChiPhi(S,k);snd('coin');moBuoc()};
  say('Nghỉ vụ','Bán tôm xong thì lo cho nhà, rồi dọn ao cho vụ sau. Hai khoản này tính riêng, không nằm trong lời lỗ của vụ.',[
