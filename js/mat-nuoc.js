@@ -46,6 +46,7 @@ function veAo(s,h,wx){
  if(h>7.5&&h<17&&(wx=='nang'||wx=='nong'))for(let i=0;i<12;i++){const l=calm?(i%3?0:.95):Math.sin(t*2.1+i*2.6);if(l<.75)continue;const x=(215+hsh(i,51)*270)|0,y=(190+hsh(i,57)*155)|0;wg.fillStyle='#fff';wg.fillRect(x,y,1,1);if(l>.9){wg.fillStyle='rgba(255,255,255,.75)';wg.fillRect(x-1,y,3,1);wg.fillRect(x,y-1,1,3)}}
  const dn=Math.min(26,Math.round((s.dead-(s.dead0||0))/s.n0*260));for(let i=0;i<dn;i++){const x=214+hsh(i,21)*270,y=190+hsh(i,33)*18+(i%2)*142;wg.fillStyle='#f0866a';wg.fillRect(x|0,y|0,4,1);wg.fillRect((x|0)+1,(y|0)+1,2,1)}
  if(gasp)veTom(s,1);
+ veRai();
  // quạt nước
  const pw=!(s.outage&&h>=19&&!s.gen);
  for(let i=0;i<s.fans;i++){const[x,y]=FANP[i],on=pw&&i<s.on;wg.fillStyle='rgba(8,36,52,.26)';wg.fillRect(x-17,y+8,34,3);wg.fillRect(x-14,y+11,28,1);
@@ -65,6 +66,3 @@ function veAnhNuoc(h,wx){const k=demToi(h),t=tr();if(!k)return;
  if(!MAY[wx]){for(let i=0;i<22;i++){const x=(212+hsh(i,61)*280)|0,y=(188+hsh(i,67)*160)|0;if(!trongAo(x,y))continue;g.globalAlpha=k*(calm?.5:.3+.4*Math.sin(t*1.5+i*2));if(g.globalAlpha<.05)continue;g.fillStyle='#dfe8ff';g.fillRect(x,y,1,1)}
   g.fillStyle='#f6f1cf';for(let j=-7;j<=7;j++){const w=Math.sqrt(56-j*j),o=Math.round(Math.sin(t*1.8+j*.9)*(j>0?1.6:.7));g.globalAlpha=k*(j>1&&j%2?.4:.85);g.fillRect(Math.round(378-w)+o,262+j,Math.round(w*2),1)}vet(378,272,18,12,'#f6f1cf',.6)}
  g.globalAlpha=1}
-// tạm giữ hình tôm cũ
-function veTom(s,gasp){const L=cl(2+Math.sqrt(s.w)*1.5,3,10),cnt=Math.min(70,Math.round(14+s.n/4500));
- for(let i=0;i<cnt;i++){const f=shr[i],C=Math.cos(f.a),D=Math.sin(f.a);wg.fillStyle=gasp?'#ffb79a':'rgba(40,52,52,.5)';for(let k=0;k<L;k+=1){const b=Math.sin(k/L*2.4+f.a)*1.3;wg.fillRect(Math.round(f.x-C*k-D*b),Math.round(f.y-D*k*.8+C*b),k<L*.6&&L>5?2:1,k<L*.6&&L>5?2:1)}if(gasp&&(T*3+i)%5<1){wg.fillStyle='#fff';wg.fillRect(f.x|0,(f.y|0)-2,2,1)}}}

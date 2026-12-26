@@ -21,6 +21,7 @@ function draw(){
  {const[x,y,w,H]=PIER;g.fillStyle='#4a2f22';for(let i=8;i<w;i+=20){g.fillRect(x+i,y+H,3,6)}g.fillStyle='#8b5a38';g.fillRect(x,y,w,H+2);for(let i=0;i<w;i+=6){g.fillStyle=i%12?'#c08a55':'#b07c49';g.fillRect(x+i,y,5,H)}g.fillStyle='#d9a76e';g.fillRect(x,y,w,1)}
  g.fillStyle='#4a2f22';g.fillRect(266,250,2,20);g.fillRect(266,250,14,2);g.strokeStyle='#eee6cc';g.strokeRect(273.5,264.5,13,8);g.fillStyle='#d8ceb0aa';g.fillRect(274,265,12,7);g.fillStyle='#eee6cc';g.fillRect(280,252,1,12);denCau(h);
  const song=hens.map(k=>[chick[(k.f|0)%2],k.x|0,k.y|0]);for(const b of birds)if(!b.fly)song.push([heron[0],b.x|0,b.y|0]);if(S)song.push([meS[me.d][me.f|0],Math.round(me.x),Math.round(me.y)]);veBong(h,wx,cx,cy,song);
+ veNhay();
  // vật thể xếp theo chiều sâu
  const L2=props.map(p=>[p[2],()=>{const sw=(p[0]==palms[0]||p[0]==palms[1]||p[0]==palms[2]);shadow(p[1],p[2],p[3]||8);g.drawImage(p[0],Math.round(p[1]-p[0].width/2),p[2]-p[0].height+1+(sw?0:p[0]==baS||p[0]==sauS?(Math.sin(T*2)>0?0:1):0));sangCua(p[0],h)}]);
  if(S)L2.push([me.y,()=>{shadow(me.x,me.y,6);g.drawImage(meS[me.d][me.f|0],Math.round(me.x)-9,Math.round(me.y)-26)}]);
@@ -43,7 +44,8 @@ function burst(x,y,c,n=16,up=40){for(let i=0;i<n;i++)parts.push({x:x+(R()-.5)*30
 function tick(dt){
  T+=dt;const s=S||demo;
  for(const f of shr){f.a+=(R()-.5)*dt*3;const v=(s.o<3.3?5:9)*f.s;f.x+=Math.cos(f.a)*v*dt;f.y+=Math.sin(f.a)*v*.7*dt;if(pondD(f.x,f.y)>-12)f.a=Math.atan2(PC[1]-f.y,PC[0]-f.x)+(R()-.5)}
- if(!calm&&s.w>4&&R()<dt*.7){const f=shr[R()*30|0];burst(f.x,f.y,'#fff',5,30)}
+ if(!calm&&s.w>4&&s.o>=3.3&&R()<dt*.5){const i=R()*30|0,f=shr[i];bung(f.x,f.y,daiTom(s,i))}
+ tickTom(s,dt);
  for(const k of hens){const d=Math.hypot(k.tx-k.x,k.ty-k.y);if(d<2){if(R()<dt*.6){k.tx=k.hx+(R()-.5)*44;k.ty=k.hy+(R()-.5)*26}}else{k.x+=(k.tx-k.x)/d*14*dt;k.y+=(k.ty-k.y)/d*14*dt;k.f+=dt*7}}
  for(const a of[parts,nets])for(let i=a.length;i--;){const p=a[i];if(a==parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.t-=dt;if(p.t<0)a.splice(i,1)}else{p.t+=dt;if(p.t>1.3)a.splice(i,1)}}
  if(!S||open||busy)return;
