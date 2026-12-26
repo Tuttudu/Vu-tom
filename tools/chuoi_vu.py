@@ -1,6 +1,6 @@
 # Playtest chuoi 5 vu noi tiep: python3 tools/chuoi_vu.py [so luot moi mat do, mac dinh 300]
 # May choi kha (cham ky): du hai cu, cham ky, xai lai do cua vu truoc, chi mua thiet bi khi bat het quat ma oxy van thieu.
-# May sieng dat lu (python3 tools/chuoi_vu.py 300 lu de chay rieng, so voi may chi lo ao): cham ky, moi ngay keo va dat het lu, xem datHet().
+# May sieng dat lu (python3 tools/chuoi_vu.py 300 lu de chay rieng, so voi may chi lo ao): cham ky, 2 toi 3 dem ra kenh mot chuyen, xem chuyen().
 # May choi thuong: cung cho an hai cu nhung thinh thoang quen, it xem sang, it chai, xu ly khi doc va oxy tre mot ngay. Xem QUEN va nuoi().
 import json,os,sys
 from concurrent.futures import ThreadPoolExecutor
@@ -10,14 +10,14 @@ PAGE=(Path(__file__).resolve().parent.parent/'index.html').as_uri();VU=5;DU_PHON
 GIEO='''()=>{let a=1;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};window.gieo=s=>{a=s}}'''
 BOT='''()=>{
 const QUEN=.05; // choi thuong quen moi cu voi xac suat nay, chung 3 cu mot vu (uoc luong)
-// sieng dat lu: mua du 5 cai, dat 5 coc co tien nhieu nhat theo so tay (coc moi thi thu truoc), moi ca tap, tha con nho tru 4 ngay cuoi vu, ban moi ngay
-const DI=.15,keoHet=S=>{for(let i=0;i<SO_COC;i++)if(S.lu.dat[i]?.bat){quaGio(S,DI+GIO_LU);const r=keoLu(S,i);conNho(S,i,r.nho,S.day>LAST-4)}banGio(S)},
+// sieng dat lu: mua du 3 cai, ngam hai dem roi ba dem xen ke, ra kenh mot chuyen keo het va dat lai lien o coc co tien nhieu nhat theo so tay (coc moi thi thu truoc), moi ca tap, tha con nho tru 4 ngay cuoi vu
+const DI=.15,chuyen=S=>{const l=S.lu.dat.filter(Boolean),can=S.chuyen%2?3:2;if(l.length&&l[0].dem<can&&S.day<LAST||!l.length&&S.day>=LAST)return;S.chuyen=(S.chuyen||0)+1;for(let i=0;i<SO_COC;i++)if(S.lu.dat[i]?.dem){quaGio(S,DI+GIO_LU);const r=keoLu(S,i);conNho(S,i,r.nho,S.day>LAST-4)}banGio(S);if(S.day<LAST)datHet(S)},
  datHet=S=>{const t=S.trai.lu;while(t.so<LU_TOI_DA&&duTien(S,GIA_LU+VON_VU)){ghiMua(S,GIA_LU,'dauTu');t.so++}
-  const diem=t.sotay.map(x=>x.lan?Object.keys(LOAI).reduce((a,k)=>a+x[k]*GIA_DO[k],0)/x.lan:9);for(const i of[0,1,2,3,4,5].sort((a,b)=>diem[b]-diem[a]).slice(0,t.so)){quaGio(S,DI+GIO_LU);if(S.h<DAT_LU[1])datLu(S,i,duMoi(S,'tap')?'tap':'cam')}};
+  const diem=t.sotay.map(x=>x.lan?Object.keys(LOAI).reduce((a,k)=>a+x[k]*GIA_DO[k],0)/x.lan:9);for(const i of[0,1,2,3,4,5].sort((a,b)=>diem[b]-diem[a]).slice(0,t.so)){quaGio(S,DI+GIO_LU);datLu(S,i,duMoi(S,'tap')?'tap':'cam')}};
 window.nuoi=(S,thuong,lu)=>{let bias=1,hom=null;const t=S.trai,mua=(c,k)=>duTien(S,c)&&(ghiMua(S,c,k),1),step=()=>{S.h=Math.floor(S.h)+1;hour(S,S.h)},
  xai=(k,gia)=>t.item[k]>0?(t.item[k]--,1):mua(gia,'xuly'),
  an=()=>{const kg=Math.min(advise(S)*bias,(t.money+DEBT)/FEED);if(kg<1||thuong&&R()<QUEN)return;const xem=!thuong||S.day%2==0&&S.h>=14;feed(S,kg);if(xem)bias*=theoSang(S.tray)};
- for(;;){while(S.h<7)step();an();if(lu)keoHet(S);while(S.h<14)step();an();if(lu&&S.day<LAST)datHet(S);if(thuong){if(S.day%7==0){S.estW=S.w*(.97+R()*.06);S.estN=S.n*(.92+R()*.16)}}else if(S.day%4==0){S.estN=S.n;S.estW=S.w}
+ for(;;){while(S.h<7)step();an();if(lu)chuyen(S);while(S.h<14)step();an();if(thuong){if(S.day%7==0){S.estW=S.w*(.97+R()*.06);S.estN=S.n*(.92+R()*.16)}}else if(S.day%4==0){S.estN=S.n;S.estW=S.w}
   // can: viec can lam hom nay; choi thuong thi lam theo cai thay hom qua (hom)
   const thay={vs:S.gas>1.6||S.sick=='phan',day:S.sludge>30},lam=thuong?hom||{}:thay;
   if(lam.vs&&xai('vs',1.2)){S.gas*=.6;S.sludge*=.76;S.algae=Math.max(12,S.algae-9);if(S.sick=='phan'&&++S.cure>1)S.sick=null}
@@ -33,7 +33,7 @@ window.nuoi=(S,thuong,lu)=>{let bias=1,hom=null;const t=S.trai,mua=(c,k)=>duTien
 window.nghi=(S,d,kieu,dem)=>{const g=S.trai.nghi;xetNo(S);while(g.buoc=='nosau'){const du=giaBanHet(S)>=thieuNo(S),mon=['net','gen','fans'].find(k=>banDuoc(S)[k]);dem.sau=(dem.sau||0)+1;if(!du&&ungDuoc(S)){ungVon(S);dem.ung=1;break}if(!mon||!du&&(S.trai.daUng||thieuNo(S)-giaBanHet(S)>UNG))return null;dem.ban++;banTB(S,mon);xetNo(S)}
  const k=kieu=='ky'&&duKy(S)?'ky':'so';if(k!=kieu)dem.ket++;traChiPhi(S,k);return thaVu(S,[d,200,120,60].find(x=>x<=d&&duGiong(S,x)))}}'''
 CHUOI='''([d,bot,tu,den,V])=>{const out=[];for(let i=tu;i<den;i++){gieo(i*7919+d);let S=newGame(d);S.w0=1.5;const kieu=bot=='so'?'so':'ky',tien=[],loi=[],lu=[],dem={ban:0,ket:0};let vo=0,ly=[];
- for(let v=1;v<=V;v++){if(vo){tien.push(tien.at(-1));continue}nuoi(S,bot=='thuong',bot=='lu');lu.push(S.lu.tien);tien.push(S.trai.money);const{vi,loi:l}=S.trai.su.at(-1);loi.push(l);if(vi)ly.push(vi);const sau=nghi(S,d,kieu,dem);if(sau)S=sau;else vo=v}
+ for(let v=1;v<=V;v++){if(vo){tien.push(tien.at(-1));continue}nuoi(S,bot=='thuong',bot=='lu');lu.push(S.lu.tien);dem.chuyen=(dem.chuyen||0)+(S.chuyen||0);dem.vu=v;tien.push(S.trai.money);const{vi,loi:l}=S.trai.su.at(-1);loi.push(l);if(vi)ly.push(vi);const sau=nghi(S,d,kieu,dem);if(sau)S=sau;else vo=v}
  out.push({tien,loi,lu,vo,ly,tb:S.trai.dauTu,...dem})}return out}'''
 # vu go: nguoi cham ky choi cho toi khi no sau ma phai nho chu Sau ung von, roi nuoi vu 60 con/m2 do. Xong vu con du suc tha tiep khong
 GO='''([d,tu,den])=>{const o={vao:0,tra:0,go:0,du:0,ban:0};for(let i=tu;i<den;i++){gieo(i*7919+d);let S=newGame(d);S.w0=1.5;
@@ -51,7 +51,7 @@ def dat_lu(errs,kq,N):
         a,b=kq[d,'ky'],kq[d,'lu'];ca=[]
         for v in range(VU):
             o=[pt([x['tien'][v] for x in k],.5) for k in(a,b)];l=pt([x['loi'][v] for x in a if len(x['loi'])>v],.5);u=pt([x['lu'][v] for x in b if len(x['lu'])>v],.5);ca.append(u/l);print(f'{d:5} {v+1:4} {o[0]:12.0f} | {o[1]:.0f} {l:18.0f} {u:20.1f} {u/l:15.0%}')
-        x,y=(pt([z['tien'][-1] for z in k],.5) for k in(a,b));tb=sum(ca)/VU;print(f'      ca 5 vu: tien lu bang {tb:.0%} loi mot vu; tien sau vu 5 hon {y/x-1:+.0%}; tra ao {sum(z["vo"]>0 for z in a)/N:.1%} | {sum(z["vo"]>0 for z in b)/N:.1%}')
+        x,y=(pt([z['tien'][-1] for z in k],.5) for k in(a,b));tb=sum(ca)/VU;print(f'      ca 5 vu: tien lu bang {tb:.0%} loi mot vu; tien sau vu 5 hon {y/x-1:+.0%}; {sum(z["chuyen"] for z in b)/sum(z["vu"] for z in b):.1f} chuyen ra kenh moi vu; tra ao {sum(z["vo"]>0 for z in a)/N:.1%} | {sum(z["vo"]>0 for z in b)/N:.1%}')
         if d==120 and not .1<=tb<=.15:errs.append(f'120 con/m2: tien lu {tb:.0%} loi mot vu, phai 10 toi 15%')
         if d==120 and y/x-1>.2:errs.append(f'120 con/m2: dat lu hon chi lo ao {y/x-1:.0%}, phai duoi 20%')
 def chay_lu(errs,N):

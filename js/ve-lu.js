@@ -20,7 +20,10 @@ function veLuNgam(){if(!S)return;const t=tr();S.lu.dat.forEach((l,i)=>{if(!l||la
  g.fillStyle='#e9e0c4';for(let k=0;k<12;k++)g.fillRect(x+2+k,y-13+Math.round(k*.95),1,1);
  g.fillStyle='#2b1a1c';g.fillRect(x+34,y-3+d,6,6);g.fillStyle='#d8402f';g.fillRect(x+35,y-2+d,4,2);g.fillStyle='#fff';g.fillRect(x+35,y+d,4,2)})}
 // cọc xếp chung với vật thể theo chiều sâu; cộng 20 để bụi sậy bên cạnh khỏi che số
-const vatCoc=()=>COC.map(([x,y],i)=>[y+20,()=>{g.fillStyle='rgba(8,34,52,.3)';g.fillRect(x-5,y,12,2);g.drawImage(coc[i],x-8,y-34)}]);
+const vatCoc=()=>COC.map(([x,y],i)=>[y+20,()=>{g.fillStyle='rgba(8,34,52,.3)';g.fillRect(x-5,y,12,2);g.drawImage(coc[i],x-8,y-34);const l=S?.lu.dat[i];if(l)vePhao(x,y-37,l.dem)}]);
+// phao treo trên đầu cọc: mỗi đêm ngâm một trái. Xanh 1 đêm, vàng 2, đỏ 3; quá 3 đêm thì đỏ và nhấp nháy; mới đặt là một trái trắng
+const phao=['#e8ecec','#4fae54','#f0b02e','#e0402f'].map(m=>spr(10,9,p=>{p(m,2,1,6,7);p(m,1,2,8,5);p('#ffffffaa',3,2,2,2);p('#00000022',2,6,6,2)}));
+function vePhao(x,y,dem){const n=cl(dem,1,3),s=phao[Math.min(dem,3)];if(dem>3&&!calm&&Math.sin(T*7)<-.3)return;g.fillStyle='#2b1a1c';g.fillRect(x,y-n*8,1,n*8+4);for(let k=0;k<n;k++)g.drawImage(s,x-5,y-8-k*8)}
 // cái lú và sợi dây lúc đang làm: đặt thì từ bờ thả ra, kéo thì từ nước lên bờ
 function veLam(){if(!lam)return;const[x,y]=COC[lam.i],f=cl(lam.t/LAM_GIAY,0,1),u=lam.k=='keo'?f:1-f,k=u*u*(3-2*u),tx=Math.round(me.x)+13,X=x+22+(tx+8-x-22)*k,Y=y+4+(me.y-14-y-4)*k-Math.sin(k*Math.PI)*12;
  g.strokeStyle='#e9e0c4';g.lineWidth=1;g.beginPath();g.moveTo(tx-3,me.y-12);g.lineTo(X,Y);g.stroke();g.globalAlpha=k<.12?.5:1;g.drawImage(luHinh,Math.round(X)-17,Math.round(Y)-7);g.globalAlpha=1}

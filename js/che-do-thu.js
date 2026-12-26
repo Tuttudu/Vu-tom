@@ -20,9 +20,9 @@ function nhayThu(tot){
   const m=newGame(d,t,goc.caiTao);m.w0=m.w;m.dauTu=goc.dauTu;m.dau=goc.dau;const s=nuoiThu(m,tot),v=dem(s),song=!s.sick&&!s.outage&&s.n>s.n0*(tot?.6:.25);
   const x=(tot?v:-v)-(song?0:1e4);if(x>diem){diem=x;hay=s}if(song&&(tot?v>d*.4:v<-d*.2))break}
  S=hay;$('title').hidden=true;me={x:140,y:176,d:0,f:0};birds.length=0;save();hud();fl(me.x,me.y-30,`Thử: ngày ${S.day}, ao nuôi ${tot?'tốt':'lỗ'}`)}
-// tới sáng mai với đủ lú đã ngâm: chưa đặt cái nào thì máy đặt giùm; thử lại vài lần cho có cả con lớn lẫn con nhỏ
+// tới sáng mai với đủ lú đã ngâm: chưa đặt cái nào thì máy đặt giùm, ngâm sẵn 1, 2 và 3 đêm; thử lại vài lần cho có cả con lớn lẫn con nhỏ
 function nhaySangLu(){S=S||load()||newGame(120);if(S.trai.nghi||S.day>=LAST)return fl(me.x,me.y-30,'Đang nghỉ vụ hoặc hết ngày, không nhảy được');
- const goc=JSON.stringify(S);for(let k=0;k<40;k++){S=JSON.parse(goc);S.w0??=S.w;S.trai.lu.so=LU_TOI_DA;if(!S.lu.dat.some(l=>l&&!l.bat)){S.lu.dat.fill(0);for(let i=0;i<LU_TOI_DA;i++)datLu(S,i,i%2?'cam':'tap')}night(S);const b=S.lu.dat.flatMap(l=>l?.bat||[]);if(S.day<=LAST&&b.some(c=>c.nho)&&b.some(c=>!c.nho))break}
+ const goc=JSON.stringify(S);for(let k=0;k<40;k++){S=JSON.parse(goc);S.w0??=S.w;S.trai.lu.so=LU_TOI_DA;if(!S.lu.dat.some(Boolean))for(let i=0;i<LU_TOI_DA;i++){datLu(S,i,i%2?'cam':'tap');for(let n=0;n<i;n++)ngamDem(S,i,S.day)}night(S);const b=S.lu.dat.flatMap(l=>l?.bat||[]);if(S.day<=LAST&&b.some(c=>c.nho)&&b.some(c=>!c.nho))break}
  lam=null;$('title').hidden=true;me={x:COC[0][0]-30,y:COC[0][1],d:2,f:0};birds.length=0;save();hud();fl(me.x,me.y-30,`Thử: sáng ngày ${S.day}, có ${luCho(S)} lú chờ kéo`)}
 const nutThu=()=>THU?[[`Thử: ngày ${NGAY_THU}, ao nuôi tốt`,()=>nhayThu(1)],[`Thử: ngày ${NGAY_THU}, ao nuôi lỗ`,()=>nhayThu(0)],['Thử: tới sáng thăm lú',nhaySangLu]]:[];
 // ngoài màn hình tựa; trong game thì nằm ở bảng Tạm dừng
