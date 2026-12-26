@@ -28,7 +28,7 @@ MUC2='''()=>{
  moi(15);datLu(S,0,'cam');const c0=JSON.stringify(S.trai.lu.cho);lenCan(S);chotVu(S);xetNo(S);S.trai.nghi.buoc='caitao';traChiPhi(S,'so');S.trai.money=200;S=thaVu(S,60);datLu(S,1,'cam');ok(JSON.stringify(S.trai.lu.cho)==c0&&[...S.trai.lu.cho].sort().join('')=='012345','tinh cho doi qua vu');
  {const k=new Set;for(let i=0;i<30;i++)k.add(choDat(moiLuTrai()).join());ok(k.size>15,'trai nao cung giong nhau')}
  // con nuoc doi theo vong, di lien qua vu
- moi(15);const n=[...Array(10)].map((_,i)=>conNuoc(S,i+1)).join();ok(n=='lon,lon,lon,kem,kem,lon,lon,lon,kem,kem',n);news();ok(/Con nước: hôm nay nước (lớn|kém), ngày mai nước (lớn|kém), ngày mốt nước (lớn|kém)/.test(chu()),'bang tin thieu con nuoc');close();
+ moi(15);const n=[...Array(10)].map((_,i)=>conNuoc(S,i+1)).join();ok(n=='lon,lon,lon,kem,kem,lon,lon,lon,kem,kem',n);news();ok(/Con nước: hôm nay nước (rong|kém), ngày mai nước (rong|kém), ngày mốt nước (rong|kém)/.test(chu()),'bang tin thieu con nuoc');close();
  // cho, moi, troi, nuoc deu lam doi ket qua; do bang chinh ham bat dem
  const tb=(i,m,wx,d,k)=>{S.wx.fill(wx);let a=0;for(let j=0;j<3000;j++)a+=batDem(S,i,m,d).filter(c=>!k||c.k==k).length;return a/3000},vt=x=>S.trai.lu.cho.indexOf(x);moi(15);choDat(S.trai.lu);
  ok(tb(vt(0),'tap','nang',1,'cua')>1.6*tb(vt(0),'cam','nang',1,'cua'),'ca tap khong de dinh cua hon');ok(tb(vt(0),'cam','nang',1,'cua')>1.6*tb(vt(1),'cam','nang',1,'cua'),'cho khong khac nhau');ok(tb(vt(5),'cam','nang',1)>1.5*tb(vt(5),'cam','nang',4),'con nuoc khong an thua');ok(tb(vt(1),'cam','mua',1,'ca')>1.3*tb(vt(1),'cam','nang',1,'ca'),'mua khong an thua');

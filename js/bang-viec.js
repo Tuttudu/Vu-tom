@@ -11,7 +11,7 @@ function loiNhoUI(v,ve){const m=VIEC[v.k],day=S.viec.nhan.length>=VIEC_NHAN,han=
  say(TEN_NGUOI[m.nguoi],loiMo(v),[['Để đó cho '+(m.nguoi=='tu'?'em':'con'),()=>{if(!nhanViec(S,v))return;snd('coin');if(v.k=='cam'&&!ve)v.vac=1;if(v.k=='ga')snd('blip');fl(me.x,me.y-30,v.vac?'Vác bao cám lên vai':'Đã nhận: '+m.ten);save();ve?.()},day?`Đang lo ${VIEC_NHAN} việc rồi, xong bớt đã`:'',day],['Để coi lại đã',ve],['Chắc không giúp được',()=>{boViec(S,v);save();ve?.()},'Không ai giận đâu']],MAT_NGUOI[m.nguoi]);
  $('dextra').innerHTML=`<div class="viec"><p><b>Cần</b> ${m.can(v)}</p><p><b>Hạn</b> ${han==S.day?'trong hôm nay':`hết ngày ${han}`}${m.tu>12?`, giao từ ${m.tu} giờ`:''}</p><p><b>Được</b> ${congViec(v)}</p></div>`}
 function giaoUI(v){const m=VIEC[v.k],n=nguoiNhan(v),r=giaoViec(S,v);if(!r)return;save();snd('win');
- say(TEN_NGUOI[n],m.xong,[['Dạ, có gì đâu']],MAT_NGUOI[n]);const e=document.createElement('div');e.className='ghi';e.textContent=[`Xong việc: ${m.ten}.`,r.tien?`Được ${gia(r.tien)}.`:'',r.qua?`Được 1 gói ${TEN_VT[r.qua]}.`:''].filter(Boolean).join(' ');$('dextra').append(e)}
+ say(TEN_NGUOI[n],m.xong,[['Dạ, có gì đâu']],MAT_NGUOI[n]);const e=document.createElement('div');e.className='ghi';e.textContent=[`Xong việc: ${m.ten}.`,r.bao,r.tien?`Được ${gia(r.tien)}.`:'',r.qua?`Được 1 gói ${TEN_VT[r.qua]}.`:''].filter(Boolean).join(' ');$('dextra').append(e)}
 // bảng việc nhờ, mở từ bảng tin
 function bangViec(){const q=S.viec,moi=viecThay(S);
  say('Việc nhờ',moi.length||q.nhan.length?'':'Hôm nay không ai nhờ gì. Thảnh thơi, lo ao mình thôi.',[...moi.map(v=>[`${TEN_NGUOI[VIEC[v.k].nguoi]}: ${VIEC[v.k].ten}`,()=>loiNhoUI(v,bangViec),`Việc mới, ${congViec(v)}`]),['Về bảng tin',news],['Xong']],null,0,1);

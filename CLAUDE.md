@@ -59,8 +59,9 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
   - Tiền lú ghi qua `tienLu`, không vào `profit(S)`. Tiền mua lú là đầu tư của trại. Hết vụ `donLu` bán nốt đồ trong giỏ. Muốn chỉnh thu nhập thì sửa `GIA_DO`.
 - Việc nhờ (`js/viec-nho.js`), số nào cũng là ước lượng:
   - `S.viec` theo vụ: `lich` ngày có người nhờ, `moi` (tối đa 2), `nhan` (tối đa 3), `da` mẫu đã nhờ (không lặp trong vụ), `nghi` ai đang thôi nhờ vì mình trễ, `muon` dàn quạt đang cho mượn, `tien`, `xong`. Máy may rủi riêng `rViec`, không gọi `R()` để khỏi làm lệch số liệu ao.
-  - Thêm mẫu thì thêm một mục trong `VIEC`: lời nhờ hai, ba câu nói rõ vì sao cần, `can`, `nut`, `duoc` (người chơi làm nổi không), `ket` (còn kẹt gì), `lam`. Khoảng nửa số mẫu có `lu: 1`, hạn ít nhất 4 ngày. `demViec` chạy mỗi đêm, `donViec` lúc hết vụ.
-  - Tiền công ghi qua `tienViec`, không vào `profit(S)`; riêng việc bán tôm cho chú Sáu là tiền bán tôm. Chưa có điểm thân thiện.
+  - Thêm mẫu thì thêm một mục trong `VIEC`: lời nhờ hai, ba câu nói rõ vì sao cần, `can`, `nut`, `duoc` (người chơi làm nổi không), `khoe` (chỉ ra khi ao anh Tư không bệnh, tức `S.neighbor` bằng 0), `ket` (còn kẹt gì), `lam`. Khoảng nửa số mẫu có `lu: 1`, hạn ít nhất 4 ngày. `demViec` chạy mỗi đêm, `donViec` lúc hết vụ.
+  - Tiền công ghi qua `tienViec`, không vào `profit(S)`; riêng việc bán tôm cho chú Sáu là tiền bán tôm. Chưa có điểm thân thiện. Việc bán 300 kg không tính vào hai lần thu tỉa (`S.cuts`).
+- Câu ngày thường và câu chào (`LOI_BA`, `LOI_SAU`, `LOI_TU` trong `js/tuong-tac.js`) bốc bằng `bocCau`: không lặp câu người đó vừa nói, không gọi `R()`. Con nước gọi là nước rong và nước kém, không viết "nước lớn".
 
 ## Quy tắc
 - Dùng `<script src>` thường, không dùng `type="module"`/`import`: trình duyệt chặn module khi mở file trực tiếp từ máy.

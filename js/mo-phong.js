@@ -127,13 +127,13 @@ function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
  const r=R();
  if(S.day>4){
   if(r<.08){S.outage=1;log.push('Loa xã: tối nay cúp điện từ 19 giờ tới nửa đêm. Quạt sẽ đứng nếu không có máy phát.')}
-  else if(r<.13&&!S.neighbor){S.neighbor=3;log.push('Ao hàng xóm bị đốm trắng rồi xả nước ra kênh. Ba ngày tới đừng thay nước!')}
+  else if(r<.13&&!S.neighbor){S.neighbor=3;log.push('Ao anh Tư dính đốm trắng, bờ lở, nước tràn ra kênh. Ba ngày tới đừng thay nước!')}
   else if(r<.18){S.market=Math.min(1.28,S.market+.14);log.push('Nhà máy đang gom hàng, giá tôm nhích mạnh.')}
   else if(r<.23){S.market=Math.max(.75,S.market-.13);log.push('Tôm ra rộ khắp vùng, thương lái ép giá.')}
   else if(r<.27){S.trai.item.vs++;log.push('Hội nuôi tôm ấp cho 1 gói vi sinh dùng thử.')}
  }
  demLu(S,log);demViec(S,log);
- if(S.doi>1&&S.bo)log.push(`Tôm đói ${S.doi} ngày liền: yếu sức dần, con lớn ăn con nhỏ. Cho ăn đủ hai cữ thì 1 tới 2 ngày là lại sức.`);
+ if(S.doi>1&&S.bo)log.push(`Tôm đói ${S.doi} ngày liền: yếu sức dần, quay ra cắn nhau, con nào mới lột vỏ là lãnh đủ. Cho ăn đủ hai cữ thì 1 tới 2 ngày là lại sức.`);
  const lo=[0,1].filter(c=>!S.fed[c]),q=S.qua;S.mat.bo=lo.length;
  {const g=tangToiDa(S,q.w)/2;for(const k in S.mat)S.hut[k]=(S.hut[k]||0)+S.mat[k]*g} // gam mỗi con hụt trong vụ, theo từng lý do
  const res={low:S.minO,dead:S.dead-d0,grow:S.w-w0,log,lo,lon:S.lon,toiDa:Math.max(S.lon,tangToiDa(S,q.w)),vi:Object.keys(S.mat).reduce((x,y)=>S.mat[y]>S.mat[x]?y:x),

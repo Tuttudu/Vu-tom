@@ -25,7 +25,7 @@ function xemLu2(i,r){const m=duMoi(S,r.moi)?r.moi:'cam',tre=S.h>23.4,co=r.nho.le
   :[['Đặt lại chỗ này',xong(0,1),khuya||lai[0].toUpperCase()+lai.slice(1),tre],['Thu lú về',xong(0,0),'Để đặt cọc khác hoặc đổi mồi']])}
 // màn khoe món hiếm
 const KE_HIEM={
- gach:'Con cua chắc nịch, yếm đỏ au, gạch son đầy tới mai. Thứ này nhà hàng giành nhau mua.',
+ gach:'Con cua chắc nịch, yếm tròn bè, soi khe mai thấy gạch son đỏ au. Thứ này nhà hàng giành nhau mua.',
  tomx:'Con tôm càng xanh bự bằng cườm tay, hai càng dài ngoằng quơ lia lịa. Coi chừng kẹp!',
  chem:'Nguyên con cá chẽm nặng trĩu, quẫy một cái muốn văng luôn cái lú.',
  xu:'Đồng xu xanh lè, lỗ vuông ở giữa, chữ mòn gần hết. Không biết nằm dưới kênh mấy đời người rồi.',
@@ -39,8 +39,8 @@ function khoeUI(r,sau){const k=r.hiem,h=HIEM[k];snd('hiem');
 const datLai=(i,m)=>lamLu('dat',i,()=>{datLu(S,i,m);fl(me.x,me.y-30,'Đã đặt lú, còn '+luRanh(S)+' cái')});
 // giỏ đồ, mở ở tiệm cô Ba: bán hết, bán từng loài, hoặc để dành
 const keGio=S=>keCon(demCon(S.lu.gio));
-function gioUI(){const o={};for(const c of S.lu.gio)o[c.k]=(o[c.k]||0)+1;const ban=k=>()=>{const v=banGio(S,k);snd('coin');fl(me.x,me.y-30,'+'+gia(v));S.lu.gio.length?gioUI():shopUI()},hu=sapHu(S);
- say('Giỏ đồ bắt được',`${keGio(S)}. Đồ ngâm một đêm để được ${GIU_DO} ngày, ngâm lâu hơn thì ${GIU_DO-1} ngày.${hu.length?`\n${keCon(demCon(hu))} chỉ còn để được tới hết hôm nay.`:''}`,[[`Bán hết · ${gia(giaGio(S))}`,ban()],...(Object.keys(o).length>1?Object.keys(TEN_DO).filter(k=>o[k]).map(k=>[`Bán ${TEN_DO[k]} · ${gia(giaGio(S,k))}`,ban(k),`Có ${o[k]} ${DON_VI(k)}`]):[]),['Để dành',shopUI]],baS,1);chuaGio()}
+function gioUI(){const o={};for(const c of S.lu.gio)o[c.k]=(o[c.k]||0)+1;const ban=k=>()=>{const v=banGio(S,k);snd('coin');fl(me.x,me.y-30,'+'+gia(v));S.lu.gio.length?gioUI():shopUI(1)},hu=sapHu(S);
+ say('Giỏ đồ bắt được',`${keGio(S)}. Đồ ngâm một đêm để được ${GIU_DO} ngày, ngâm lâu hơn thì ${GIU_DO-1} ngày.${hu.length?`\n${keCon(demCon(hu))} chỉ còn để được tới hết hôm nay.`:''}`,[[`Bán hết · ${gia(giaGio(S))}`,ban()],...(Object.keys(o).length>1?Object.keys(TEN_DO).filter(k=>o[k]).map(k=>[`Bán ${TEN_DO[k]} · ${gia(giaGio(S,k))}`,ban(k),`Có ${o[k]} ${DON_VI(k)}`]):[]),['Để dành',()=>shopUI(1)]],baS,1);chuaGio()}
 // sổ tay: từng cọc đã bắt được gì
 const lanCuoi=c=>`${TEN_NUOC[c.nuoc]}, ${WX[c.wx][0].toLowerCase()}, mồi ${MOI[c.moi].ten.toLowerCase()}${c.dem?`, ${c.dem} đêm`:''}: ${keCon(c.bat)||'không có gì'}`;
 const hoa=t=>t[0].toUpperCase()+t.slice(1);

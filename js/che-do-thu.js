@@ -25,7 +25,7 @@ function nhaySangLu(){S=S||load()||newGame(120);if(S.trai.nghi||S.day>=LAST)retu
  const goc=JSON.stringify(S);for(let k=0;k<40;k++){S=JSON.parse(goc);S.w0??=S.w;S.trai.lu.so=LU_TOI_DA;if(!S.lu.dat.some(Boolean))for(let i=0;i<LU_TOI_DA;i++){datLu(S,i,i%2?'cam':'tap');for(let n=0;n<i;n++)ngamDem(S,i,S.day)}night(S);const b=S.lu.dat.flatMap(l=>l?.bat||[]);if(S.day<=LAST&&b.some(c=>c.nho)&&b.some(c=>!c.nho))break}
  lam=null;$('title').hidden=true;me={x:COC[0][0]-30,y:COC[0][1],d:2,f:0};birds.length=0;save();hud();fl(me.x,me.y-30,`Thử: sáng ngày ${S.day}, có ${luCho(S)} lú chờ kéo`)}
 // tạo liền việc nhờ kế tiếp theo thứ tự trong VIEC, không đợi lịch; hết mẫu thì quay lại từ đầu. Đồng hồ nhảy tới giờ người ta nhờ
-function thuViec(){S=S||load()||newGame(120);if(S.trai.nghi||S.day>=LAST-1)return fl(me.x,me.y-30,'Đang nghỉ vụ hoặc hết ngày, không tạo được');const q=S.viec,ks=Object.keys(VIEC);S.w0??=S.w;
+function thuViec(){S=S||load()||newGame(120);if(S.trai.nghi||S.day>=LAST-1)return fl(me.x,me.y-30,'Đang nghỉ vụ hoặc hết ngày, không tạo được');const q=S.viec,ks=Object.keys(VIEC).filter(k=>!tuBenh(S,k));S.w0??=S.w;
  if(q.moi.length>=VIEC_MOI)q.moi.shift();if(ks.every(k=>q.da.includes(k)))q.da=[];const k=ks.find(k=>!q.da.includes(k)&&!q.nhan.some(v=>v.k==k)),v=nhoViec(S,k);if(v.han<S.day)v.han=S.day+2;
  while(S.h<VIEC[k].gio){S.h=Math.floor(S.h)+1;hour(S,S.h)}$('title').hidden=true;save();hud();fl(me.x,me.y-30,`Thử: ${TEN_NGUOI[VIEC[k].nguoi]} nhờ việc "${VIEC[k].ten}"`)}
 const nutThu=()=>THU?[[`Thử: ngày ${NGAY_THU}, ao nuôi tốt`,()=>nhayThu(1)],[`Thử: ngày ${NGAY_THU}, ao nuôi lỗ`,()=>nhayThu(0)],['Thử: tới sáng thăm lú',nhaySangLu],['Thử: tạo việc nhờ',thuViec]]:[];

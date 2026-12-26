@@ -21,18 +21,18 @@ const TINH_CHO=[
  {ten:'bờ cạn',hop:{cua:.8,ca:.8,tom:.8,oc:.8},lon:1.4,kem:.5,mua:1.5}];
 const TROI_LU={nang:{},nong:{ca:.8,tom:.9},may:{ca:1.1,tom:1.1},mua:{ca:1.4,oc:1.3},bao:{cua:.6,ca:.7,tom:.6,oc:.8}}; // thời tiết đêm đặt lú
 // Con nước: ngoài đời nước rong, nước kém đổi chừng 15 ngày một vòng, tức 5 ngày trong game. Đi liền qua các vụ.
-const VONG_NUOC=5,NGAY_LON=3,NUOC_LU={lon:{cua:1.25,tom:1.2},kem:{cua:.8,ca:1.15,oc:1.2}},TEN_NUOC={lon:'nước lớn',kem:'nước kém'};
+const VONG_NUOC=5,NGAY_LON=3,NUOC_LU={lon:{cua:1.25,tom:1.2},kem:{cua:.8,ca:1.15,oc:1.2}},TEN_NUOC={lon:'nước rong',kem:'nước kém'};
 const conNuoc=(S,d=S.day)=>((S.trai.soVu-1)*LAST+d-1)%VONG_NUOC<NGAY_LON?'lon':'kem';
 /* Món hiếm: mỗi đêm ngâm có HIEM_DEM khả năng dính, nhân với mức hợp của đêm đó (nước, trời, chỗ; món nào thiếu dấu hiệu thì nhân LECH). Một cái lú chỉ dính một món.
    gia: bán được cho cô Ba, triệu đồng; không có gia là đồ lạ, cất trong hộp chờ chuyện của các nhân vật; cho: số thứ tự trong TINH_CHO; goi: gợi ý trong bộ sưu tập, phải khớp với nuoc, troi, cho */
 const HIEM_DEM=[0,.007,.022,.048],LECH=.35,HIEM_TB=1.4,DA_CO=.3; // HIEM_TB: tổng mức hợp của một đêm trung bình; DA_CO: đồ lạ đã có rồi thì ít gặp lại
 const HIEM={
- gach:{ten:'cua gạch son',dv:'con',gia:.9,nuoc:['lon'],cho:[0],goi:'Đi theo con nước lớn. Chỗ nào hay dính cua thì canh chỗ đó.'},
+ gach:{ten:'cua gạch son',dv:'con',gia:.9,nuoc:['lon'],cho:[0],goi:'Đi theo con nước rong. Chỗ nào hay dính cua thì canh chỗ đó.'},
  tomx:{ten:'tôm càng xanh cỡ lớn',dv:'con',gia:.8,troi:['nang','nong'],cho:[2],goi:'Trời nắng, chỗ nước chảy có nhiều tôm.'},
- chem:{ten:'cá chẽm lớn',dv:'con',gia:1,nuoc:['lon'],troi:['mua','bao'],cho:[4],goi:'Trời mưa mà nước lớn, nó mò vô gần cống kiếm mồi.'},
+ chem:{ten:'cá chẽm lớn',dv:'con',gia:1,nuoc:['lon'],troi:['mua','bao'],cho:[4],goi:'Trời mưa mà trúng nước rong, nó mò vô gần cống kiếm mồi.'},
  xu:{ten:'đồng xu cũ',dv:'',nuoc:['kem'],cho:[3],goi:'Nước kém, lòng kênh cạn, mấy thứ chìm dưới bãi bùn nhiều ốc mới lòi ra.'},
  chai:{ten:'chai có lá thư',dv:'',troi:['mua','bao'],cho:[4,5],goi:'Ai thả trôi không biết. Mưa gió là tấp vô bờ.'},
- tuong:{ten:'tượng gỗ nhỏ',dv:'',nuoc:['lon'],troi:['may','bao'],cho:[1],goi:'Trôi từ trên nguồn về theo nước lớn, hay mắc trong đám bèo.'},
+ tuong:{ten:'tượng gỗ nhỏ',dv:'',nuoc:['lon'],troi:['may','bao'],cho:[1],goi:'Trôi từ trên nguồn về. Nước rong ngập bãi là nó mắc vô đám bèo.'},
  lac:{ten:'lục lạc đồng',dv:'cái',nuoc:['kem'],troi:['nang','nong','may'],cho:[5],goi:'Trâu lội qua kênh làm rớt. Trời ráo, nước kém, chỗ bờ cạn dễ thấy.'},
  rua:{ten:'rùa',dv:'con',troi:['nang','nong'],cho:[1,5],goi:'Trời nắng nó hay bò lên phơi mình gần đám bèo, bờ cạn.'}};
 const TEN_DO={...LOAI,...Object.fromEntries(Object.entries(HIEM).map(([k,h])=>[k,h.ten]))},DON_VI=k=>HIEM[k]?HIEM[k].dv:k=='oc'?'mớ':'con';
