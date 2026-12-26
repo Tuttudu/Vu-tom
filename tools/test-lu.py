@@ -63,7 +63,7 @@ MUC4='''async()=>{
  // de dung 3 ngay con ban duoc, qua ngay thu tu la hu
  moi(9);S.lu.gio=[{k:'ca',nho:0,ngay:5}];for(let i=0;i<3;i++)night(S);ok(S.lu.gio.length==1&&S.day==8,'hu som');const r=night(S);ok(!S.lu.gio.length&&r.log.some(x=>/hư 1 con/.test(x)),'khong hu');
  // het vu: do trong gio ban luon, lu dang ngam thu ve, tien khop so
- moi(15);datLu(S,0,'cam');S.lu.gio=[{k:'tom',nho:0,ngay:5}];keoLuoi();finish();ok(Math.abs(S.lu.tien-GIA_DO.tom+MOI.cam.gia)<1e-9&&!S.lu.dat.some(Boolean)&&/Đặt lú được thêm 150k/.test(chu()),'het vu '+chu());ok(Math.abs(VON+S.trai.su[0].loi+S.trai.chi.lu-S.trai.money)<1e-9&&S.trai.nghi.dau==S.trai.money,'tien khong khop');S.trai.nghi.buoc='doitrai';moBuoc();ok(/Đặt lú/.test(chu()),'doi trai thieu dat lu');close();
+ moi(15);datLu(S,0,'cam');S.lu.gio=[{k:'tom',nho:0,ngay:5}];keoLuoi();finish();ok(Math.abs(S.lu.tien-GIA_DO.tom+MOI.cam.gia)<1e-9&&!S.lu.dat.some(Boolean)&&chu().includes('Đặt lú được thêm '+gia(GIA_DO.tom-MOI.cam.gia)),'het vu '+chu());ok(Math.abs(VON+S.trai.su[0].loi+S.trai.chi.lu-S.trai.money)<1e-9&&S.trai.nghi.dau==S.trai.money,'tien khong khop');S.trai.nghi.buoc='doitrai';moBuoc();ok(/Đặt lú/.test(chu()),'doi trai thieu dat lu');close();
  // dong tac va chay may ton gio nhu nhau, moc gio nao cung chay hour dung mot lan
  for(const h of[8,8.6,8.99,22.7]){moi(h);const a=JSON.parse(JSON.stringify(S));let n=0;const cu=hour;hour=(...x)=>{n++;cu(...x)};toi(0);S.lu.dat[0]=L('cam',1,[]);act();giay(1.6);const g=S.h,d=n;close();n=0;S=a;quaGio(S,.5);hour=cu;ok(Math.abs(g-h-.5)<.06&&d==n,'gio '+h+': '+g+' '+d+' '+n)}
  // dang keo ma tam dung thi dung lai, khong mat lu
@@ -86,12 +86,17 @@ MUC5='''()=>{
  // de qua ba dem thi con hiem co the mat, do la thi con
  {let a=0,b=0;for(let j=0;j<400;j++){moi(8);S.lu.dat[0]=L('tap',3,[],{hiem:'gach'});S.lu.dat[1]=L('tap',3,[],{hiem:'xu'});ngamDem(S,0,4);ngamDem(S,1,4);if(S.lu.dat[0].hiem)a++;if(S.lu.dat[1].hiem)b++}ok(a>140&&a<260&&b==400,'qua 3 dem mon hiem '+a+' '+b)}
  return loi}'''
-BUOC=[MUC1,MUC2,MUC3,MUC4,MUC5]
+MUC6='''()=>{
+ // mot vu theo tung kieu ngam (moi may dem, may lu): 3 dem mot chuyen thi it chuyen ma khong thua ngay nao cung keo
+ const vu=(ngam,lu)=>{let t=0,c=0,h=0;const N=250;for(let k=0;k<N;k++){S=newGame(120);S.trai.lu.so=lu;for(;S.day<LAST;){let di=0;for(let i=0;i<SO_COC;i++)if(S.lu.dat[i]?.dem>=ngam){const r=keoLu(S,i);conNho(S,i,r.nho,0);h+=r.hiem?1:0;di=1}banGio(S);if(!S.lu.dat.some(Boolean)){for(let i=0;i<lu;i++)datLu(S,(i*2+S.day)%6,'tap');di=1}c+=di;S.day++;demLu(S)}t+=S.lu.tien}return[t/N,c/N,h/N]};
+ const o={};for(const n of[1,2,3,4])for(const l of[2,3])o[n+' dem, '+l+' lu']=vu(n,l);window.kieu=o;ok(o['3 dem, 3 lu'][0]>.75*o['1 dem, 3 lu'][0]&&o['2 dem, 3 lu'][0]>o['1 dem, 3 lu'][0]&&o['4 dem, 3 lu'][0]<.65*o['3 dem, 3 lu'][0]&&o['3 dem, 3 lu'][2]>o['2 dem, 3 lu'][2]&&o['2 dem, 3 lu'][2]>o['1 dem, 3 lu'][2],'kieu ngam '+JSON.stringify(o));return loi}'''
+BUOC=[MUC1,MUC2,MUC3,MUC4,MUC5,MUC6]
 DAY="moi(9);S.w=S.estW=6;S.trai.lu.so=3;for(let k=0;k<7;k++)for(let i=0;i<3;i++){datLu(S,i,k%2?'cam':'tap');S.lu.dat[i].bat=batDem(S,i,'tap',1+k%5);S.lu.dat[i].dem=1;const r=keoLu(S,i);conNho(S,i,r.nho,k%2)}S.lu.gio=[{k:'cua',nho:0,ngay:2},{k:'cua',nho:1,ngay:4},{k:'ca',nho:0,ngay:4},{k:'oc',nho:0,ngay:5}];S.fed=[1,0];"
 ANH=[('1-cho-keo',DAY+"for(let i=0;i<3;i++)S.lu.dat[i]=L('cam',i+1,[]);toi(1);me.y=185"),('2-dang-keo',DAY+"S.lu.dat[1]=L('cam',2,[]);toi(1);act();giay(.9);window.tickCu=tick;tick=()=>{}"),('3-con-nho',"tick=tickCu;"+DAY+"S.lu.dat[1]=L('tap',2,[{k:'ca',to:1},{k:'tom'},{k:'cua',nho:1}]);toi(1);xemLu(1)"),('10-khoe',DAY+"S.lu.dat[1]=L('tap',3,[],{hiem:'gach'});toi(1);xemLu(1)"),('11-khoe-la',DAY+"S.lu.dat[1]=L('tap',3,[],{hiem:'chai'});toi(1);xemLu(1)"),('4-so-tay',DAY+"soTay()"),('12-bo',DAY+"S.trai.lu.bo={gach:3,chem:1,xu:1,rua:2};boSuuTap()"),('13-bo-het',DAY+"S.trai.lu.bo=Object.fromEntries(Object.keys(HIEM).map(k=>[k,1]));boSuuTap()"),('5-gio',DAY+"me.x=495;me.y=142;gioUI()"),('6-co-ba',DAY+"me.x=495;me.y=142;shopUI()"),('7-dat',DAY+"S.h=15;S.fed=[1,1];toi(2);act()"),('8-bang-tin',DAY+"me.x=206;me.y=134;news()"),('9-dem',DAY+"S.h=20.5;S.fed=[1,1];for(const i of[1,2,3])datLu(S,i,'cam');toi(2);me.y-=22")]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox']);q=b.new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.goto(PAGE,wait_until='domcontentloaded')
     for m in BUOC:q.evaluate(CHUNG);errs+=q.evaluate(m)
+    print('Dat lu chon coc ngau nhien, mot vu: trieu, chuyen, mon hiem');[print(f'   {k}: {a:.1f}  {b:.0f}  {c:.1f}') for k,(a,b,c) in q.evaluate('kieu').items()]
     # nut thu, chi co tren localhost
     class Im(SimpleHTTPRequestHandler):
         def log_message(self,*a):pass

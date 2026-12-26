@@ -49,8 +49,8 @@ const CAN=.85,SUNG=1.1; // dưới, trên mức này thì người chơi nhìn r
 // sotay[i]: lan là số lần kéo, trong là số lần trống, số con từng loài, cuoi là lần kéo gần nhất; uom[i] là phần sung sắp có nhờ mấy con vừa thả
 const moiLuTrai=()=>({so:LU_DAU,cho:0,bo:{},rua:Array(SO_COC).fill(0),tru:Array(SO_COC).fill(1),uom:Array(SO_COC).fill(0),sotay:Array.from({length:SO_COC},()=>({lan:0,trong:0,cua:0,ca:0,tom:0,oc:0,cuoi:0}))});
 function choDat(t){if(!t.cho){t.cho=[0,1,2,3,4,5];for(let i=5;i;i--){const j=R()*(i+1)|0;[t.cho[i],t.cho[j]]=[t.cho[j],t.cho[i]]}}return t.cho}
-// cô Ba mua một con, triệu đồng, gộp luôn 3 đêm thật trong một đêm game (ốc tính một mớ); con nhỏ chỉ được mấy phần. Để quá GIU_DO ngày thì hư
-const GIA_DO={cua:.18,ca:.14,tom:.16,oc:.06},GIA_NHO=.3,GIA_TO=2,GIU_DO=3; // đồ ngâm quá một đêm kém tươi, để được ít hơn một ngày
+// cô Ba mua một con, triệu đồng (ốc tính một mớ). Một con trong game thay cho cả mớ ngoài đời, để siêng thì một vụ thêm chừng 20 triệu với 10 tới 12 chuyến ra kênh; con nhỏ chỉ được mấy phần. Để quá GIU_DO ngày thì hư
+const GIA_DO={cua:.16,ca:.12,tom:.14,oc:.05},GIA_NHO=.3,GIA_TO=2,GIU_DO=3; // đồ ngâm quá một đêm kém tươi, để được ít hơn một ngày
 const giaDo=c=>(GIA_DO[c.k]||HIEM[c.k]?.gia)*(c.nho?GIA_NHO:c.to?GIA_TO:1),giaGio=(S,k)=>S.lu.gio.reduce((a,c)=>a+(!k||c.k==k?giaDo(c):0),0); // cả giỏ, hoặc riêng một loài
 function banGio(S,k){const v=giaGio(S,k);S.lu.gio=S.lu.gio.filter(c=>k&&c.k!=k);if(v)tienLu(S,v);return v}
 const sapHu=S=>S.lu.gio.filter(c=>S.day-c.ngay>=GIU_DO); // qua đêm nay là hư
