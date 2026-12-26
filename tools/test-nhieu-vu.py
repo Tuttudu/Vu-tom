@@ -53,9 +53,9 @@ with sync_playwright() as p:
                 mo();b=tt();ok(a==b,f'{ten}: mo lai thi trang thai doi');ok(tua()==tieu and pg.inner_text('#dlg')==chu,f'{ten}: mo lai ra man "{tua()}"')
             return b
         # ban luu cu that, chep tu cac doi truoc
-        for v in('v1','v2','v3','v4'):
+        for v in('v1','v2','v3','v4','v5'):
             cu=json.loads((CU/f'{v}.json').read_text());mo();pg.evaluate('s=>localStorage.setItem(KEY,s)',json.dumps(cu));mo();s=tt();t=s['trai'];moi=cu;cu={**cu,**cu['trai'],'cost':{**cu['cost'],'maymoc':0}} if v>='v3' else cu
-            ok(s['v']==5 and s['day']==cu['day'] and s['n']==cu['n'] and s['w']==cu['w'],f'{v}: sai phan vu')
+            ok(s['v']==6 and s['lu']=={'dat':[0]*6,'tien':0} and s['trai']['lu']['so']==2 and s['trai']['chi']['lu']==0 and s['day']==cu['day'] and s['n']==cu['n'] and s['w']==cu['w'],f'{v}: sai phan vu')
             ok(all(t[k]==cu[k] for k in('money','fans','gen','net','item')) and t['soVu']==(2 if v>='v3' else 1) and len(t['su'])==t['soVu']-1 and t['nghi'] is None,f'{v}: sai phan trai')
             ok((v>='v3' or s['dauTu']==t['dauTu']==cu['cost']['maymoc']) and 'maymoc' not in s['cost'] and gan(pg.evaluate('profit(S)'),-sum(x for k,x in cu['cost'].items() if k!='maymoc')),f'{v}: tien thiet bi chua tach khoi vu')
             ok(not any(k in s for k in('money','fans','gen','net','item')),f'{v}: con sot truong cu')
@@ -123,7 +123,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>{S.trai.daUng=0;S.trai.fans=2;S.trai.money=-215;xetNo(S);moBuoc()}");ok(pg.locator('#dopts button:disabled',has_text='chú ứng không đủ').count()==1,'no qua sau ma con cho ung')
         # tien vao tien ra ca doi trai phai khop
         r=pg.evaluate('''()=>{close();const sai=[];for(let k=0;k<40;k++){S=newGame(120);S.w0=1.5;for(let v=0;v<4;v++){S.w=S.estW=5+R()*22;S.n=S.estN=2e4+R()*9e4;ghiMua(S,R()*120,'xuly');if(R()<.5&&S.trai.fans<6){S.trai.fans++;ghiMua(S,12,'dauTu')}lenCan(S);chotVu(S);xetNo(S);const t=S.trai;while(t.nghi.buoc=='nosau'){const k=Object.keys(banDuoc(S)).find(k=>banDuoc(S)[k]);if(k&&giaBanHet(S)>=thieuNo(S)){banTB(S,k);xetNo(S)}else if(ungDuoc(S))ungVon(S);else break}
-          if(t.nghi.buoc=='caitao')traChiPhi(S,duKy(S)&&R()<.5?'ky':'so');const c=t.chi,x=VON+t.su.reduce((a,b)=>a+b.loi,0)-t.dauTu+c.ban-c.giaDinh-c.caiTao-c.lai+t.nghi.ung;if(Math.abs(x-t.money)>1e-6)sai.push([v,x,t.money]);if(t.nghi.buoc=='nosau')break;S=thaVu(S,60)}}return sai}''');ok(not r,f'so doi trai khong khop tien: {r[:3]}')
+          if(t.nghi.buoc=='caitao')traChiPhi(S,duKy(S)&&R()<.5?'ky':'so');const c=t.chi,x=VON+t.su.reduce((a,b)=>a+b.loi,0)-t.dauTu+c.ban+c.lu-c.giaDinh-c.caiTao-c.lai+t.nghi.ung;if(Math.abs(x-t.money)>1e-6)sai.push([v,x,t.money]);if(t.nghi.buoc=='nosau')break;S=thaVu(S,60)}}return sai}''');ok(not r,f'so doi trai khong khop tien: {r[:3]}')
         # de lai mot trai dang nghi vu cho phan mo trai moi
         pg.evaluate("()=>{S=newGame(60);finish(1);xetNo(S);moBuoc()}")
         a=tt();mo();ctx.close();ctx=None

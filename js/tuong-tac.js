@@ -5,11 +5,11 @@ const SPOTS=[
  {x:264,y:268,r:16,n:'Xem sàng ăn',f:tray,c:()=>S.tray&&!S.tray.seen}];
 function target(){let b=null,bd=99;for(const s of SPOTS){if(s.c&&!s.c())continue;const d=Math.hypot(s.x-me.x,s.y-me.y);if(d<s.r&&d<bd){b=s;bd=d}}
  if(!b&&pondD(me.x,me.y)<17){const[k,n]=TOOLS[sel];b={x:me.x,y:me.y-22,n:k=='an'?'Rải thức ăn':k=='chai'?'Quăng chài':'Tạt '+n.toLowerCase(),f:useTool}}return b}
-function act(){if(open||busy||!S)return;near=target();if(near){snd('blip');near.f()}}
+function act(){if(open||busy||!S||lam)return;near=target();if(near){snd('blip');near.f()}}
 /* Cho ăn nhanh: giữ nút ở mép ao đủ GIU giây thì rải đúng số kg cữ này hôm qua. Bấm rồi thả sớm thì mở hộp như thường. */
 const GIU=.5;let giu=0; // giu: đã giữ bao nhiêu giây, 0 là không giữ
 const choGiu=()=>{const t=target();return t?.f==useTool&&TOOLS[sel][0]=='an'&&cuAn(S.h)>=0&&!S.fed[cuAn(S.h)]};
-function nhanLam(){if(open||busy||!S||giu)return;if(choGiu())giu=1e-6;else act()}
+function nhanLam(){if(open||busy||!S||giu||lam)return;if(choGiu())giu=1e-6;else act()}
 function thaLam(){if(!giu)return;giu=0;act()}
 function demGiu(dt){if(!giu)return;if(!choGiu()){giu=0;return}giu+=dt;if(giu>=GIU){giu=0;raiNhanh()}}
 // những lúc không được rải theo hôm qua mà phải mở hộp coi lại, kèm lý do
@@ -59,7 +59,7 @@ function tray(){
 const YEU_VI={oxy:'oxy thấp',gas:'khí độc cao',benh:'bệnh',mua:'mưa lớn'};
 const tuaChieu=()=>fade(()=>{for(let h=Math.floor(S.h)+1;h<=HET_CU[0];h++)hour(S,h);S.h=HET_CU[0];birds.length=0});
 const xongBuoi=()=>{const c=cuAn(S.h);return c<0||!!S.fed[c]&&(!S.tray||!!S.tray.seen)}; // đã cho ăn và xem sàng, hoặc đã hết giờ cho ăn
-$('tua').onclick=()=>{cv.focus({preventScroll:true});if(!S||open||busy||!xongBuoi())return;snd('blip');cuAn(S.h)?bed():tuaChieu()};
+$('tua').onclick=()=>{cv.focus({preventScroll:true});if(!S||open||busy||lam||!xongBuoi())return;snd('blip');cuAn(S.h)?bed():tuaChieu()};
 // đi ngủ lúc này mà bỏ cữ thì nói rõ mất gì
 function nhacBoCu(){const l=cuSeLo(S);if(!l.length)return;
  canhBao(`Chưa cho ăn cữ ${l.map(c=>c?'chiều':'sáng').join(' và cữ ')}, tôm sẽ lớn chậm khoảng ${gam(tangUoc(S,advise(S)*anDuoc(S))*l.length)} g.`+(cuAn(S.h)<0?` Quá ${HET_CU[1]} giờ rồi, hết cho ăn được.`:''))}
@@ -85,6 +85,7 @@ function shopUI(){
  may('Dàn quạt nước','fans',()=>{S.trai.fans++;S.on++},S.trai.fans>5,S.trai.fans>5?'Ao hết chỗ đặt':'Thêm oxy. Đang có '+S.trai.fans);
  may('Máy phát điện','gen',()=>{S.trai.gen=1},S.trai.gen,S.trai.gen?'Đã có':'Cúp điện quạt vẫn chạy');
  may('Lưới chắn cò','net',()=>{S.trai.net=1;birds.length=0},S.trai.net,S.trai.net?'Đã giăng':'Khỏi phải chạy đuổi cò');
+ may('Lú','lu',()=>{S.trai.lu.so++},S.trai.lu.so>=LU_TOI_DA,`Đặt ngoài kênh bắt cua cá. Đang có ${S.trai.lu.so}, nhiều nhất ${LU_TOI_DA}`,GIA_LU);
  o.push(nghi?['Xong, về sổ nghỉ vụ',toiBuoc('so')]:['Đi ra']);
  say('Cô Ba đại lý',(S.trai.money<0?`Con đang nợ cô ${mon(-S.trai.money)}, hạn mức ${DEBT} triệu, lãi tính theo ngày nghen.${khoa(12)?` Nhớ chừa ${VON_VU} triệu nuôi vụ sau.`:''}`:nghi?`Sắm gì cho vụ sau không con? ${tienTui()}.`:S.gas>2?'Nước ao có mùi trứng thối hả? Đánh vi sinh, rồi xi phông đáy đi con.':'Cám thì cứ rải, cô ghi sổ. Còn cần gì nữa con?'),o,baS,1,nghi)}
 function fanUI(){const o=[];for(let i=0;i<=S.trai.fans;i++)o.push([i?`Bật ${i} dàn`:'Tắt hết',()=>{S.on=i;fl(182,146,i?i+' quạt chạy':'Đã tắt quạt')},i?`Tiền điện ${dec(i*.48,2)} triệu mỗi ngày`:'']);say('Tủ điện',`Đang chạy ${S.on}/${S.trai.fans} dàn. Ban đêm tảo cũng thở nên oxy tụt mạnh nhất lúc gần sáng.`,o,null,1)}

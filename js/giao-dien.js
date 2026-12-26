@@ -53,6 +53,7 @@ function hint(){
   return[choCuDau()?'Chọn Thức ăn (phím 1), ra sát mép ao bấm E cho ăn cữ sáng. Rải xong đồng hồ mới chạy.':S.doi>1&&S.bo?`Tôm đói ${S.doi} ngày rồi, đang yếu dần. Cho ăn cữ ${ten} liền!`:`Cho tôm ăn cữ ${ten}.`,S.doi>1&&S.bo]}
  if(S.algae>78)return['Tảo quá dày, coi chừng tàn. Thay bớt nước ở máy bơm.'];
  if(c>=0&&S.tray&&!S.tray.seen)return['Chờ tôm ăn, chút nữa ra cầu xem sàng.'];
+ if(luCho(S)&&S.h<LU_TRE)return[`Còn ${luCho(S)} lú chưa thăm. Ra kênh kéo trước ${LU_TRE} giờ, trễ là hao.`];
  if(c==0)return[S.day%5==0&&!S.did.chai?'Lâu lâu quăng chài để biết tôm còn bao nhiêu.':'Rảnh tay thì ghé bảng tin, hoặc về võng nghỉ tới chiều.'];
  return[c<0&&!S.fed[1]?'Hết giờ cho ăn rồi. Về ngủ, mai cho ăn sớm.':'Xong việc rồi. Vào nhà ngủ tới sáng.']}
 function hud(){
@@ -62,7 +63,7 @@ function hud(){
  const p=ph(S),B=[[S.o/10,dec(S.o),S.o<3.3?2:S.o<4.5?1:0],[(p-6)/4,dec(p),p<7.2||p>9.1?2:p<7.4||p>8.8?1:0],[S.gas/6,dec(S.gas),S.gas>2.6?2:S.gas>1.6?1:0],[S.algae/100,num(S.algae)+'%',S.algae>88?2:S.algae>75?1:0],[S.health/100,num(S.health)+'%',S.health<50?2:S.health<70?1:0]];
  [...$('bars').children].forEach((e,i)=>{const[v,t,c]=B[i];e.className='bar'+(i==0||i==2?'':' phu')+['',' warn',' bad'][c];e.querySelector('u').style.width=cl(v,.03,1)*100+'%';e.lastChild.textContent=t});
  set('size',`Ước size ${num(1000/S.estW)} · ${num(S.estN/1000)} nghìn con`);
- $('tua').hidden=!!open||!!busy||!xongBuoi();set('tua',cuAn(S.h)?'Về ngủ':'Tua tới chiều');
+ $('tua').hidden=!!open||!!busy||!!lam||!xongBuoi();set('tua',cuAn(S.h)?'Về ngủ':'Tua tới chiều');
  const[t,b]=hint();set('hint',t);$('hint').className=b?'bad':'';
  [...$('hot').children].forEach((e,i)=>{e.className=i==sel?'on':'';const k=TOOLS[i][0];e.querySelector('em').textContent=S.trai.item[k]??''});set('tool',TOOLS[sel][1]+': '+HELP[TOOLS[sel][0]]);
 }
