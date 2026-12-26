@@ -1,5 +1,6 @@
 # Playtest chuoi 5 vu noi tiep: python3 tools/chuoi_vu.py [so luot moi mat do, mac dinh 300]
-# May choi kha: du hai cu, cham ky, xai lai do cua vu truoc, chi mua thiet bi khi bat het quat ma oxy van thieu.
+# May choi kha (cham ky): du hai cu, cham ky, xai lai do cua vu truoc, chi mua thiet bi khi bat het quat ma oxy van thieu.
+# May choi thuong: cung cho an hai cu nhung thinh thoang quen, it xem sang, it chai, xu ly khi doc va oxy tre mot ngay. Xem QUEN va nuoi().
 import json,os,sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -7,22 +8,28 @@ from playwright.sync_api import sync_playwright
 PAGE=(Path(__file__).resolve().parent.parent/'index.html').as_uri();VU=5;DU_PHONG=30;MUC=(60,80,100,120,150);SO_GO=((120,2000),(200,1000),(300,500))
 GIEO='''()=>{let a=1;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};window.gieo=s=>{a=s}}'''
 BOT='''()=>{
-window.nuoi=S=>{let bias=1;const t=S.trai,mua=(c,k)=>duTien(S,c)&&(ghiMua(S,c,k),1),step=()=>{S.h=Math.floor(S.h)+1;hour(S,S.h)},
+const QUEN=.05; // choi thuong quen moi cu voi xac suat nay, chung 3 cu mot vu (uoc luong)
+window.nuoi=(S,thuong)=>{let bias=1,hom=null;const t=S.trai,mua=(c,k)=>duTien(S,c)&&(ghiMua(S,c,k),1),step=()=>{S.h=Math.floor(S.h)+1;hour(S,S.h)},
  xai=(k,gia)=>t.item[k]>0?(t.item[k]--,1):mua(gia,'xuly'),
- an=()=>{const kg=Math.min(advise(S)*bias,(t.money+DEBT)/FEED);if(kg<1)return;feed(S,kg);bias*=theoSang(S.tray)};
- for(;;){while(S.h<7)step();an();while(S.h<14)step();an();if(S.day%4==0){S.estN=S.n;S.estW=S.w}
-  if((S.gas>1.6||S.sick=='phan')&&xai('vs',1.2)){S.gas*=.6;S.sludge*=.76;S.algae=Math.max(12,S.algae-9);if(S.sick=='phan'&&++S.cure>1)S.sick=null}
-  if(S.sludge>30&&mua(1.8,'xuly')){S.sludge*=.52;S.gas*=.82}if(S.algae>75&&!S.neighbor&&mua(1.5,'xuly')){S.algae*=.75;S.gas*=.7;S.did.water=1}if(S.phb<7.5&&xai('voi',.4))S.phb+=.35;
-  while(S.h<18)step();S.on=1;while(S.on<t.fans&&forecast(S)<4.2)S.on++;
+ an=()=>{const kg=Math.min(advise(S)*bias,(t.money+DEBT)/FEED);if(kg<1||thuong&&R()<QUEN)return;const xem=!thuong||S.day%2==0&&S.h>=14;feed(S,kg);if(xem)bias*=theoSang(S.tray)};
+ for(;;){while(S.h<7)step();an();while(S.h<14)step();an();if(thuong){if(S.day%7==0){S.estW=S.w*(.97+R()*.06);S.estN=S.n*(.92+R()*.16)}}else if(S.day%4==0){S.estN=S.n;S.estW=S.w}
+  // can: viec can lam hom nay; choi thuong thi lam theo cai thay hom qua (hom)
+  const thay={vs:S.gas>1.6||S.sick=='phan',day:S.sludge>30},lam=thuong?hom||{}:thay;
+  if(lam.vs&&xai('vs',1.2)){S.gas*=.6;S.sludge*=.76;S.algae=Math.max(12,S.algae-9);if(S.sick=='phan'&&++S.cure>1)S.sick=null}
+  if((thuong?lam.day:S.sludge>30)&&mua(1.8,'xuly')){S.sludge*=.52;S.gas*=.82}if(S.algae>75&&!S.neighbor&&mua(1.5,'xuly')){S.algae*=.75;S.gas*=.7;S.did.water=1}if(S.phb<7.5&&xai('voi',.4))S.phb+=.35;
+  while(S.h<18)step();
+  if(thuong){const cu=S.on;S.on=1;while(S.on<t.fans&&forecast(S)<4.2)S.on++;thay.on=S.on;thay.quat=S.on==t.fans&&forecast(S)<3.3;thay.gen=S.outage&&forecast(S)<2.5;S.on=Math.min(t.fans,lam.on||cu);
+   if(lam.quat&&S.day<29&&t.fans<6&&mua(GIA_TB.fans,'dauTu')){t.fans++;S.on++}if(lam.gen&&!t.gen&&mua(GIA_TB.gen,'dauTu'))t.gen=1;hom=thay}
+  else{S.on=1;while(S.on<t.fans&&forecast(S)<4.2)S.on++;
   while(S.day<29&&t.fans<6&&S.on==t.fans&&forecast(S)<3.3&&mua(GIA_TB.fans,'dauTu')){t.fans++;S.on++}
-  if(S.outage&&!t.gen&&forecast(S)<2.5&&mua(GIA_TB.gen,'dauTu'))t.gen=1;
+  if(S.outage&&!t.gen&&forecast(S)<2.5&&mua(GIA_TB.gen,'dauTu'))t.gen=1}
   if(S.sick=='dom'||S.day>=LAST){lenCan(S);chotVu(S);return}night(S);if(S.n<S.n0*.03){chotVu(S,1);return}}};
 // nghi vu: tra ve vu moi, hoac null la tra ao. kieu: 'ky' lam ky neu du tien, 'so' luon so sai
 window.nghi=(S,d,kieu,dem)=>{const g=S.trai.nghi;xetNo(S);while(g.buoc=='nosau'){const du=giaBanHet(S)>=thieuNo(S),mon=['net','gen','fans'].find(k=>banDuoc(S)[k]);dem.sau=(dem.sau||0)+1;if(!du&&ungDuoc(S)){ungVon(S);dem.ung=1;break}if(!mon||!du&&(S.trai.daUng||thieuNo(S)-giaBanHet(S)>UNG))return null;dem.ban++;banTB(S,mon);xetNo(S)}
  const k=kieu=='ky'&&duKy(S)?'ky':'so';if(k!=kieu)dem.ket++;traChiPhi(S,k);return thaVu(S,[d,200,120,60].find(x=>x<=d&&duGiong(S,x)))}}'''
-CHUOI='''([d,kieu,tu,den,V])=>{const out=[];for(let i=tu;i<den;i++){gieo(i*7919+d);let S=newGame(d);S.w0=1.5;const tien=[],dem={ban:0,ket:0};let vo=0,ly=[];
- for(let v=1;v<=V;v++){if(vo){tien.push(tien.at(-1));continue}nuoi(S);tien.push(S.trai.money);const vi=S.trai.su.at(-1).vi;if(vi)ly.push(vi);const sau=nghi(S,d,kieu,dem);if(sau)S=sau;else vo=v}
- out.push({tien,vo,ly,tb:S.trai.dauTu,...dem})}return out}'''
+CHUOI='''([d,bot,tu,den,V])=>{const out=[];for(let i=tu;i<den;i++){gieo(i*7919+d);let S=newGame(d);S.w0=1.5;const kieu=bot=='so'?'so':'ky',tien=[],loi=[],dem={ban:0,ket:0};let vo=0,ly=[];
+ for(let v=1;v<=V;v++){if(vo){tien.push(tien.at(-1));continue}nuoi(S,bot=='thuong');tien.push(S.trai.money);const{vi,loi:l}=S.trai.su.at(-1);loi.push(l);if(vi)ly.push(vi);const sau=nghi(S,d,kieu,dem);if(sau)S=sau;else vo=v}
+ out.push({tien,loi,vo,ly,tb:S.trai.dauTu,...dem})}return out}'''
 # vu go: nguoi cham ky choi cho toi khi no sau ma phai nho chu Sau ung von, roi nuoi vu 60 con/m2 do. Xong vu con du suc tha tiep khong
 GO='''([d,tu,den])=>{const o={vao:0,tra:0,go:0,du:0,ban:0};for(let i=tu;i<den;i++){gieo(i*7919+d);let S=newGame(d);S.w0=1.5;
  for(let v=1;v<=5;v++){nuoi(S);const dem={ban:0,ket:0,sau:0};let N=nghi(S,d,'ky',dem);if(dem.sau)o.vao++;if(!N){o.tra++;break}if(!dem.ung){S=N;continue}
@@ -32,16 +39,17 @@ def may(v):
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox']);q=b.new_page();q.add_init_script('('+GIEO+')()');q.goto(PAGE,wait_until='domcontentloaded');q.evaluate(BOT);return q.evaluate(js,a)
 def chay(errs,N=300):
-    nua=N//2;viec=[(CHUOI,[d,k,*r,VU]) for d in(60,120,200) for k in('ky','so') for r in((0,nua),(nua,N))]+[(GO,[d,a,a+500]) for d,n in SO_GO for a in range(0,n,500)]
+    nua=N//2;viec=[(CHUOI,[d,k,*r,VU]) for d in(60,120,200) for k in('ky','so','thuong') for r in((0,nua),(nua,N))]+[(GO,[d,a,a+500]) for d,n in SO_GO for a in range(0,n,500)]
     with ThreadPoolExecutor(min(4,os.cpu_count() or 1)) as x:r=list(x.map(may,viec))
-    kq={};moc=json.loads((Path(__file__).parent/'moc_chuoi.json').read_text());so=lambda c,m,k=0,p='':f'{c:.{k}f}{p} -> {m:.{k}f}{p}'
-    print('Moc cu:',moc['ban'],'| moi o: cu -> moi')
+    kq={};moc=json.loads((Path(__file__).parent/'moc_chuoi.json').read_text());so=lambda c,m,k=0,p='':f'{m:.{k}f}{p}' if f'{c:.{k}f}'==f'{m:.{k}f}' else f'{c:.{k}f}{p} -> {m:.{k}f}{p}'
+    print('Moc cu:',moc['ban'],'| o nao lech moc thi in moc -> moi')
     for(_,a),o in zip(viec,r):
         if _==CHUOI:kq.setdefault((a[0],a[1]),[]).extend(o)
     pt=lambda a,q:sorted(a)[min(len(a)-1,int(len(a)*q))]
     print(f'\nChuoi {VU} vu, {N} luot moi dong. Tien mat (trieu) ngay sau khi ban tom, chua tru chi phi nghi vu; ai da tra ao thi giu so luc tra')
     print('mat do  cai tao  vu       trung vi      thap 10%      cao 90%        da tra ao')
     for(d,k),o in kq.items():
+        if k=='thuong':continue
         for v in range(VU):t=[x['tien'][v] for x in o];c=moc['tien'][f"{d} {'ky' if k=='ky' else 'so sai'}"][v];print(f"{d:5}   {'ky     ' if k=='ky' else 'so sai '} {v+1:2} {so(c[0],pt(t,.5)):>14} {so(c[1],pt(t,.1)):>13} {so(c[2],pt(t,.9)):>14} {so(c[3],100*sum(0<x['vo']<=v+1 for x in o)/N,1,'%'):>16}")
         l={};[l.__setitem__(y,l.get(y,0)+1) for x in o for y in x['ly']];print(f"        mua thiet bi TB {sum(x['tb'] for x in o)/N:.0f} trieu; ban bot {sum(x['ban']>0 for x in o)/N:.1%} luot; chu Sau ung {sum(x.get('ung',0) for x in o)/N:.1%} luot; phai so sai vi ket tien {sum(x['ket'] for x in o) if k=='ky' else 0} lan; ly do thua {dict(sorted(l.items(),key=lambda z:-z[1]))}")
     gd,ky,gi=(may(('()=>[GIA_DINH,CAI_TAO.ky.gia,{60:tienGiong(60),120:tienGiong(120),200:tienGiong(200)}]',None)))
@@ -49,6 +57,22 @@ def chay(errs,N=300):
     print('mat do  vu '+''.join(f'{m:>14}' for m in MUC))
     for d in(60,120,200):
         for v in range(VU):print(f'{d:5} {v+1:4} '+''.join(f"{so(moc['gia'][str(d)][v][i],100*sum((not 0<x['vo']<=v+1) and x['tien'][v]-gi[str(d)]-gd-ky-DU_PHONG>=m for x in kq[d,'ky'])/N,0,'%'):>14}" for i,m in enumerate(MUC)))
+    KT=(('ky','cham ky'),('thuong','choi thuong'));CP=lambda d:gi[str(d)]+gd+ky+DU_PHONG
+    lo=lambda o:sum(l<0 for x in o for l in x['loi'])/sum(len(x['loi']) for x in o)
+    print('\nCham ky | choi thuong, deu cai tao ky. Tien mat (trieu) sau khi ban tom')
+    print('mat do  vu        trung vi        thap 10%        cao 90%       vu bi lo        da tra ao')
+    for d in(60,120,200):
+        for v in range(VU):
+            h=[]
+            for k,_ in KT:o=kq[d,k];t=[x['tien'][v] for x in o];l=[x['loi'][v] for x in o if len(x['loi'])>v];h.append((f'{pt(t,.5):.0f}',f'{pt(t,.1):.0f}',f'{pt(t,.9):.0f}',f'{sum(y<0 for y in l)/len(l):.0%}',f"{sum(0<x['vo']<=v+1 for x in o)/N:.1%}"))
+            print(f'{d:5} {v+1:4} '+''.join(f'{a:>8} | {b:<5}' for a,b in zip(*h)))
+        a,b=kq[d,'ky'],kq[d,'thuong'];ly={};[ly.__setitem__(y,ly.get(y,0)+1) for x in b for y in x['ly']];print(f"      ca 5 vu: bi lo {lo(a):.0%} | {lo(b):.0%}; chu Sau ung {sum(x.get('ung',0) for x in a)/N:.1%} | {sum(x.get('ung',0) for x in b)/N:.1%}; mua thiet bi TB {sum(x['tb'] for x in a)/N:.0f} | {sum(x['tb'] for x in b)/N:.0f}; ly do thua choi thuong {dict(sorted(ly.items(),key=lambda z:-z[1]))}")
+    print('\nDinh gia may cho an, cham ky | choi thuong, cung cach de danh nhu tren')
+    print('mat do  vu '+''.join(f'{m:>14}' for m in MUC))
+    for d in(60,120,200):
+        for v in range(VU):print(f'{d:5} {v+1:4} '+''.join(f"{' | '.join(f'{sum((not 0<x["vo"]<=v+1) and x["tien"][v]-CP(d)>=m for x in kq[d,k])/N:.0%}' for k,_ in KT):>14}" for m in MUC))
+    # muc tieu tham khao, chi bao chu khong tinh la loi: lech thi hoi chu du an, dung tu chinh
+    o=kq[120,'thuong'];l,v=lo(o),sum(x['vo']>0 for x in o)/N;print(f"\nMuc tieu tham khao, choi thuong o 120: vu bi lo {l:.0%} (15 toi 35%) {'dat' if .15<=l<=.35 else 'LECH'}; tra ao {v:.1%} (duoi 15%) {'dat' if v<.15 else 'LECH'}")
     print('\nKy so voi so sai, cung hat giong, sau vu 5:')
     for d in(60,120,200):
         a,b=[[x['tien'][-1] for x in kq[d,k]] for k in('ky','so')];tb=sum(a)/N-sum(b)/N;print(f'{d:5}: trung vi {pt(a,.5):.0f} / {pt(b,.5):.0f}, trung binh hon {tb:.0f} trieu')

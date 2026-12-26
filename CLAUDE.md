@@ -63,12 +63,13 @@ Chạy sau mỗi thay đổi số liệu hoặc điều khiển. Kết quả ph�
 - Không có lỗi JavaScript.
 - Chỉ cho ăn rồi ngủ (`skill` 0): đa số lỗ.
 - Chăm kỹ (`skill` 1): trung vị có lời ở 60, 120, 200 con/m²; 300 con/m² rất dễ lỗ.
-- Đủ hai cữ hơn rõ một cữ và xen kẽ ở 60, 120, 200 con/m², và không lệch quá 15% so với mốc `TRUOC` trong `tools/playtest.py`. (Đang báo lệch từ khi sửa sàng ăn, vì bot trước đó cho ăn thiếu; chờ tôi quyết có đặt mốc mới không.)
+- Đủ hai cữ hơn rõ một cữ và xen kẽ ở 60, 120, 200 con/m², và không lệch quá 15% so với mốc `TRUOC` trong `tools/playtest.py`. Mốc đặt lại ở bản `7fe30e1`: trước đó sàng ăn báo "vừa sạch" khi rải thiếu, nên bot theo sàng mà cho ăn thiếu, tôm chỉ về size 46. Sàng báo đúng thì bot cho ăn đủ, tôm về size 38, lời ở 120 con/m² từ 68 lên 122 triệu. Số liệu nuôi tôm không đổi.
 - Đêm dự báo oxy dưới 3 mà quạt chạy hết: cho nửa cữ chiều phải lợi hơn cho đủ.
 
 `python3 tools/test-nhieu-vu.py` kiểm tra bản lưu cũ, tắt hẳn trình duyệt rồi mở lại ở từng bước nghỉ vụ, tiền và đồ mang sang vụ sau, nợ và trả ao, cho ăn nhanh, lý do thua, và chụp ảnh `nghi-*.png`, `b-*.png`. Chạy sau khi sửa phần lưu, tiền hoặc nghỉ vụ. Lời lỗ in trong playtest có trừ tiền thiết bị, để so với mốc cũ. Playtest có thể chạy riêng `playtest.py so` (mô phỏng) và `playtest.py man` (màn hình) cùng lúc cho nhanh.
 Muốn chơi thử nhanh khúc cuối vụ và nghỉ vụ: chạy `python3 -m http.server 8000 --bind 127.0.0.1` rồi mở `http://localhost:8000`, bấm nút Thử.
-`python3 tools/chuoi_vu.py` cho máy chơi khá 5 vụ nối tiếp, 300 lượt mỗi mật độ, cải tạo kỹ và sơ sài; in tiền mặt sau từng vụ, tỉ lệ trả ao và bảng định giá máy cho ăn. Phải giữ: trung vị tiền tăng qua từng vụ, 120 con/m² trả ao dưới 10%, kỹ hơn sơ sài; lệch thì chỉ chỉnh chi phí gia đình và cải tạo ao. Vụ gỡ bằng tiền ứng: 30 tới 50% đủ sức thả tiếp; lệch thì chỉ chỉnh `UNG`, `GIAM_UNG`. Bảng in cũ -> mới theo `tools/moc_chuoi.json`.
+`python3 tools/chuoi_vu.py` cho máy chơi khá 5 vụ nối tiếp, 300 lượt mỗi mật độ, cải tạo kỹ và sơ sài; in tiền mặt sau từng vụ, tỉ lệ trả ao và bảng định giá máy cho ăn. Phải giữ: trung vị tiền tăng qua từng vụ, 120 con/m² trả ao dưới 10%, kỹ hơn sơ sài; lệch thì chỉ chỉnh chi phí gia đình và cải tạo ao. Vụ gỡ bằng tiền ứng: 30 tới 50% đủ sức thả tiếp; lệch thì chỉ chỉnh `UNG`, `GIAM_UNG`. Ô nào lệch `tools/moc_chuoi.json` thì in mốc -> mới.
+Cạnh bot chăm kỹ có bot chơi thường: quên 5% số cữ (`QUEN`, ước lượng), hai ngày xem sàng một lần, bảy ngày chài một lần, xử lý khí độc, đáy dơ và oxy (bật, mua quạt) trễ một ngày. Mục tiêu tham khảo ở 120 con/m²: 15 tới 35% số vụ lỗ, trả ao dưới 15% sau 5 vụ. Lệch thì báo tôi, không tự chỉnh.
 Máy có sẵn Chromium thì đặt biến `CHROME` trỏ tới nó, khỏi cài lại. `test-nhieu-vu.py` cũng tách được `luu` và `anh`.
 
 ## Hướng đi dự kiến (chưa làm, chờ tôi chốt từng mục)

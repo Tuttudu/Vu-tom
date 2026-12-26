@@ -50,8 +50,8 @@ DEM='''([d,N])=>{const L=[],c=o=>JSON.parse(JSON.stringify(o));for(let i=0;i<N;i
   const r=[1,.5].map(m=>{const U=c(S),s2={...st};let dau=1;gieo(h);while(!mot(U,{maxFan,nogen:1,pm:()=>dau?(dau=0,m):1},s2));return loiDu(U)});gieo(h);L.push(r[1]-r[0])};
  while(!mot(S,{hook,maxFan,nogen:1,pm:()=>1},st));}
  const n=L.length,tb=L.reduce((a,b)=>a+b,0)/n;return{n,tb,loi:L.filter(x=>x>0).length/n,giua:giua(L)}}'''
-# truoc khi sua phan cho an (ban 94ce171): trung vi loi lo va g/con, kieu du hai cu, cung 400 hat giong
-TRUOC={60:(8.0,21.71),120:(68.4,21.57),200:(120.6,20.68)}
+# moc dat lai sau khi sua sang an (ban 7fe30e1), ly do ghi trong CLAUDE.md. Moc cu: 60 (8.0,21.71), 120 (68.4,21.57), 200 (120.6,20.68). Trung vi loi lo va g/con, kieu du hai cu, cung 400 hat giong
+TRUOC={60:(37.9,27.0),120:(122.5,26.2),200:(187.1,24.8)}
 TEN={'mot':'mot cu','xen':'xen ke','hai':'du hai cu'}
 def may(viec):
     js,arg=viec
@@ -68,7 +68,7 @@ def mo_phong(errs):
     print('\nTrung vi 400 vu        size (con/kg)   g/con   loi lo (trieu)')
     for d in (60,120,200):
         for k in TEN:p,w=kq[d,k];print(f'{d:4} con/m2 {TEN[k]:10} {1000/w:10.0f} {w:10.1f} {p:12.1f}')
-        p,w=kq[d,'hai'];p0,w0=TRUOC[d];lp,lw=p/p0-1,w/w0-1;print(f'     du hai cu so voi truoc khi sua: loi {lp:+.0%}, size {lw:+.0%}')
+        p,w=kq[d,'hai'];p0,w0=TRUOC[d];lp,lw=p/p0-1,w/w0-1;print(f'     du hai cu so voi moc: loi {lp:+.0%}, size {lw:+.0%}')
         if max(abs(lp),abs(lw))>.15:errs.append(f'{d} con/m2: du hai cu lech qua 15%')
         if any(kq[d,k][0]>=p or kq[d,k][1]*1.2>=w for k in('mot','xen')):errs.append(f'{d} con/m2: du hai cu khong hon ro')
     print('\nDem oxy du bao duoi 3, quat chay het: cho nua cu chieu so voi du')
