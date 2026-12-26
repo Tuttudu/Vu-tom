@@ -20,7 +20,7 @@ function tachTrai(s){const t=moiTrai();for(const k of['money','fans','gen','net'
 function themSoNo(s){const t=s.trai,g=t.nghi,lai=profit(s),nghi=t.soVu-1+(g?.giaDinh?1:0),cu=t.su.reduce((a,b)=>a+b.loi,0)+(s.over?0:lai);
  const giaDinh=nghi*18; // mức của bản v3
  t.chi={giaDinh,caiTao:nghi?VON+cu-t.dauTu-giaDinh-(g?.xuly||0)-t.money:0,lai:0,ban:0};
- Object.assign(s,{chet:{},suc:{},hut:{}});if(g){g.dau??=t.money;g.ban=0}s.dau=null;if(t.soVu<2)return;
+ Object.assign(s,{rai:[0,0],raiQua:[0,0],sang:null,chet:{},suc:{},hut:{}});if(g){g.dau??=t.money;g.ban=0}s.dau=null;if(t.soVu<2)return;
  const m=t.money+(g?.giaDinh?g.giaDinh+g.tienCaiTao+g.xuly+g.dauTu:0)-lai;s.dau=chepTrai({...t,money:m,soVu:t.soVu-1,nghi:{...moNghi('so'),dau:m,giaDinh:0,caiTao:s.caiTao,tienCaiTao:0}})}
 /* Nghỉ vụ đi qua các bước: can (lên cân) > ketqua > (banbot, nếu nợ quá hạn mức) > caitao > so (sổ nghỉ vụ) <> coba (mua sắm), so <> matdo > vụ mới. Bán hết thiết bị vẫn không đủ thì ketqua > traao > doitrai.
    Mỗi hàm dưới đây vừa đổi tiền vừa đổi bước trong một lần, giao diện lưu ngay sau đó: mở lại bản lưu không bao giờ trừ tiền lần hai. */

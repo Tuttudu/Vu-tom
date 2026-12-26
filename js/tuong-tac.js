@@ -6,6 +6,22 @@ const SPOTS=[
 function target(){let b=null,bd=99;for(const s of SPOTS){if(s.c&&!s.c())continue;const d=Math.hypot(s.x-me.x,s.y-me.y);if(d<s.r&&d<bd){b=s;bd=d}}
  if(!b&&pondD(me.x,me.y)<17){const[k,n]=TOOLS[sel];b={x:me.x,y:me.y-22,n:k=='an'?'Rải thức ăn':k=='chai'?'Quăng chài':'Tạt '+n.toLowerCase(),f:useTool}}return b}
 function act(){if(open||busy||!S)return;near=target();if(near){snd('blip');near.f()}}
+/* Cho ăn nhanh: giữ nút ở mép ao đủ GIU giây thì rải đúng số kg cữ này hôm qua. Bấm rồi thả sớm thì mở hộp như thường. */
+const GIU=.5;let giu=0; // giu: đã giữ bao nhiêu giây, 0 là không giữ
+const choGiu=()=>{const t=target();return t?.f==useTool&&TOOLS[sel][0]=='an'&&cuAn(S.h)>=0&&!S.fed[cuAn(S.h)]};
+function nhanLam(){if(open||busy||!S||giu)return;if(choGiu())giu=1e-6;else act()}
+function thaLam(){if(!giu)return;giu=0;act()}
+function demGiu(dt){if(!giu)return;if(!choGiu()){giu=0;return}giu+=dt;if(giu>=GIU){giu=0;raiNhanh()}}
+// những lúc không được rải theo hôm qua mà phải mở hộp coi lại, kèm lý do
+function lyDoMoHop(){const c=cuAn(S.h),kg=S.raiQua[c],l=[];
+ if(!kg)return[S.day>1?`Hôm qua không cho ăn cữ ${c?'chiều':'sáng'}, chưa biết rải bao nhiêu.`:'Ngày đầu tiên, chưa có số kg hôm trước để rải theo.'];
+ if(S.sick)l.push('Tôm đang bệnh, ăn yếu.');
+ if(S.wx[S.day-1]=='bao')l.push('Trời mưa lớn, tôm ăn yếu.');
+ if(S.sang?.left>.1)l.push('Sàng gần nhất còn dư, nên bớt lại.');else if(S.sang?.hungry)l.push('Sàng gần nhất sạch trơn, tôm còn đói.');
+ const low=forecast(S,kg);if(low<3.5)l.push(`Rải ${num(kg)} kg như hôm qua thì oxy đêm nay chỉ còn ${dec(low)}, dưới 3,5.`);
+ if(!duTien(S,kg*FEED))l.push(`Không đủ hạn mức nợ để rải ${num(kg)} kg như hôm qua.`);return l}
+function raiNhanh(){const l=lyDoMoHop();if(l.length){snd('bad');feedUI(l)}else raiCam(S.raiQua[cuAn(S.h)])}
+function raiCam(kg){if(!duTien(S,kg*FEED)){fl(me.x,me.y-28,'Hết hạn mức nợ, không lấy được cám!');return}feed(S,kg);const[x,y]=inP();burst(x,y,'#b9763c',40,30);raiThucAn(x,y);snd('splash');fl(x,y,num(kg)+' kg');hud()}
 const inP=()=>{const a=Math.atan2(PC[1]-me.y,PC[0]-me.x);let x=me.x+Math.cos(a)*42,y=me.y+Math.sin(a)*34;return[x,y]};
 function pay(c,k){if(!duTien(S,c)){fl(me.x,me.y-28,'Đại lý không cho nợ thêm!');snd('bad');return 0}ghiMua(S,c,k);snd('coin');return 1}
 const mon=v=>(v<0?'−':'')+(Math.abs(v)>=10?Math.abs(v).toFixed(0):Math.abs(v).toFixed(1).replace('.',','))+' triệu',num=v=>Math.round(v).toLocaleString('vi-VN'),dec=(v,k=1)=>v.toFixed(k).replace('.',','),gam=v=>dec(v,v<1?2:1);
@@ -27,16 +43,16 @@ function nhacOxy(kg,base){const low=forecast(S,kg),d=$('oxy');d.innerHTML='';
  const e=document.createElement('div');e.textContent=`Oxy thấp nhất đêm nay: khoảng ${dec(low)} mg/l, bật ${S.on}/${S.trai.fans} quạt${cuAn(S.h)?'':', chưa tính cữ chiều'}.`;d.append(e);
  if(WX[S.wx[S.day-1]]==WX.bao)canhBao(`Mưa lớn, tôm ăn yếu: nên bớt còn khoảng ${num(base*.75)} kg.`,d);
  if(low<3.5)canhBao(S.on<S.trai.fans?'Oxy đêm nay dưới 3,5. Bật thêm quạt, không thì bớt cám.':low<3?'Oxy đêm nay dưới 3 mà quạt đã chạy hết. Bớt cám lợi hơn: tôm no bụng ngộp chết nhiều hơn.':'Oxy đêm nay dưới 3,5 mà quạt đã chạy hết. Nên bớt cám hoặc mua thêm quạt.',d)}
-function feedUI(){
+function feedUI(vi){
  const slot=cuAn(S.h);if(slot<0)return fl(me.x,me.y-28,`Quá ${HET_CU[1]} giờ, để mai cho ăn`);if(S.fed[slot])return fl(me.x,me.y-28,slot?'Cữ chiều cho rồi':`Cữ sáng cho rồi, ${HET_CU[0]} giờ quay lại`);
  const base=advise(S),st=base>60?5:base>20?2:1;let kg=Math.max(1,Math.round((base)/st)*st);
  say(slot?'Cữ chiều':'Cữ sáng',`Sách vở khuyên khoảng ${num(base)} kg, tính theo số tôm bạn nghĩ là còn trong ao.${S.lastTray?'\nLần trước rải '+num(S.lastKg)+' kg: '+S.lastTray:'\nRải xong nhớ ra cầu xem sàng để biết thừa hay thiếu.'}`,
- [[`Rải thức ăn`,()=>{if(S.trai.money-kg*FEED<-DEBT){fl(me.x,me.y-28,'Hết hạn mức nợ, không lấy được cám!');return}feed(S,kg);const[x,y]=inP();burst(x,y,'#b9763c',40,30);raiThucAn(x,y);snd('splash');fl(x,y,num(kg)+' kg')}],['Để sau']]);
- const d=$('dextra');d.innerHTML='<div id="step"><button id="kgm" aria-label="Bớt">−</button><output id="kgv"></output><button id="kgp" aria-label="Thêm">+</button><span id="kgc"></span></div><div id="oxy"></div>';
- const up=()=>{$('kgv').textContent=num(kg)+' kg';$('kgc').textContent=mon(kg*FEED);nhacOxy(kg,base)};$('kgm').onclick=()=>{kg=Math.max(1,kg-st);up()};$('kgp').onclick=()=>{kg+=st;up()};up()}
+ [[`Rải thức ăn`,()=>raiCam(kg)],['Để sau']]);
+ const d=$('dextra');d.innerHTML=(vi?'<div id="vi"></div>':'')+'<div id="step"><button id="kgm" aria-label="Bớt">−</button><output id="kgv"></output><button id="kgp" aria-label="Thêm">+</button><span id="kgc"></span></div><div id="oxy"></div>';
+ const up=()=>{$('kgv').textContent=num(kg)+' kg';$('kgc').textContent=mon(kg*FEED);nhacOxy(kg,base)};if(vi)canhBao('Không rải nhanh được. '+vi.join(' '),$('vi'));$('kgm').onclick=()=>{kg=Math.max(1,kg-st);up()};$('kgp').onclick=()=>{kg+=st;up()};up()}
 function tray(){
  if(S.h<S.tray.at)return fl(me.x,me.y-28,'Mới cho ăn, chờ chút hãy kéo sàng');
- S.tray.seen=1;const l=S.tray.left,m=S.tray.hungry?'sàng sạch trơn, tôm còn đói.':l<.02?'sàng vừa sạch.':l<.1?'sót chút xíu, vậy là vừa đủ.':l<.25?'còn dư, nên bớt lại.':'dư quá nhiều!';
+ S.tray.seen=1;S.sang={left:S.tray.left,hungry:S.tray.hungry};const l=S.tray.left,m=S.tray.hungry?'sàng sạch trơn, tôm còn đói.':l<.02?'sàng vừa sạch.':l<.1?'sót chút xíu, vậy là vừa đủ.':l<.25?'còn dư, nên bớt lại.':'dư quá nhiều!';
  S.lastTray=m;const warn=l>.25&&appetite(S)<.75;
  say('Sàng ăn',m[0].toUpperCase()+m.slice(1)+(warn?'\nTôm ăn yếu hẳn. Coi lại oxy, khí độc, hoặc tôm đang bệnh.':S.tray.hungry?'\nCữ sau có thể tăng thêm chừng 10%.':l>.1?'\nThức ăn thừa chìm xuống đáy sẽ sinh khí độc.':''),[['Thả sàng xuống']])}
 const tuaChieu=()=>fade(()=>{for(let h=Math.floor(S.h)+1;h<=HET_CU[0];h++)hour(S,h);S.h=HET_CU[0];birds.length=0});
