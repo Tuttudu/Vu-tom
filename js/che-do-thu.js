@@ -17,7 +17,7 @@ function nhayThu(tot){
  S=S||load();if(S?.trai.nghi)return tiepTuc();
  const goc=S||newGame(120),d=goc.d,dem=s=>profit(s)+bio(s)*.97*price(s.w)*s.market*(s.sick?.72:1)/1000;let hay=null,diem=-1/0;
  for(let i=0;i<150;i++){const t=JSON.parse(JSON.stringify(goc.trai));t.money-=profit(goc);
-  const m=newGame(d,t,goc.caiTao);m.w0=m.w;m.dauTu=goc.dauTu;const s=nuoiThu(m,tot),v=dem(s),song=!s.sick&&!s.outage&&s.n>s.n0*(tot?.6:.25);
+  const m=newGame(d,t,goc.caiTao);m.w0=m.w;m.dauTu=goc.dauTu;m.dau=goc.dau;const s=nuoiThu(m,tot),v=dem(s),song=!s.sick&&!s.outage&&s.n>s.n0*(tot?.6:.25);
   const x=(tot?v:-v)-(song?0:1e4);if(x>diem){diem=x;hay=s}if(song&&(tot?v>d*.4:v<-d*.2))break}
  S=hay;$('title').hidden=true;me={x:140,y:176,d:0,f:0};birds.length=0;save();hud();fl(me.x,me.y-30,`Thử: ngày ${S.day}, ao nuôi ${tot?'tốt':'lỗ'}`)}
 const nutThu=()=>THU?[[`Thử: ngày ${NGAY_THU}, ao nuôi tốt`,()=>nhayThu(1)],[`Thử: ngày ${NGAY_THU}, ao nuôi lỗ`,()=>nhayThu(0)]]:[];

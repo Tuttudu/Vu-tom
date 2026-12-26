@@ -3,7 +3,7 @@
 const GIAY_MOI_GIO={cham:9,vua:6,nhanh:3},TEN_NHIP={cham:'Chậm',vua:'Vừa',nhanh:'Nhanh'},KEY_NHIP='vutom1_nhip';
 let nhip='vua';try{const k=localStorage.getItem(KEY_NHIP);if(Object.hasOwn(GIAY_MOI_GIO,k))nhip=k}catch{}
 function datNhip(k){nhip=k;try{localStorage.setItem(KEY_NHIP,k)}catch{}}
-const choCuDau=()=>S.day==1&&cuAn(S.h)==0&&!S.fed[0]; // ngày đầu: đồng hồ đợi rải xong cữ sáng
+const choCuDau=()=>S.day==1&&cuAn(S.h)==0&&!S.fed[0]&&duTien(S,FEED); // ngày đầu: đồng hồ đợi rải xong cữ sáng (trừ khi hết tiền mua cám)
 const $=i=>document.getElementById(i);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('cv'),g=cv.getContext('2d'),water=mk(312,190),wg=water.getContext('2d'),dark=mk(8,8),dg=dark.getContext('2d');

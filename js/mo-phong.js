@@ -20,13 +20,14 @@ const WX={nang:['Nắng đẹp',1],nong:['Nắng gắt',1.15],may:['Nhiều mây
 const PRICE=[[250,45],[150,68],[100,88],[80,98],[60,112],[50,122],[40,136],[30,158],[25,170]];
 const rate=w=>.085*Math.pow(w,-.36);
 function price(w){const s=1000/w;if(s>=250)return 45*250/s;for(let i=1;i<PRICE.length;i++){const[a,p]=PRICE[i-1],[b,q]=PRICE[i];if(s>=b)return p+(q-p)*(a-s)/(a-b)}return 170}
-const BAN=3; // đổi cấu trúc S thì tăng số này và thêm bước chuyển vào nangCap
+const BAN=4; // đổi cấu trúc S thì tăng số này và thêm bước chuyển vào nangCap
 // sổ ước lượng trong ngày: lon là số gam lớn thêm, mat là phần sức ăn mất theo từng lý do, qua là size, giá, bệnh lúc sáng
 const moiUoc=(w,m=1,b=0)=>({lon:0,mat:{},qua:{w,m,b}});
 // nhận bản lưu cũ, trả về bản dùng được hoặc null
 function nangCap(s){if(!s||!(s.v>=1&&s.v<=BAN))return null;
  if(s.v<2)Object.assign(s,moiUoc(s.estW,s.market,s.sick?1:0),{an:[...s.fed],bo:0,doi:0,tieu:0,hist:[[s.day,+s.estW.toFixed(2)]]}); // hist cũ ghi số tôm thật nên bỏ, biểu đồ vẽ tiếp từ hôm nay
  if(s.v<3)tachTrai(s);
+ if(s.v<4)themSoNo(s);
  s.v=BAN;return s}
 // an: phần sức ăn đã ăn ở từng cữ hôm nay; bo: vừa bỏ cữ mà chưa cho ăn lại; doi: số ngày liên tiếp có bỏ cữ; tieu: kg thức ăn còn trong bụng cả đàn
 // Đường mục tiêu: gam mỗi con lúc sáng của một vụ nuôi tốt. ƯỚC LƯỢNG, lấy trung vị các vụ chăm kỹ, đủ hai cữ do máy chơi; bốn mật độ gần như nhau.
@@ -39,7 +40,7 @@ function newGame(d,trai=moiTrai(),caiTao='ky'){
  while(wx.length<LAST+4){const p=wx.at(-1),r=R();wx.push(p=='bao'?(r<.5?'mua':'may'):p=='mua'?(r<.2?'bao':r<.5?'mua':r<.8?'may':'nang'):r<.45?'nang':r<.62?'nong':r<.82?'may':r<.95?'mua':'bao')}
  const n=d*1000,giong=tienGiong(d);trai.money-=giong;
  return{v:BAN,trai,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,caiTao,sludge:CAI_TAO[caiTao].day,phb:7.9,health:92,on:1,
-  cost:{giong,an:0,dien:0,xuly:0,lai:0},dauTu:0,income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,
+  cost:{giong,an:0,dien:0,xuly:0,lai:0},dauTu:0,dau:null,income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,
   did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[[1,1.5]],over:0,tips:{},...moiUoc(1.5),an:[0,0],bo:0,doi:0,tieu:0}
 }
 const bio=S=>S.n*S.w/1000;

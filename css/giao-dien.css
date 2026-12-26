@@ -115,6 +115,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* nghỉ vụ: sổ chi tiêu và bảng so các vụ */
 .so{margin-top:10px;padding-top:8px;border-top:2px solid var(--tan)}.so div{display:flex;justify-content:space-between;gap:12px;line-height:27px}.so b{font-weight:400;white-space:nowrap}
 .so .tong{border-top:2px solid var(--ink);margin-top:4px;padding-top:3px;color:var(--blue)}.so p{margin:8px 0 0;font-size:.9em;color:#76542c}
+.so .do{color:var(--red)}.ss.vu td,.ss.vu th{text-align:right!important;color:inherit}.ss.vu td:first-child,.ss.vu th:first-child{text-align:left!important}.ss.vu .am td:last-child{color:var(--red)}.ss.vu .hay{color:var(--blue)}.dai{max-height:46vh;overflow-y:auto;touch-action:pan-y}
 .hai{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.hai div{background:#fff7e2;border:2px solid var(--tan);padding:3px 9px;line-height:1.05}.hai b{display:block;font-weight:400;font-size:1.45em;color:var(--blue)}.hai .lo b{color:var(--red)}.hai small{font-size:.86em;color:#76542c}
 .ghi{margin-top:8px;color:var(--blue)}
 .ss{width:100%;margin-top:8px;border-collapse:collapse;border-top:2px solid var(--tan);line-height:23px}.ss th{font-weight:400;text-align:left;color:#76542c;white-space:nowrap}.ss td,.ss tr:first-child th{text-align:right;white-space:nowrap}.ss td:nth-child(2){color:var(--blue)}
