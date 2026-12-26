@@ -17,8 +17,8 @@ MUC1='''()=>{
  moi(15);S.trai.money=-DEBT;toi(1);act();ok(!nut('cám tôm').disabled&&nut('cá tạp').disabled,'het han muc: chi con dat cam');close();
  // sang hom sau keo; de qua them mot dem thi mat het
  moi(15);datLu(S,3,'cam');night(S);ok(S.lu.dat[3].bat,'sang khong co lu cho');S.fed=[1,0];ok(/lú chưa thăm/.test(hint()[0]),'goi y '+hint()[0]);toi(3);ok(near.n=='Kéo lú ở cọc 4',near.n);act();ok(lam?.k=='keo','khong keo');const h=S.h;giay(1.6);ok(open&&Math.abs(S.h-h-.5)<.06&&!S.lu.dat[3]&&luRanh(S)==2,'keo xong');close();
- // mua them toi 5 cai
- moi(15);shopUI();for(let i=0;i<3;i++)nut('Lú ·').click();ok(S.trai.lu.so==5&&nut('Lú ·').disabled&&S.trai.dauTu==1.5,'mua lu');close();
+ // mua them toi 3 cai
+ moi(15);shopUI();nut('Lú ·').click();ok(S.trai.lu.so==3&&nut('Lú ·').disabled&&S.trai.dauTu==.5,'mua lu');close();
  return loi}'''
 MUC2='''()=>{
  // cung mot trai thi tinh cho khong doi, qua vu moi van vay; hai trai khac nhau thi khac
@@ -60,8 +60,8 @@ MUC4='''async()=>{
  moi(8);S.lu.dat[0]={moi:'cam',ngay:4,bat:[]};toi(0);act();giay(.5);tamDung();const t=lam.t,h=S.h;giay(2);ok(lam.t==t&&S.h==h,'tam dung ma van keo');close();giay(1.2);ok(!lam&&open,'choi tiep khong keo xong');close();
  return loi}'''
 BUOC=[MUC1,MUC2,MUC3,MUC4]
-DAY="moi(9);S.w=S.estW=6;S.trai.lu.so=5;for(let k=0;k<7;k++)for(let i=0;i<5;i++){datLu(S,i,k%2?'cam':'tap');S.lu.dat[i].bat=batDem(S,i,'tap',1+k%5);const r=keoLu(S,i);conNho(S,i,r.nho,k%2)}S.lu.gio=[{k:'cua',nho:0,ngay:2},{k:'cua',nho:1,ngay:4},{k:'ca',nho:0,ngay:4},{k:'oc',nho:0,ngay:5}];S.fed=[1,0];"
-ANH=[('1-cho-keo',DAY+"for(let i=0;i<5;i++)S.lu.dat[i]={moi:'cam',ngay:4,bat:[]};toi(1);me.y=185"),('2-dang-keo',DAY+"S.lu.dat[1]={moi:'cam',ngay:4,bat:[]};toi(1);act();giay(.9);window.tickCu=tick;tick=()=>{}"),('3-con-nho',"tick=tickCu;"+DAY+"S.lu.dat[1]={moi:'tap',ngay:4,bat:[{k:'ca',nho:0,ra:20},{k:'cua',nho:1,ra:20}]};toi(1);xemLu(1)"),('4-so-tay',DAY+"soTay()"),('5-gio',DAY+"me.x=495;me.y=142;gioUI()"),('6-co-ba',DAY+"me.x=495;me.y=142;shopUI()"),('7-dat',DAY+"S.h=15;S.fed=[1,1];toi(2);act()"),('8-bang-tin',DAY+"me.x=206;me.y=134;news()"),('9-dem',DAY+"S.h=20.5;S.fed=[1,1];for(const i of[1,2,3])datLu(S,i,'cam');toi(2);me.y-=22")]
+DAY="moi(9);S.w=S.estW=6;S.trai.lu.so=3;for(let k=0;k<7;k++)for(let i=0;i<3;i++){datLu(S,i,k%2?'cam':'tap');S.lu.dat[i].bat=batDem(S,i,'tap',1+k%5);const r=keoLu(S,i);conNho(S,i,r.nho,k%2)}S.lu.gio=[{k:'cua',nho:0,ngay:2},{k:'cua',nho:1,ngay:4},{k:'ca',nho:0,ngay:4},{k:'oc',nho:0,ngay:5}];S.fed=[1,0];"
+ANH=[('1-cho-keo',DAY+"for(let i=0;i<3;i++)S.lu.dat[i]={moi:'cam',ngay:4,bat:[]};toi(1);me.y=185"),('2-dang-keo',DAY+"S.lu.dat[1]={moi:'cam',ngay:4,bat:[]};toi(1);act();giay(.9);window.tickCu=tick;tick=()=>{}"),('3-con-nho',"tick=tickCu;"+DAY+"S.lu.dat[1]={moi:'tap',ngay:4,bat:[{k:'ca',nho:0,ra:20},{k:'cua',nho:1,ra:20}]};toi(1);xemLu(1)"),('4-so-tay',DAY+"soTay()"),('5-gio',DAY+"me.x=495;me.y=142;gioUI()"),('6-co-ba',DAY+"me.x=495;me.y=142;shopUI()"),('7-dat',DAY+"S.h=15;S.fed=[1,1];toi(2);act()"),('8-bang-tin',DAY+"me.x=206;me.y=134;news()"),('9-dem',DAY+"S.h=20.5;S.fed=[1,1];for(const i of[1,2,3])datLu(S,i,'cam');toi(2);me.y-=22")]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox']);q=b.new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.goto(PAGE,wait_until='domcontentloaded')
     for m in BUOC:q.evaluate(CHUNG);errs+=q.evaluate(m)
@@ -71,9 +71,9 @@ with sync_playwright() as p:
     mc=ThreadingHTTPServer(('127.0.0.1',0),partial(Im,directory=str(ROOT)));threading.Thread(target=mc.serve_forever,daemon=True).start()
     q=b.new_context().new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.goto(f'http://localhost:{mc.server_address[1]}/',wait_until='domcontentloaded');q.click('.thu:has-text("thăm lú")')
     r=q.evaluate("()=>[S.day,Math.floor(S.h),luCho(S),open]")
-    if r!=[2,6,5,0]:errs.append(f'nut thu ra {r}')
+    if r!=[2,6,3,0]:errs.append(f'nut thu ra {r}')
     r=q.evaluate("()=>{const d=S.day;tamDung();[...$('dopts').children].find(b=>/thăm lú/.test(b.textContent)).click();return[S.day-d,luCho(S)]}")
-    if r!=[1,5]:errs.append(f'nut thu trong game ra {r}')
+    if r!=[1,3]:errs.append(f'nut thu trong game ra {r}')
     mc.shutdown()
     # anh may tinh (mt) va dien thoai 360 (dt)
     for ten,o in(('mt',dict(viewport={'width':1280,'height':720},device_scale_factor=2)),('dt',dict(viewport={'width':360,'height':740},has_touch=True,is_mobile=True,device_scale_factor=2))):

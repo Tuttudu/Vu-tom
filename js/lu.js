@@ -1,6 +1,6 @@
 /* ================= ĐẶT LÚ (phần tính toán, không dính gì tới hình ảnh) ================= */
 // Lú là việc làm thêm quanh kênh, không đụng gì tới con tôm trong ao. Mọi con số ở file này là ƯỚC LƯỢNG để chơi.
-const LU_DAU=2,LU_TOI_DA=5,GIA_LU=.5; // số lú có sẵn, số lú nhiều nhất, giá một cái (triệu đồng)
+const LU_DAU=2,LU_TOI_DA=3,GIA_LU=.5; // số lú có sẵn, số lú nhiều nhất, giá một cái (triệu đồng)
 const SO_COC=6;
 const GIO_LU=.5; // đặt hoặc kéo một cái lú mất chừng này giờ trong game
 const DAT_LU=[14,21],LU_TRE=11; // đặt lú từ mấy giờ tới mấy giờ; sáng thăm sau giờ này thì hao dần
@@ -66,3 +66,6 @@ function conNho(S,i,nho,giu){for(const c of nho)if(giu){voGio(S,c);haoCho(S,i,TR
 const demCon=a=>{const o={};for(const c of a)o[c.k]=(o[c.k]||0)+1;return o};
 // bản lưu trước v6 chưa có lú
 function themLu(s){s.lu=moiLu();for(const t of[s.trai,s.dau])if(t){t.lu=moiLuTrai();t.chi.lu=0}}
+// bản v6 cho mua tới 5 lú: phần dư cô Ba lấy lại đúng giá mua. Lú dư đang nằm dưới nước thì đồ lớn bên trong vô giỏ rồi thu lú về
+function botLu(s){for(const t of[s.trai,s.dau]){const du=t?Math.max(0,t.lu.so-LU_TOI_DA):0;if(!du)continue;t.lu.so-=du;t.money+=du*GIA_LU;t.dauTu-=du*GIA_LU;if(t==s.trai)s.tips.hoanLu=du}
+ for(let i=SO_COC;i--&&s.lu.dat.filter(Boolean).length>s.trai.lu.so;)if(s.lu.dat[i]){for(const c of s.lu.dat[i].bat||[])if(!c.nho)s.lu.gio.push({k:c.k,nho:0,ngay:s.day});s.lu.dat[i]=0}}

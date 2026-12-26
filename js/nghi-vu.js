@@ -81,4 +81,4 @@ function vaoVu(){const v=S.trai.soVu;me={x:140,y:176,d:0,f:0};birds.length=0;sav
  say(v>1?`Vụ ${v}, ngày đầu tiên`:'Ngày đầu tiên',`Đã thả ${num(S.d)} nghìn con xuống ao 1.000 m². ${tienTui()}.\nNhìn ô xanh góc trái để biết việc cần làm.`,[['Bắt đầu'],['Xem cách chơi',how]])}
 function hetVu(){say('Hết vụ','Tới lịch thu tôm. Chú Sáu tới kéo lưới thu toàn bộ.',[['Thu tôm',keoLuoi]])}
 // mở bản lưu: về đúng chỗ đang dở, kể cả giữa lúc nghỉ vụ
-function tiepTuc(){$('title').hidden=true;hud();if(S.trai.nghi)moBuoc();else if(S.day>LAST)hetVu()}
+function tiepTuc(){$('title').hidden=true;hud();if(S.trai.nghi)moBuoc();else if(S.day>LAST)hetVu();else if(S.tips.hoanLu){const n=S.tips.hoanLu;delete S.tips.hoanLu;save();say('Cô Ba nhắn',`Khúc kênh này đặt ${LU_TOI_DA} cái lú là vừa. Cô lấy lại ${n} cái dư, trả con đúng giá mua ${mon(n*GIA_LU)}. Đồ đang dính trong mấy cái đó cô đổ vô giỏ cho con rồi.`,[['Dạ']],baS)}}

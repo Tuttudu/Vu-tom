@@ -53,15 +53,17 @@ with sync_playwright() as p:
                 mo();b=tt();ok(a==b,f'{ten}: mo lai thi trang thai doi');ok(tua()==tieu and pg.inner_text('#dlg')==chu,f'{ten}: mo lai ra man "{tua()}"')
             return b
         # ban luu cu that, chep tu cac doi truoc
-        for v in('v1','v2','v3','v4','v5'):
+        for v in('v1','v2','v3','v4','v5','v6'):
             cu=json.loads((CU/f'{v}.json').read_text());mo();pg.evaluate('s=>localStorage.setItem(KEY,s)',json.dumps(cu));mo();s=tt();t=s['trai'];moi=cu;cu={**cu,**cu['trai'],'cost':{**cu['cost'],'maymoc':0}} if v>='v3' else cu
-            ok(s['v']==6 and s['lu']=={'dat':[0]*6,'gio':[],'tien':0} and s['trai']['lu']['so']==2 and s['trai']['chi']['lu']==0 and s['day']==cu['day'] and s['n']==cu['n'] and s['w']==cu['w'],f'{v}: sai phan vu')
-            ok(all(t[k]==cu[k] for k in('money','fans','gen','net','item')) and t['soVu']==(2 if v>='v3' else 1) and len(t['su'])==t['soVu']-1 and t['nghi'] is None,f'{v}: sai phan trai')
+            ok(s['v']==7 and (v=='v6' or s['lu']=={'dat':[0]*6,'gio':[],'tien':0} and s['trai']['lu']['so']==2 and s['trai']['chi']['lu']==0) and s['day']==cu['day'] and s['n']==cu['n'] and s['w']==cu['w'],f'{v}: sai phan vu')
+            ok(gan(t['money'],cu['money']+(1 if v=='v6' else 0)) and all(t[k]==cu[k] for k in('fans','gen','net','item')) and t['soVu']==(2 if v>='v3' else 1) and len(t['su'])==t['soVu']-1 and t['nghi'] is None,f'{v}: sai phan trai')
             ok((v>='v3' or s['dauTu']==t['dauTu']==cu['cost']['maymoc']) and 'maymoc' not in s['cost'] and gan(pg.evaluate('profit(S)'),-sum(x for k,x in cu['cost'].items() if k!='maymoc')),f'{v}: tien thiet bi chua tach khoi vu')
             ok(not any(k in s for k in('money','fans','gen','net','item')),f'{v}: con sot truong cu')
             r=pg.evaluate("()=>{feed(S,advise(S));S.h=15;feed(S,advise(S));night(S);save();return[S.day,JSON.stringify(S)]}")
             ok(r[0]==cu['day']+1 and 'null,null' not in r[1] and pg.evaluate("Object.values(S).concat(Object.values(S.trai)).every(v=>typeof v!='number'||isFinite(v))"),f'{v}: choi tiep ra so hong')
             if v=='v4':ok(s['tray']['hungry'] is False and s['tray']['muc']==1 and s['tray']['yeu']==[] and s['sang']['hungry'] is False,'v4: sang an cu chua doi')
+            if v=='v6':
+                x=moi['lu']['dat'];ok(t['lu']['so']==3 and gan(t['dauTu'],moi['trai']['dauTu']-1) and [bool(y) for y in s['lu']['dat']]==[True]*3+[False]*3 and len(s['lu']['gio'])==len(moi['lu']['gio'])+sum(not c['nho'] for i in(3,4) for c in x[i]['bat']),'v6: hoan tien lu du sai');ok(t['lu']['sotay']==moi['trai']['lu']['sotay'] and t['lu']['cho']==moi['trai']['lu']['cho'],'v6: mat so tay')
             if v=='v3':
                 ok(t['chi']['giaDinh']==18 and gan(t['chi']['caiTao'],3),f"v3: so chi sai {t['chi']}");n=json.loads((CU/'v3-nghi.json').read_text())['trai']
                 ok(pg.evaluate('()=>{finish(1);return choiLai(S)}')==1,'v3: khong choi lai duoc');x=tt()['trai'];ok(gan(x['money'],n['money']+1.2) and x['soVu']==1 and len(x['su'])==1,'v3: choi lai vu 2 sai tien')

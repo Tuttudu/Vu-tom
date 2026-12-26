@@ -20,7 +20,7 @@ const WX={nang:['Nắng đẹp',1],nong:['Nắng gắt',1.15],may:['Nhiều mây
 const PRICE=[[250,45],[150,68],[100,88],[80,98],[60,112],[50,122],[40,136],[30,158],[25,170]];
 const rate=w=>.085*Math.pow(w,-.36);
 function price(w){const s=1000/w;if(s>=250)return 45*250/s;for(let i=1;i<PRICE.length;i++){const[a,p]=PRICE[i-1],[b,q]=PRICE[i];if(s>=b)return p+(q-p)*(a-s)/(a-b)}return 170}
-const BAN=6; // đổi cấu trúc S thì tăng số này và thêm bước chuyển vào nangCap
+const BAN=7; // đổi cấu trúc S thì tăng số này và thêm bước chuyển vào nangCap
 // sổ ước lượng trong ngày: lon là số gam lớn thêm, mat là phần sức ăn mất theo từng lý do, qua là size, giá, bệnh lúc sáng
 const moiUoc=(w,m=1,b=0)=>({lon:0,mat:{},qua:{w,m,b}});
 // nhận bản lưu cũ, trả về bản dùng được hoặc null
@@ -30,6 +30,7 @@ function nangCap(s){if(!s||!(s.v>=1&&s.v<=BAN))return null;
  if(s.v<4)themSoNo(s);
  if(s.v<5){suaSang(s);s.ung=null;s.trai.daUng=0}
  if(s.v<6)themLu(s);
+ if(s.v<7)botLu(s);
  s.v=BAN;return s}
 // rai, raiQua: số kg đã rải từng cữ hôm nay và hôm qua; sang: {left,hungry} của lần xem sàng gần nhất. Dùng cho cho ăn nhanh
 // an: phần sức ăn đã ăn ở từng cữ hôm nay; bo: vừa bỏ cữ mà chưa cho ăn lại; doi: số ngày liên tiếp có bỏ cữ; tieu: kg thức ăn còn trong bụng cả đàn
