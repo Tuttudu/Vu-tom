@@ -54,7 +54,9 @@ function hint(){
  if(S.algae>78)return['Tảo quá dày, coi chừng tàn. Thay bớt nước ở máy bơm.'];
  if(c>=0&&S.tray&&!S.tray.seen)return['Chờ tôm ăn, chút nữa ra cầu xem sàng.'];
  if(luCho(S)&&S.h<LU_TRE)return[`Còn ${luCho(S)} lú chưa thăm. Ra kênh kéo trước ${LU_TRE} giờ, trễ là hao.`];
+ if(sapHu(S).length)return[`Đồ trong giỏ sắp hư, ghé cô Ba bán ${keCon(demCon(sapHu(S)))}.`];
  if(c==0)return[S.day%5==0&&!S.did.chai?'Lâu lâu quăng chài để biết tôm còn bao nhiêu.':'Rảnh tay thì ghé bảng tin, hoặc về võng nghỉ tới chiều.'];
+ if(c==1&&luRanh(S)&&!S.trai.lu.sotay.some(x=>x.lan))return[`Có ${luRanh(S)} cái lú rảnh. Ra kênh đặt trước ${DAT_LU[1]} giờ, sáng mai thăm.`];
  return[c<0&&!S.fed[1]?'Hết giờ cho ăn rồi. Về ngủ, mai cho ăn sớm.':'Xong việc rồi. Vào nhà ngủ tới sáng.']}
 function hud(){
  if(!S||S.trai.nghi){$('hud').hidden=true;return}$('hud').hidden=false;

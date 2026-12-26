@@ -130,7 +130,7 @@ function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
   else if(r<.23){S.market=Math.max(.75,S.market-.13);log.push('Tôm ra rộ khắp vùng, thương lái ép giá.')}
   else if(r<.27){S.trai.item.vs++;log.push('Hội nuôi tôm ấp cho 1 gói vi sinh dùng thử.')}
  }
- demLu(S);
+ demLu(S,log);
  if(S.doi>1&&S.bo)log.push(`Tôm đói ${S.doi} ngày liền: yếu sức dần, con lớn ăn con nhỏ. Cho ăn đủ hai cữ thì 1 tới 2 ngày là lại sức.`);
  const lo=[0,1].filter(c=>!S.fed[c]),q=S.qua;S.mat.bo=lo.length;
  {const g=tangToiDa(S,q.w)/2;for(const k in S.mat)S.hut[k]=(S.hut[k]||0)+S.mat[k]*g} // gam mỗi con hụt trong vụ, theo từng lý do

@@ -19,9 +19,13 @@ const doanCho=i=>{const t=S.trai.lu;return t.tru[i]<CAN?'Chỗ này coi bộ c�
 function xemLu(i){const r=keoLu(S,i),co=r.bat.length,lon=r.bat.filter(c=>!c.nho),nho=r.nho,chon=g=>()=>{conNho(S,i,nho,g);fl(me.x,me.y-30,g?'Bỏ hết vô giỏ':'Thả về kênh');if(!g){snd('splash');burst(COC[i][0]+16,COC[i][1]+4,'#dff4f4',12)}};
  if(nho.length)return say('Kéo lú, cọc '+(i+1),`${lon.length?`Được ${keCon(demCon(lon))}, đã bỏ vô giỏ.\n`:''}Dính con nhỏ: ${keCon(demCon(nho))}.${r.mat?`\nThăm trễ, thấy dấu ${r.mat} con đã sổng ra.`:''}`,[['Thả con nhỏ',chon(0),'Mấy hôm sau chỗ này dễ trúng hơn'],['Giữ luôn',chon(1),'Có thêm chút đỉnh, giữ hoài thì chỗ này cạn dần']]);
  say('Kéo lú, cọc '+(i+1),(co?`Được ${keCon(demCon(r.bat))}.`:r.mat?'Lú không còn con nào.':'Lú trống trơn.')+(r.mat?`\nThăm trễ, thấy dấu ${r.mat} con đã sổng ra.`:''),[[co?'Bỏ vô giỏ':'Biết rồi'],['Sổ tay đặt lú',soTay]])}
+// giỏ đồ, mở ở tiệm cô Ba: bán hết, bán từng loài, hoặc để dành
+const keGio=S=>keCon(demCon(S.lu.gio));
+function gioUI(){const o=demCon(S.lu.gio),ban=k=>()=>{const v=banGio(S,k);snd('coin');fl(me.x,me.y-30,'+'+gia(v));S.lu.gio.length?gioUI():shopUI()},hu=sapHu(S);
+ say('Giỏ đồ bắt được',`${keGio(S)}. Để quá ${GIU_DO} ngày là hư.${hu.length?`\n${keCon(demCon(hu))} chỉ còn để được tới hết hôm nay.`:''}`,[[`Bán hết · ${gia(giaGio(S))}`,ban()],...(Object.keys(o).length>1?Object.keys(LOAI).filter(k=>o[k]).map(k=>[`Bán ${LOAI[k]} · ${gia(giaGio(S,k))}`,ban(k),`Có ${o[k]} ${k=='oc'?'mớ':'con'}`]):[]),['Để dành',shopUI]],baS,1)}
 // sổ tay: từng cọc đã bắt được gì
 const lanCuoi=c=>`${TEN_NUOC[c.nuoc]}, ${WX[c.wx][0].toLowerCase()}, mồi ${MOI[c.moi].ten.toLowerCase()}: ${keCon(c.bat)||'không có gì'}`;
 function soTay(){const s=S.trai.lu.sotay,cot=Object.keys(LOAI),co=s.some(x=>x.lan);
- say('Sổ tay đặt lú',co?'Đã bắt được ở từng cọc, tính từ lúc mở trại:':'Chưa ghi gì hết. Kéo cái lú đầu tiên lên là sổ tự ghi.',[['Gấp sổ']],null,0,1);if(!co)return;
+ say('Sổ tay đặt lú',(S.lu.gio.length?`Trong giỏ có ${keGio(S)}.\n`:'')+(co?'Đã bắt được ở từng cọc, tính từ lúc mở trại:':'Chưa ghi gì hết. Kéo cái lú đầu tiên lên là sổ tự ghi.'),[['Gấp sổ']],null,0,1);if(!co)return;
  $('dextra').innerHTML=`<table class="ss vu lu"><tr>${['Cọc','Cua','Cá lóc','Tôm càng','Ốc','Trống'].map(x=>`<th>${x}</th>`).join('')}</tr>${s.map((x,i)=>`<tr><td>${i+1}</td>${x.lan?cot.map(k=>`<td>${x[k]||'·'}</td>`).join('')+`<td>${x.trong}/${x.lan}</td>`:'<td colspan="5">chưa đặt</td>'}</tr>`).join('')}</table><div class="cuoi">${s.map((x,i)=>x.cuoi?`<p><b>Cọc ${i+1} lần cuối</b> ${lanCuoi(x.cuoi)}</p>`:'').join('')}</div>`}
 COC.forEach(([x,y],i)=>SPOTS.push({x:x-17,y,r:19,get n(){return tenViecCoc(i)},f:()=>cocUI(i)}));

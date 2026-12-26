@@ -42,7 +42,22 @@ MUC3='''()=>{
  // ca vu: tha con nho thi bat duoc nhieu hon giu
  const vu=giu=>{let a=0;for(let k=0;k<60;k++){moi(15);for(let d=0;d<28;d++)for(let i=0;i<5;i++){S.wx.fill('nang');datLu(S,i,'tap');S.lu.dat[i].bat=batDem(S,i,'tap',1+d%5);if(i==4)demLu2();S.h=8;const r=keoLu(S,i);a+=r.bat.filter(c=>!c.nho).length;conNho(S,i,r.nho,giu)}}return a/60},demLu2=()=>{const d=S.lu.dat;S.lu.dat=Array(6).fill(0);demLu(S);S.lu.dat=d};const g=vu(1),t=vu(0);window.ti=t/g;ok(t>g*1.12&&t<g*1.8,'con lon khi tha / giu '+t+' '+g);
  return loi}'''
-BUOC=[MUC1,MUC2,MUC3]
+MUC4='''async()=>{
+ // gio do: ban tung loai, ban het, tien vao so dat lu chu khong vao loi lo cua vu
+ moi(9);S.lu.gio=[{k:'cua',nho:0,ngay:5},{k:'cua',nho:1,ngay:3},{k:'oc',nho:0,ngay:2}];hud();const p=profit(S),m=S.trai.money;S.fed=[1,1];ok(/sắp hư.*1 mớ ốc/.test(hint()[0]),'thieu nhac hu '+hint()[0]);shopUI();ok(/2 con cua, 1 mớ ốc/.test(chu()),'co Ba khong thay gio');nut('Bán đồ').click();ok(/1 mớ ốc chỉ còn để được tới hết hôm nay/.test(chu()),'gio '+chu());
+ nut('Bán cua').click();ok(S.lu.gio.length==1&&/Giỏ đồ/.test(chu())&&Math.abs(S.trai.money-m-.09*1.3)<1e-9,'ban cua');nut('Bán hết').click();ok(!S.lu.gio.length&&/Cô Ba/.test(chu())&&!nut('Bán đồ'),'ban het');ok(profit(S)==p&&Math.abs(S.trai.chi.lu-.147)<1e-9&&S.lu.tien==S.trai.chi.lu,'so tien lu');close();
+ // de dung 3 ngay con ban duoc, qua ngay thu tu la hu
+ moi(9);S.lu.gio=[{k:'ca',nho:0,ngay:5}];for(let i=0;i<3;i++)night(S);ok(S.lu.gio.length==1&&S.day==8,'hu som');const r=night(S);ok(!S.lu.gio.length&&r.log.some(x=>/hư 1 con/.test(x)),'khong hu');
+ // het vu: do trong gio ban luon, lu dang ngam thu ve, tien khop so
+ moi(15);datLu(S,0,'cam');S.lu.gio=[{k:'tom',nho:0,ngay:5}];keoLuoi();finish();ok(Math.abs(S.lu.tien-.07)<1e-9&&!S.lu.dat.some(Boolean)&&/Đặt lú được thêm 70k/.test(chu()),'het vu '+chu());ok(Math.abs(VON+S.trai.su[0].loi+S.trai.chi.lu-S.trai.money)<1e-9&&S.trai.nghi.dau==S.trai.money,'tien khong khop');S.trai.nghi.buoc='doitrai';moBuoc();ok(/Đặt lú/.test(chu()),'doi trai thieu dat lu');close();
+ // tua toi chieu ma con lu thi hoi; di ngu ma con lu thi nhac
+ moi(8);S.lu.dat[0]={moi:'cam',ngay:4,bat:[]};S.tray=null;hud();$('tua').click();ok(/chưa thăm/.test(chu()),'tua khong hoi');close();bed();ok(/1 cái lú chưa kéo/.test(chu()),'ngu khong nhac');close();
+ // dong tac va chay may ton gio nhu nhau, moc gio nao cung chay hour dung mot lan
+ for(const h of[8,8.6,8.99,22.7]){moi(h);const a=JSON.parse(JSON.stringify(S));let n=0;const cu=hour;hour=(...x)=>{n++;cu(...x)};toi(0);S.lu.dat[0]={moi:'cam',ngay:4,bat:[]};act();giay(1.6);const g=S.h,d=n;close();n=0;S=a;quaGio(S,.5);hour=cu;ok(Math.abs(g-h-.5)<.06&&d==n,'gio '+h+': '+g+' '+d+' '+n)}
+ // dang keo ma tam dung thi dung lai, khong mat lu
+ moi(8);S.lu.dat[0]={moi:'cam',ngay:4,bat:[]};toi(0);act();giay(.5);tamDung();const t=lam.t,h=S.h;giay(2);ok(lam.t==t&&S.h==h,'tam dung ma van keo');close();giay(1.2);ok(!lam&&open,'choi tiep khong keo xong');close();
+ return loi}'''
+BUOC=[MUC1,MUC2,MUC3,MUC4]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox']);q=b.new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.goto(PAGE,wait_until='domcontentloaded')
     for m in BUOC:q.evaluate(CHUNG);errs+=q.evaluate(m)

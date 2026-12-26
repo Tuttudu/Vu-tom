@@ -30,7 +30,7 @@ function themSoNo(s){const t=s.trai,g=t.nghi,lai=profit(s),nghi=t.soVu-1+(g?.gia
    Mỗi hàm dưới đây vừa đổi tiền vừa đổi bước trong một lần, giao diện lưu ngay sau đó: mở lại bản lưu không bao giờ trừ tiền lần hai. */
 const moNghi=buoc=>({buoc,xuly:0,dauTu:0,ban:0,ung:0}); // xuly, dauTu: tiền mua vật tư, thiết bị lúc nghỉ, tính cho vụ sắp thả
 function lenCan(S){const uoc=S.estN*S.w/1000*.97;S.trai.nghi={...moNghi('can'),can:{uoc,...sell(S,1)}}}
-function chotVu(S,lost){if(S.over)return;const t=S.trai,u=S.ung;S.over=1;if(u?.con>0){t.money-=u.con;u.thieu=u.con;u.con=0} // bán không đủ trả tiền ứng thì phần còn lại thành nợ
+function chotVu(S,lost){if(S.over)return;donLu(S);const t=S.trai,u=S.ung;S.over=1;if(u?.con>0){t.money-=u.con;u.thieu=u.con;u.con=0} // bán không đủ trả tiền ứng thì phần còn lại thành nợ
  t.su.push({vu:t.soVu,d:S.d,ngay:Math.min(S.day,LAST),size:Math.round(1000/S.w),kg:Math.round(S.sold),loi:profit(S),dauTu:S.dauTu,lu:S.lu.tien,sap:lost?1:0,vi:lost||profit(S)<0?lyDoLo(S,lost):null});t.nghi={...moNghi('ketqua'),dau:t.money}}
 // Lý do chính làm vụ thua: quy từng thứ ra tiền rồi lấy cái lớn nhất. Con tôm chết tính theo giá nếu nuôi được tới cuối vụ.
 function lyDoLo(S,lost){const W=mucTieu(LAST),gia=w=>w*price(w)/1e6,con=S.sold*1000/(.97*S.w),d={},cong=(k,v)=>{if(v>0)d[k]=(d[k]||0)+v};
