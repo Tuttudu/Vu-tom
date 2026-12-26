@@ -28,7 +28,7 @@ function nangCap(s){if(!s||!(s.v>=1&&s.v<=BAN))return null;
  if(s.v<2)Object.assign(s,moiUoc(s.estW,s.market,s.sick?1:0),{an:[...s.fed],bo:0,doi:0,tieu:0,hist:[[s.day,+s.estW.toFixed(2)]]}); // hist cũ ghi số tôm thật nên bỏ, biểu đồ vẽ tiếp từ hôm nay
  if(s.v<3)tachTrai(s);
  if(s.v<4)themSoNo(s);
- if(s.v<5)suaSang(s);
+ if(s.v<5){suaSang(s);s.ung=null;s.trai.daUng=0}
  s.v=BAN;return s}
 // rai, raiQua: số kg đã rải từng cữ hôm nay và hôm qua; sang: {left,hungry} của lần xem sàng gần nhất. Dùng cho cho ăn nhanh
 // an: phần sức ăn đã ăn ở từng cữ hôm nay; bo: vừa bỏ cữ mà chưa cho ăn lại; doi: số ngày liên tiếp có bỏ cữ; tieu: kg thức ăn còn trong bụng cả đàn
@@ -42,7 +42,7 @@ function newGame(d,trai=moiTrai(),caiTao='ky'){
  while(wx.length<LAST+4){const p=wx.at(-1),r=R();wx.push(p=='bao'?(r<.5?'mua':'may'):p=='mua'?(r<.2?'bao':r<.5?'mua':r<.8?'may':'nang'):r<.45?'nang':r<.62?'nong':r<.82?'may':r<.95?'mua':'bao')}
  const n=d*1000,giong=tienGiong(d);trai.money-=giong;
  return{v:BAN,trai,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,caiTao,sludge:CAI_TAO[caiTao].day,phb:7.9,health:92,on:1,
-  cost:{giong,an:0,dien:0,xuly:0,lai:0},dauTu:0,dau:null,chet:{},suc:{},hut:{},income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,rai:[0,0],raiQua:[0,0],sang:null,
+  cost:{giong,an:0,dien:0,xuly:0,lai:0},dauTu:0,dau:null,ung:null,chet:{},suc:{},hut:{},income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,rai:[0,0],raiQua:[0,0],sang:null,
   did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[[1,1.5]],over:0,tips:{},...moiUoc(1.5),an:[0,0],bo:0,doi:0,tieu:0}
 }
 const bio=S=>S.n*S.w/1000;
@@ -82,7 +82,7 @@ const tangUoc=(S,kg,w=S.estW)=>kg*1000/(S.estN*1.25)*cl(1.08-S.estN*w/16e6,.7,1)
 const cuSeLo=S=>[0,1].filter(c=>!S.fed[c]&&c>=(cuAn(S.h)<0?1:cuAn(S.h))); // đi ngủ bây giờ thì bỏ những cữ nào
 function tangToiDa(S,w){let x=w;for(let i=0;i<2;i++)x+=tangUoc(S,S.estN*x/1000*rate(x)*1.5,x);return x-w} // no đủ hai cữ, nước tốt
 // ao đáng bao nhiêu triệu: size w và giá là số chú Sáu bắt mẫu tại chỗ, số con là số ước lượng. Bảng chú Sáu và báo cáo sáng dùng chung hàm này.
-const giaUoc=(S,w=S.w,m=S.market,b=S.sick)=>S.estN*w/1000*.97*price(w)*m*(b?.72:1)/1000;
+const giaUoc=(S,w=S.w,m=S.market,b=S.sick)=>S.estN*w/1000*.97*price(w)*m*(b?.72:1)*giaChu(S)/1000;
 // độ rộng khoảng đoán quanh số ước lượng: mới chài thì hẹp, lâu chưa chài thì rộng. ƯỚC LƯỢNG: chài lệch tối đa 8%, cả vụ hao chừng 15%.
 const CHAI_MOI=3,DOAN_HEP=.1,DOAN_RONG=.25;
 const moiChai=S=>S.sampled!=null&&S.day-S.sampled<=CHAI_MOI;
@@ -138,6 +138,8 @@ function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
  S.dead0=S.dead;S.w0=S.w;S.did={};S.raiQua=S.rai;S.rai=[0,0];S.fed=[0,0];S.an=[0,0];S.tray=null;S.hist.push([S.day,+S.estW.toFixed(2)]); // size ước lượng mỗi sáng, cho biểu đồ
  return res
 }
-function sell(S,part){const kg=bio(S)*part*(.97),p=price(S.w)*S.market*(S.sick?.72:1),v=kg*p/1000;S.n*=1-part;S.estN*=1-part;S.sold+=kg;S.income+=v;S.trai.money+=v;return{kg,p,v}}
+const giaChu=S=>S.ung?1-GIAM_UNG:1; // vụ có chú Sáu ứng vốn thì bán cho chú thấp hơn giá thị trường
+// tru: phần tiền ứng chú Sáu trừ lại trong lần bán này
+function sell(S,part){const kg=bio(S)*part*(.97),p=price(S.w)*S.market*(S.sick?.72:1)*giaChu(S),v=kg*p/1000,tru=Math.min(v,S.ung?.con||0);S.n*=1-part;S.estN*=1-part;S.sold+=kg;S.income+=v;S.trai.money+=v-tru;if(S.ung)S.ung.con-=tru;return{kg,p,v,tru}}
 // lời lỗ của vụ; tiền mua thiết bị nằm riêng ở S.dauTu
 const profit=S=>S.income-Object.values(S.cost).reduce((a,b)=>a+b,0);

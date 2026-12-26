@@ -1,12 +1,12 @@
 /* ================= NGHỈ VỤ (các màn giữa hai vụ) ================= */
 // mỗi bước một màn, vẽ lại được hoàn toàn từ bản lưu; các màn không tự trừ tiền
-const NGHI={can:manCan,ketqua:manKetQua,banbot:manBanBot,traao:manTraAo,doitrai:manDoiTrai,caitao:manCaiTao,so:manSo,coba:shopUI,matdo:manMatDo};
+const NGHI={can:manCan,ketqua:manKetQua,nosau:manNoSau,banbot:manBanBot,traao:manTraAo,doitrai:manDoiTrai,caitao:manCaiTao,so:manSo,coba:shopUI,matdo:manMatDo};
 const moBuoc=()=>{if(['caitao','so','coba','matdo'].includes(S.trai.nghi.buoc)&&thieuNo(S))xetNo(S);save();NGHI[S.trai.nghi.buoc]()},toiBuoc=b=>()=>{S.trai.nghi.buoc=b;moBuoc()};
 const tienTui=()=>S.trai.money<0?`Đang nợ cô Ba ${mon(-S.trai.money)}`:`Trong túi còn ${mon(S.trai.money)}`;
 // kéo lưới thu hết: cân thật rồi mới tổng kết. Tiền tính theo số thật.
 function keoLuoi(){lenCan(S);snd('coin');moBuoc()}
 function manCan(){const c=S.trai.nghi.can;
- say('Lên cân',`Ước ${num(c.uoc)} kg, cân thật ${num(c.kg)} kg.\nChú Sáu trả ${num(c.p)}k một ký, tổng cộng ${mon(c.v)}.`,[['Xem tổng kết',()=>finish()]],sauS);$('dstop').hidden=true}
+ say('Lên cân',`Ước ${num(c.uoc)} kg, cân thật ${num(c.kg)} kg.\nChú Sáu trả ${num(c.p)}k một ký, tổng cộng ${mon(c.v)}.${c.tru?`\nTrừ tiền chú ứng ${mon(c.tru)}, còn nhận ${mon(c.v-c.tru)}.`:''}`,[['Xem tổng kết',()=>finish()]],sauS);$('dstop').hidden=true}
 function finish(lost){chotVu(S,lost);snd(profit(S)>0?'win':'bad');moBuoc()}
 // lý do chính của vụ thua và một gợi ý cho vụ sau, theo khóa của lyDoLo
 const LY_THUA={
@@ -33,19 +33,27 @@ function manKetQua(){
  const lost=S.trai.su.at(-1).sap,p=profit(S),c=S.cost,mx=Math.max(S.income,...Object.values(c),1);
  const rank=lost?'Sập ao':p>220?'Vua tôm':p>140?'Trúng đậm':p>60?'Có của ăn của để':p>0?'Huề vốn, có dư chút đỉnh':'Vụ này lỗ';
  const row=(n,v,k='')=>`<div class="cost ${k}"><span>${n}</span><i style="width:${v/mx*100}%"></i><span>${mon(v).replace(' triệu',' tr')}</span></div>`;
- say(rank,lost?`Ao chết trắng ở ngày ${S.day}. Mất trắng tiền giống và tiền cám.`:`${S.trai.su.at(-1).ngay} ngày, mật độ ${S.d} con/m², tôm về size ${num(1000/S.w)}. Bán được ${num(S.sold)} kg, hệ số thức ăn ${dec(S.kg/Math.max(1,S.sold),2)}.`,
+ say(rank,lost?`Ao chết trắng ở ngày ${S.day}. Mất trắng tiền giống và tiền cám.`+(S.ung?.thieu?` Tiền chú Sáu ứng còn thiếu ${mon(S.ung.thieu)}, tính vào nợ.`:''):`${S.trai.su.at(-1).ngay} ngày, mật độ ${S.d} con/m², tôm về size ${num(1000/S.w)}. Bán được ${num(S.sold)} kg, hệ số thức ăn ${dec(S.kg/Math.max(1,S.sold),2)}.`,
  [['Qua phần nghỉ vụ',()=>{xetNo(S);moBuoc()}],['Chép kết quả',()=>{const t=`Vụ Tôm: ${rank}. Thả ${S.d} con/m², ${S.trai.su.at(-1).ngay} ngày, ${p>=0?'lời':'lỗ'} ${mon(Math.abs(p))}, đầu tư thiết bị ${mon(S.dauTu)}.`,ghi=x=>{$('dopts').children[1].firstChild.data=x};navigator.clipboard?.writeText(t).then(()=>ghi('Đã chép'),()=>ghi(t))},'',0,1]],null,1,1);
  $('dextra').innerHTML=`<div class="hai"><div class="${p<0?'lo':''}">${p>=0?'Lời':'Lỗ'} vụ này<b>${mon(Math.abs(p))}</b><small>chưa tính thiết bị</small></div><div>Đầu tư thiết bị<b>${mon(S.dauTu)}</b><small>vụ sau xài tiếp</small></div></div>${theLyDo(S.trai.su.at(-1))}<div>`+row('Tiền bán tôm',S.income,'in')+row('Thức ăn',c.an)+row('Tôm giống',c.giong)+row('Điện',c.dien)+row('Xử lý nước',c.xuly)+(c.lai>.04?row('Lãi nợ',c.lai):'')+'</div>'+soSanh()}
 const dongSo=(n,v,k='')=>`<div class="${k}"><span>${n}</span><b>${mon(v)}</b></div>`;
 const cuoiVu=v=>dongSo(v<0?'Nợ sau vụ vừa rồi':'Tiền sau vụ vừa rồi',v);
-// nợ quá hạn mức: bán từng món cho tới khi đủ thả vụ sau, bán đủ rồi thì thôi không cho bán nữa
-function manBanBot(){const t=S.trai,g=t.nghi,thieu=thieuNo(S),co=banDuoc(S),ten=k=>TEN_TB[k][0].toUpperCase()+TEN_TB[k].slice(1);
- say('Bán bớt thiết bị',thieu?`Lo cho nhà, dọn ao và mua giống xong thì nợ vượt hạn mức ${DEBT} triệu. Cô Ba không cho ghi sổ thêm, phải bán bớt đồ mới làm được vụ sau. Đồ cũ chỉ được ${num(BAN_LAI*100)}% giá mua.`:'Bán vậy là đủ rồi. Mấy món còn lại giữ xài tiếp.',
- thieu?Object.keys(GIA_TB).filter(k=>co[k]).map(k=>[`Bán ${TEN_TB[k]} · được ${mon(GIA_TB[k]*BAN_LAI)}`,()=>{banTB(S,k);snd('coin');moBuoc()},`Lúc mua ${mon(GIA_TB[k])}. `+(k=='fans'?`Đang có ${t.fans}, bán được ${co.fans} dàn, chừa ${FANS_GOC} dàn cho ao`:k=='gen'?'Bán rồi thì cúp điện quạt đứng':'Bán rồi thì phải chạy đuổi cò')]):[['Đi tiếp',()=>{xetNo(S);moBuoc()}]],baS,0,1);
- const tra=g.giaDinh==null;
- $('dextra').innerHTML=`<div class="so">${cuoiVu(g.dau)}${g.ban?dongSo('Đã bán thiết bị',g.ban):''}${tra?`${laiNghi(S)?dongSo('Lãi nợ lúc nghỉ vụ',-laiNghi(S)):''}${dongSo('Chi phí gia đình',-GIA_DINH)}${dongSo('Cải tạo ao, ít nhất',-CAI_TAO.so.gia)}`:''}${dongSo('Giống, cám đầu vụ',-TOI_THIEU())}${thieu?dongSo('Còn thiếu',thieu,'tong do'):'<div class="tong"><span>Đủ làm vụ sau</span></div>'}</div>`}
-function manTraAo(){const t=S.trai,con=giaBanHet(S);
- say('Trả ao',`Vụ ${t.soVu} xong còn nợ cô Ba ${mon(-t.money)}, hạn mức có ${DEBT} triệu. ${con?`Bán hết thiết bị chỉ được thêm ${mon(con)}`:'Thiết bị không còn món nào bán được'}, vẫn không đủ lo cho nhà và thả vụ sau. Đành trả ao thôi.`,[['Xem tổng kết đời trại',toiBuoc('doitrai')],nutChoiLai()],baS,0,1);$('dextra').innerHTML=theLyDo(t.su.at(-1))}
+const dongGoc=g=>cuoiVu(g.dau)+(g.ban?dongSo('Bán bớt thiết bị',g.ban):'')+(g.ung?dongSo('Chú Sáu ứng vốn',g.ung):'');
+// sổ tính xem phần vay còn lại có đủ nuôi trọn một vụ 60 con/m² không
+function soNo(){const g=S.trai.nghi,l=laiNghi(S),tra=g.giaDinh==null,thieu=thieuNo(S),con=DEBT+S.trai.money-(tra?l+GIA_DINH+CAI_TAO.so.gia:0);
+ return`<div class="so">${dongGoc(g)}${tra?`${l?dongSo('Lãi nợ lúc nghỉ vụ',-l):''}${dongSo('Chi phí gia đình',-GIA_DINH)}${dongSo('Cải tạo ao, ít nhất',-CAI_TAO.so.gia)}`:''}${con<0?dongSo(`Vượt hạn mức ${DEBT} triệu`,-con,'tong do'):dongSo('Còn vay được',con,'tong')}${dongSo('Nuôi trọn vụ 60 con/m²',VON_VU)}${thieu?dongSo('Còn thiếu',thieu,'do'):'<div><span>Đủ nuôi vụ sau</span></div>'}</div>`}
+// nợ quá sâu: ba lựa chọn, món nào không làm được thì khóa và nói vì sao
+function manNoSau(){const t=S.trai,thieu=thieuNo(S),het=giaBanHet(S);
+ say('Nợ sâu quá rồi',`Phần vay còn lại không đủ nuôi hết một vụ, thả xuống là giữa chừng hết cám. Vay thêm thì cô Ba lắc đầu. Tính sao đây?`,[
+ [`Bán bớt thiết bị · tối đa ${mon(het)}`,toiBuoc('banbot'),!het?'Không còn món nào bán được':het+1e-9>=thieu?'Bán đủ là nuôi được vụ sau. Đồ cũ được nửa giá mua':`Bán hết vẫn thiếu, coi như bớt được phần nào. Đồ cũ được nửa giá mua`,!het],
+ [`Chú Sáu ứng vốn · ${mon(UNG)}`,()=>{ungVon(S);snd('coin');moBuoc()},t.daUng?'Chú ứng một lần rồi, không ứng nữa':ungDuoc(S)?`Chỉ một lần. Vụ sau thả 60 con/m², bán hết cho chú thấp hơn giá thị trường ${num(GIAM_UNG*100)}%, lúc bán trừ lại ${mon(UNG)}`:`Còn thiếu ${mon(thieu)}, chú ứng không đủ. Bán bớt đồ trước coi`,!ungDuoc(S)],
+ ['Trả ao, xem tổng kết',toiBuoc('traao'),t.money<0?`Nghỉ nuôi, còn nợ cô Ba ${mon(-t.money)}`:'Nghỉ nuôi']],baS,0,1);$('dextra').innerHTML=soNo()}
+// bán từng món cho tới khi đủ nuôi vụ sau, đủ rồi thì không cho bán nữa
+function manBanBot(){const t=S.trai,thieu=thieuNo(S),co=banDuoc(S);
+ say('Bán bớt thiết bị',thieu?`Cô Ba mua lại đồ cũ ${num(BAN_LAI*100)}% giá. Đủ nuôi vụ sau thì thôi, khỏi bán nữa.`:'Bán vậy là đủ rồi. Mấy món còn lại giữ xài tiếp.',
+ thieu?[...Object.keys(GIA_TB).filter(k=>co[k]).map(k=>[`Bán ${TEN_TB[k]} · được ${mon(GIA_TB[k]*BAN_LAI)}`,()=>{banTB(S,k);snd('coin');moBuoc()},`Lúc mua ${mon(GIA_TB[k])}. `+(k=='fans'?`Đang có ${t.fans}, bán được ${co.fans} dàn, chừa ${FANS_GOC} dàn cho ao`:k=='gen'?'Bán rồi thì cúp điện quạt đứng':'Bán rồi thì phải chạy đuổi cò')]),['Quay lại',toiBuoc('nosau')]]:[['Đi tiếp',()=>{xetNo(S);moBuoc()}]],baS,0,1);$('dextra').innerHTML=soNo()}
+function manTraAo(){const t=S.trai;
+ say('Trả ao',`Vụ ${t.soVu} xong ${t.money<0?`còn nợ cô Ba ${mon(-t.money)}, hạn mức ${DEBT} triệu`:'tiền cạn gần hết'}. Không nuôi nổi vụ sau thì đành trả ao thôi.`,[['Xem tổng kết đời trại',toiBuoc('doitrai')],nutChoiLai(),...thieuNo(S)&&(giaBanHet(S)||ungDuoc(S))?[['Khoan, tính lại',toiBuoc('nosau')]]:[]],baS,0,1);$('dextra').innerHTML=theLyDo(t.su.at(-1))}
 const nutChoiLai=()=>[`Chơi lại vụ ${S.trai.soVu}`,()=>{choiLai(S)?moBuoc():start()},S.dau?`Về lúc chuẩn bị vụ ${S.trai.soVu}: tiền, nợ, thiết bị như cũ`:'Về lúc mới mở trại'];
 // bảng các vụ đã nuôi
 const bangVu=su=>{const hay=su.reduce((a,b)=>b.loi>a.loi?b:a,su[0]);return`<table class="ss vu"><tr>${['Vụ','Con/m²','Ngày','Size','Lời lỗ, tr'].map(x=>`<th>${x}</th>`).join('')}</tr>${su.map(v=>`<tr class="${v.loi<0?'am':''}${v==hay&&v.loi>0?' hay':''}"><td>${v.vu}${v==hay&&v.loi>0?' ★':''}</td><td>${v.d}</td><td>${v.ngay}</td><td>${v.sap?'sập ao':v.size}</td><td>${num(v.loi).replace('-','−')}</td></tr>`).join('')}</table>`};
@@ -59,16 +67,15 @@ function manCaiTao(){
  say('Nghỉ vụ','Bán tôm xong thì lo cho nhà, rồi dọn ao cho vụ sau. Hai khoản này tính riêng, không nằm trong lời lỗ của vụ.',[
  [`Cải tạo kỹ · ${mon(ky.gia)}`,chon('ky'),`Hút bùn, phơi đáy, rải vôi: vụ sau đáy sạch như ao mới. ${con(ky)}`,!duKy(S)],
  [`Làm sơ sài · ${mon(so.gia)}`,chon('so'),`Rẻ hơn ${mon(ky.gia-so.gia)}, vụ sau đáy dơ và dễ bệnh hơn. ${con(so)}`]],null,0,1);
- $('dextra').innerHTML=`<div class="so">${dongSo(m<0?'Đang nợ cô Ba':'Tiền sau vụ vừa rồi',Math.abs(m))}${lai?dongSo(`Lãi nợ lúc nghỉ vụ, ${num(LAI_NGHI*100)}%`,-lai):''}${dongSo('Chi phí gia đình 3 tháng',-GIA_DINH)}${dongSo('Cải tạo ao','').replace(/<b>.*<\/b>/,'<b>chọn bên dưới</b>')}</div>`;
+ $('dextra').innerHTML=`<div class="so">${dongGoc(S.trai.nghi)}${lai?dongSo(`Lãi nợ lúc nghỉ vụ, ${num(LAI_NGHI*100)}%`,-lai):''}${dongSo('Chi phí gia đình 3 tháng',-GIA_DINH)}${dongSo('Cải tạo ao','').replace(/<b>.*<\/b>/,'<b>chọn bên dưới</b>')}</div>`;
  canhBao(`Làm sơ sài thì vụ sau thả xuống đáy đã dơ gấp ${dec(so.day/ky.day)} lần, mau sinh khí độc và phân trắng. Mầm bệnh còn sót: cứ 100 vụ thì thêm chừng ${num((1-(1-so.mam)**(LAST-5))*100)} vụ dính đốm trắng.`)}
 function manSo(){const t=S.trai,g=t.nghi;
  say('Sổ nghỉ vụ',`Ao đã cải tạo ${CAI_TAO[g.caiTao].ten}. Mua sắm trước, hay chọn mật độ rồi thả vụ ${t.soVu+1}?`,[['Ghé cô Ba mua sắm',toiBuoc('coba')],[`Chọn mật độ, thả vụ ${t.soVu+1}`,toiBuoc('matdo')]],null,0,1);
- $('dextra').innerHTML=`<div class="so">${cuoiVu(g.dau)}${g.ban?dongSo('Bán bớt thiết bị',g.ban):''}${g.lai?dongSo('Lãi nợ lúc nghỉ vụ',-g.lai):''}${dongSo('Chi phí gia đình',-g.giaDinh)}${dongSo('Cải tạo ao '+CAI_TAO[g.caiTao].ten,-g.tienCaiTao)}${g.xuly?dongSo('Vật tư cho vụ sau',-g.xuly):''}${g.dauTu?dongSo('Đầu tư thiết bị',-g.dauTu):''}${dongSo(t.money<0?'Đang nợ cô Ba':'Còn lại',Math.abs(t.money),'tong')}<p>Trại có ${t.fans} dàn quạt${t.gen?', máy phát điện':''}${t.net?', lưới chắn cò':''}. Vật tư: ${t.item.vs} vi sinh, ${t.item.voi} vôi, ${t.item.oxy} oxy viên.</p></div>`}
+ $('dextra').innerHTML=`<div class="so">${dongGoc(g)}${g.lai?dongSo('Lãi nợ lúc nghỉ vụ',-g.lai):''}${dongSo('Chi phí gia đình',-g.giaDinh)}${dongSo('Cải tạo ao '+CAI_TAO[g.caiTao].ten,-g.tienCaiTao)}${g.xuly?dongSo('Vật tư cho vụ sau',-g.xuly):''}${g.dauTu?dongSo('Đầu tư thiết bị',-g.dauTu):''}${dongSo(t.money<0?'Đang nợ cô Ba':'Còn lại',Math.abs(t.money),'tong')}<p>Trại có ${t.fans} dàn quạt${t.gen?', máy phát điện':''}${t.net?', lưới chắn cò':''}. Vật tư: ${t.item.vs} vi sinh, ${t.item.voi} vôi, ${t.item.oxy} oxy viên.</p></div>`}
 // các mức mật độ, dùng cho cả lúc mở trại lẫn lúc thả vụ sau
 const MAT_DO=[[60,'Thả thưa','Dễ thở, hợp vụ đầu'],[120,'Vừa phải','Cần mua thêm quạt về cuối vụ'],[200,'Thả dày','Phải lo oxy, đáy ao và nợ mỗi ngày'],[300,'Liều mạng','Một đêm cúp điện là xong']];
-function manMatDo(){const du=d=>duTien(S,tienGiong(d)+CAM_DAU);
- say('Thả bao nhiêu tôm?',`Vụ ${S.trai.soVu+1}. ${tienTui()}. Chọn xong là thả liền.`,[...MAT_DO.map(([d,n,s])=>[`${n} · ${d} con/m²`,()=>{S=thaVu(S,d);vaoVu()},`Giống ${mon(tienGiong(d))}. ${du(d)?s:'Cô Ba không cho nợ thêm'}`,!du(d)]),['Quay lại sổ',toiBuoc('so')]],null,1,1);
- const con=S.trai.money+DEBT-tienGiong(60);if(con<VON_VU)canhBao(`Mua giống xong chỉ còn lấy chịu được chừng ${mon(con)}, mà vụ thưa nhất cũng tốn cỡ ${VON_VU} triệu cám và điện. Hết hạn mức là hết cám, coi chừng phải trả ao.`)}
+function manMatDo(){const du=d=>duGiong(S,d);
+ say('Thả bao nhiêu tôm?',`Vụ ${S.trai.soVu+1}. ${tienTui()}. Chọn xong là thả liền.`,[...MAT_DO.map(([d,n,s])=>[`${n} · ${d} con/m²`,()=>{S=thaVu(S,d);vaoVu()},`Giống ${mon(tienGiong(d))}. ${du(d)?s:S.trai.nghi.ung?'Chú Sáu chỉ ứng vốn cho vụ thưa':'Phần vay còn lại không đủ nuôi'}`,!du(d)]),['Quay lại sổ',toiBuoc('so')]],null,1,1)}
 // vụ vừa tạo xong (trại mới hoặc vụ sau): đặt người chơi về chỗ cũ rồi lưu
 function vaoVu(){const v=S.trai.soVu;me={x:140,y:176,d:0,f:0};birds.length=0;save();hud();
  say(v>1?`Vụ ${v}, ngày đầu tiên`:'Ngày đầu tiên',`Đã thả ${num(S.d)} nghìn con xuống ao 1.000 m². ${tienTui()}.\nNhìn ô xanh góc trái để biết việc cần làm.`,[['Bắt đầu'],['Xem cách chơi',how]])}

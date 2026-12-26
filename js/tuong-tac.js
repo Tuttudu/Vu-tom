@@ -76,24 +76,24 @@ function doSleep(){fade(()=>{const r=night(S);birds.length=0;me.x=108;me.y=142;m
  if(S.day>LAST)return hetVu();
  const d=r.dead/S.n0*100;
  say('Sáng ngày '+S.day,[`${WX[S.wx[S.day-1]][0]}. Đêm qua oxy thấp nhất ${dec(r.low)} mg/l${r.low<2?', tôm chết ngộp!':r.low<3.5?', tôm nổi đầu.':'.'}`,`${d>6?'Tôm chết nhiều, nổi đỏ góc ao!':d>2?'Có vớt được mớ tôm chết.':'Hao hụt không đáng kể.'}`,...r.log,S.day==25?'Tôm sắp tới lứa. Canh giá chú Sáu, lên size thì lời hơn nhưng rủi ro cũng lớn hơn.':''].filter(Boolean).join('\n'),[['Ra ao thôi']]);baoCao(r)})}
-// lúc nghỉ vụ cũng dùng bảng này: lưu sau mỗi món, món nào mua vô là hết tiền thả giống thì khóa
+// lúc nghỉ vụ cũng dùng bảng này: lưu sau mỗi món, món nào mua vô là hết tiền nuôi vụ sau thì khóa
 function shopUI(){
  const nghi=S.trai.nghi,I=[['vs','Vi sinh',1.2,'Giảm khí độc và đáy dơ'],['voi','Vôi',.4,'Nâng pH sau mưa'],['oxy','Oxy viên',1,'Cấp cứu tôm nổi đầu']];if(nghi)save();
- const khoa=c=>nghi&&!duTien(S,c+TOI_THIEU()); // lúc nghỉ vụ phải chừa tiền giống và cám đầu vụ
+ const khoa=c=>nghi&&!duTien(S,c+VON_VU); // lúc nghỉ vụ phải chừa tiền nuôi vụ sau
  const o=I.map(([k,n,c,s])=>[`${n} · ${mon(c)}`,()=>{if(pay(c,'xuly'))S.trai.item[k]++;shopUI()},s+'. Đang có '+S.trai.item[k],khoa(c)]);
  const may=(n,k,mua,het,s,c=GIA_TB[k])=>o.push([`${n} · ${mon(c)}`,()=>{if(pay(c,'dauTu'))mua();shopUI()},s,het||khoa(c)]);
  may('Dàn quạt nước','fans',()=>{S.trai.fans++;S.on++},S.trai.fans>5,S.trai.fans>5?'Ao hết chỗ đặt':'Thêm oxy. Đang có '+S.trai.fans);
  may('Máy phát điện','gen',()=>{S.trai.gen=1},S.trai.gen,S.trai.gen?'Đã có':'Cúp điện quạt vẫn chạy');
  may('Lưới chắn cò','net',()=>{S.trai.net=1;birds.length=0},S.trai.net,S.trai.net?'Đã giăng':'Khỏi phải chạy đuổi cò');
  o.push(nghi?['Xong, về sổ nghỉ vụ',toiBuoc('so')]:['Đi ra']);
- say('Cô Ba đại lý',(S.trai.money<0?`Con đang nợ cô ${mon(-S.trai.money)}, hạn mức ${DEBT} triệu, lãi tính theo ngày nghen.`:nghi?`Sắm gì cho vụ sau không con? ${tienTui()}.`:S.gas>2?'Nước ao có mùi trứng thối hả? Đánh vi sinh, rồi xi phông đáy đi con.':'Cám thì cứ rải, cô ghi sổ. Còn cần gì nữa con?'),o,baS,1,nghi)}
+ say('Cô Ba đại lý',(S.trai.money<0?`Con đang nợ cô ${mon(-S.trai.money)}, hạn mức ${DEBT} triệu, lãi tính theo ngày nghen.${khoa(12)?` Nhớ chừa ${VON_VU} triệu nuôi vụ sau.`:''}`:nghi?`Sắm gì cho vụ sau không con? ${tienTui()}.`:S.gas>2?'Nước ao có mùi trứng thối hả? Đánh vi sinh, rồi xi phông đáy đi con.':'Cám thì cứ rải, cô ghi sổ. Còn cần gì nữa con?'),o,baS,1,nghi)}
 function fanUI(){const o=[];for(let i=0;i<=S.trai.fans;i++)o.push([i?`Bật ${i} dàn`:'Tắt hết',()=>{S.on=i;fl(182,146,i?i+' quạt chạy':'Đã tắt quạt')},i?`Tiền điện ${dec(i*.48,2)} triệu mỗi ngày`:'']);say('Tủ điện',`Đang chạy ${S.on}/${S.trai.fans} dàn. Ban đêm tảo cũng thở nên oxy tụt mạnh nhất lúc gần sáng.`,o,null,1)}
 function pumpUI(){say('Máy bơm','Nước cấp lấy từ kênh.'+(S.neighbor?' Ao hàng xóm đang có bệnh, thay nước lúc này rất liều!':''),[
  [`Thay 25% nước · ${mon(1.5)}`,()=>{if(pay(1.5,'xuly')){S.did.water=1;S.gas*=.7;S.algae*=.75;S.sludge*=.93;S.phb+=(7.9-S.phb)*.4;S.o+=.5;fl(536,248,'Nước mới vô ao');snd('splash')}},S.did.water?'Hôm nay làm rồi':'Loãng tảo và khí độc, kéo pH về giữa',S.did.water],
  [`Xi phông đáy · ${mon(1.8)}`,()=>{if(pay(1.8,'xuly')){S.did.si=1;S.sludge*=.52;S.gas*=.82;fl(536,248,'Hút sạch bùn đáy');snd('splash')}},S.did.si?'Hôm nay làm rồi':'Hút phân và thức ăn thừa, gốc của khí độc',S.did.si],['Thôi']])}
 function news(){const w=i=>WX[S.wx[S.day-1+i]][0].toLowerCase();say('Bảng tin ấp',`Hôm nay ${w(0)}. Ngày mai ${w(1)}. Ngày mốt ${w(2)}.\n${S.outage?'Tối nay cúp điện 19 giờ tới nửa đêm.\n':''}${S.neighbor?'Khu này đang có ổ bệnh đốm trắng.\n':''}Giá tôm tại ao, size 100: ${num(88*S.market)}k, size 50: ${num(122*S.market)}k, size 30: ${num(158*S.market)}k một ký.`,[['Đọc xong']]);bieuDo()}
 function trader(){
- const p=price(S.w)*S.market*(S.sick?.72:1),small=S.w<5,v=giaUoc(S);
- say('Chú Sáu thương lái',small?`Tôm mới cỡ ${num(1000/S.w)} con/kg, nhỏ xíu à. Bán bây giờ lỗ nặng, nhưng cần thì chú vẫn mua.`:`Size ${num(1000/S.w)} con/kg, hôm nay chú trả ${num(p)}k một ký.${S.sick?' Tôm bệnh nên phải ép giá.':S.market>1.1?' Đang được giá đó!':S.market<.9?' Giá đang xuống, đợi được thì đợi.':''}${moiChai(S)?'':'\nLâu rồi chưa quăng chài nên chú chỉ đoán áng chừng. Chài một mẻ đi, chú nói sát hơn.'}`,[
- [`Thu tỉa 30% · chừng ${khoang(v*.3)}`,()=>{const r=sell(S,.3);S.cuts++;S.did.sell=1;S.health-=5;snd('coin');fl(me.x,me.y-30,'+'+mon(r.v));save()},S.cuts>1?'Mỗi vụ chỉ thu tỉa được 2 lần':S.did.sell?'Hôm nay thu rồi':'Lấy vốn sớm, ao nhẹ tải, tôm còn lại dễ thở',S.cuts>1||S.did.sell],
+ const p=price(S.w)*S.market*(S.sick?.72:1)*giaChu(S),small=S.w<5,v=giaUoc(S);
+ say('Chú Sáu thương lái',small?`Tôm mới cỡ ${num(1000/S.w)} con/kg, nhỏ xíu à. Bán bây giờ lỗ nặng, nhưng cần thì chú vẫn mua.`:`Size ${num(1000/S.w)} con/kg, hôm nay chú trả ${num(p)}k một ký.${S.ung?` Vụ này chú có ứng vốn nên giá thấp hơn thị trường ${num(GIAM_UNG*100)}%${S.ung.con>0?`, lúc bán trừ lại ${mon(S.ung.con)}`:''}.`:''}${S.sick?' Tôm bệnh nên phải ép giá.':S.market>1.1?' Đang được giá đó!':S.market<.9?' Giá đang xuống, đợi được thì đợi.':''}${moiChai(S)?'':'\nLâu rồi chưa quăng chài nên chú chỉ đoán áng chừng. Chài một mẻ đi, chú nói sát hơn.'}`,[
+ [`Thu tỉa 30% · chừng ${khoang(v*.3)}`,()=>{const r=sell(S,.3);S.cuts++;S.did.sell=1;S.health-=5;snd('coin');fl(me.x,me.y-30,r.tru?`+${mon(r.v-r.tru)}, trừ tiền ứng ${mon(r.tru)}`:'+'+mon(r.v));save()},S.cuts>1?'Mỗi vụ chỉ thu tỉa được 2 lần':S.did.sell?'Hôm nay thu rồi':'Lấy vốn sớm, ao nhẹ tải, tôm còn lại dễ thở',S.cuts>1||S.did.sell],
  [`Thu hết, kết thúc vụ · chừng ${khoang(v)}`,()=>say('Chắc chưa?','Kéo lưới là hết vụ, không quay lại được.',[['Kéo lưới!',()=>fade(keoLuoi)],['Khoan đã']],sauS)],['Để nuôi thêm']],sauS)}

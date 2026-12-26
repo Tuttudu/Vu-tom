@@ -31,9 +31,10 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 - Trạng thái có hai phần, lưu chung một khóa, luôn là JSON thuần:
   - `S`: vụ đang nuôi (ao, tôm, ngày, thời tiết, bệnh, chi phí của vụ).
   - `S.trai`: trại, đi theo qua từng vụ. `money` (âm là đang nợ), `fans`, `gen`, `net`, `item` (vật tư còn dư), `soVu`, `su` (lịch sử các vụ).
-- Nghỉ vụ: `S.trai.nghi.buoc` đi qua `can` > `ketqua` > (`banbot`) > `caitao` > `so` (qua lại `coba`, `matdo`) > vụ mới; bán hết thiết bị vẫn không đủ thì `traao` > `doitrai`. `xetNo` chọn nhánh theo `thieuNo`. Mỗi hàm trong `js/trai.js` (`lenCan`, `chotVu`, `traChiPhi`, `thaVu`) đổi tiền và đổi bước cùng lúc, giao diện lưu ngay; các màn chỉ vẽ lại từ bản lưu, không tự trừ tiền. Lúc nuôi thì `nghi` là null.
-- Chi phí gia đình `GIA_DINH`, cải tạo ao `CAI_TAO` (giá, đáy dơ, mầm bệnh), lãi lúc nghỉ `LAI_NGHI`, giá bán lại `BAN_LAI`, phần chừa mua cám `CAM_DAU` ở đầu `js/trai.js`, đều là ước lượng. Chi phí gia đình và cải tạo không tính vào lời lỗ của vụ.
-- `S.trai.chi` cộng dồn chi giữa vụ và tiền bán thiết bị; vốn + lời các vụ − thiết bị + bán lại − chi phải luôn bằng `money`. `S.dau` chép trại lúc chuẩn bị thả, `choiLai` dùng để chơi lại vụ vừa thua (vụ 1 thì chọn lại mật độ với vốn ban đầu).
+- Nghỉ vụ: `S.trai.nghi.buoc` đi qua `can` > `ketqua` > (`nosau`) > `caitao` > `so` (qua lại `coba`, `matdo`) > vụ mới; `xetNo` đưa vào `nosau` khi phần vay còn lại không đủ `VON_VU` để nuôi trọn một vụ 60 con/m² (`thieuNo`). Từ đó có ba ngả: `banbot`, chú Sáu ứng vốn (`ungVon`, mỗi trại một lần), hoặc `traao` > `doitrai`.
+- Vụ có ứng vốn: `S.ung` ghi tiền ứng, `sell` trừ lại dần, `giaChu` hạ giá cả vụ. Hai số chỉnh được là `UNG` và `GIAM_UNG`. Mỗi hàm trong `js/trai.js` (`lenCan`, `chotVu`, `traChiPhi`, `thaVu`) đổi tiền và đổi bước cùng lúc, giao diện lưu ngay; các màn chỉ vẽ lại từ bản lưu, không tự trừ tiền. Lúc nuôi thì `nghi` là null.
+- Chi phí gia đình `GIA_DINH`, cải tạo ao `CAI_TAO` (giá, đáy dơ, mầm bệnh), lãi lúc nghỉ `LAI_NGHI`, giá bán lại `BAN_LAI` ở đầu `js/trai.js`, đều là ước lượng. Chi phí gia đình và cải tạo không tính vào lời lỗ của vụ.
+- `S.trai.chi` cộng dồn chi giữa vụ và tiền bán thiết bị; vốn + lời các vụ − thiết bị + bán lại − chi + tiền ứng chưa trừ phải luôn bằng `money`. `S.dau` chép trại lúc chuẩn bị thả, `choiLai` dùng để chơi lại vụ vừa thua (vụ 1 thì chọn lại mật độ với vốn ban đầu).
 - Lý do thua: `ghiChet` ghi số tôm chết và sức mất theo nguyên nhân (`S.chet`, `S.suc`), `S.hut` là gam hụt; `lyDoLo` quy ra tiền rồi lấy cái lớn nhất, chữ nằm ở `LY_THUA`. Sửa hệ số chết trong `hour()` thì sửa cả `ghiChet`.
 - Cho ăn nhanh (`js/tuong-tac.js`): `nhanLam`/`thaLam`/`demGiu`, giữ `GIU` giây thì rải `S.raiQua[cữ]`; `lyDoMoHop` liệt kê khi nào phải mở hộp. `S.sang` là lần xem sàng gần nhất.
 - Sàng ăn: `S.tray.muc` là kg đã rải chia kg tôm ăn được; dưới 0,7 đói lắm, 0,7 tới 0,95 còn đói, 0,95 tới 1,02 vừa đủ, trên nữa là dư. `S.tray.yeu` là các lý do làm tôm ăn yếu lúc rải, có thì không khuyên tăng cám. `theoSang(tray)` cho hệ số cữ sau, bot dùng chung.
@@ -62,12 +63,12 @@ Chạy sau mỗi thay đổi số liệu hoặc điều khiển. Kết quả ph�
 - Không có lỗi JavaScript.
 - Chỉ cho ăn rồi ngủ (`skill` 0): đa số lỗ.
 - Chăm kỹ (`skill` 1): trung vị có lời ở 60, 120, 200 con/m²; 300 con/m² rất dễ lỗ.
-- Đủ hai cữ hơn rõ một cữ và xen kẽ ở 60, 120, 200 con/m², và không lệch quá 15% so với mốc `TRUOC` trong `tools/playtest.py`.
+- Đủ hai cữ hơn rõ một cữ và xen kẽ ở 60, 120, 200 con/m², và không lệch quá 15% so với mốc `TRUOC` trong `tools/playtest.py`. (Đang báo lệch từ khi sửa sàng ăn, vì bot trước đó cho ăn thiếu; chờ tôi quyết có đặt mốc mới không.)
 - Đêm dự báo oxy dưới 3 mà quạt chạy hết: cho nửa cữ chiều phải lợi hơn cho đủ.
 
 `python3 tools/test-nhieu-vu.py` kiểm tra bản lưu cũ, tắt hẳn trình duyệt rồi mở lại ở từng bước nghỉ vụ, tiền và đồ mang sang vụ sau, nợ và trả ao, cho ăn nhanh, lý do thua, và chụp ảnh `nghi-*.png`, `b-*.png`. Chạy sau khi sửa phần lưu, tiền hoặc nghỉ vụ. Lời lỗ in trong playtest có trừ tiền thiết bị, để so với mốc cũ. Playtest có thể chạy riêng `playtest.py so` (mô phỏng) và `playtest.py man` (màn hình) cùng lúc cho nhanh.
 Muốn chơi thử nhanh khúc cuối vụ và nghỉ vụ: chạy `python3 -m http.server 8000 --bind 127.0.0.1` rồi mở `http://localhost:8000`, bấm nút Thử.
-`python3 tools/chuoi_vu.py` cho máy chơi khá 5 vụ nối tiếp, 300 lượt mỗi mật độ, cải tạo kỹ và sơ sài; in tiền mặt sau từng vụ, tỉ lệ trả ao và bảng định giá máy cho ăn. Phải giữ: trung vị tiền tăng qua từng vụ, 120 con/m² trả ao dưới 10%, kỹ hơn sơ sài. Lệch thì chỉ chỉnh chi phí gia đình và cải tạo ao.
+`python3 tools/chuoi_vu.py` cho máy chơi khá 5 vụ nối tiếp, 300 lượt mỗi mật độ, cải tạo kỹ và sơ sài; in tiền mặt sau từng vụ, tỉ lệ trả ao và bảng định giá máy cho ăn. Phải giữ: trung vị tiền tăng qua từng vụ, 120 con/m² trả ao dưới 10%, kỹ hơn sơ sài; lệch thì chỉ chỉnh chi phí gia đình và cải tạo ao. Vụ gỡ bằng tiền ứng: 30 tới 50% đủ sức thả tiếp; lệch thì chỉ chỉnh `UNG`, `GIAM_UNG`. Bảng in cũ -> mới theo `tools/moc_chuoi.json`.
 Máy có sẵn Chromium thì đặt biến `CHROME` trỏ tới nó, khỏi cài lại. `test-nhieu-vu.py` cũng tách được `luu` và `anh`.
 
 ## Hướng đi dự kiến (chưa làm, chờ tôi chốt từng mục)
