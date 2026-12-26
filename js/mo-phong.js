@@ -1,0 +1,73 @@
+/* ================= MÔ PHỎNG AO (không dính gì tới hình ảnh) ================= */
+const R=Math.random,cl=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2;
+const LAST=30,DEBT=220,FEED=.032; // tiền tính bằng triệu đồng; 1 ngày trong game ~ 3 ngày ngoài đời
+const WX={nang:['Nắng đẹp',1],nong:['Nắng gắt',1.15],may:['Nhiều mây',.6],mua:['Mưa',.35],bao:['Mưa lớn',.2]};
+const PRICE=[[250,45],[150,68],[100,88],[80,98],[60,112],[50,122],[40,136],[30,158],[25,170]];
+const rate=w=>.085*Math.pow(w,-.36);
+function price(w){const s=1000/w;if(s>=250)return 45*250/s;for(let i=1;i<PRICE.length;i++){const[a,p]=PRICE[i-1],[b,q]=PRICE[i];if(s>=b)return p+(q-p)*(a-s)/(a-b)}return 170}
+function newGame(d){
+ const wx=['nang','nang'];
+ while(wx.length<LAST+4){const p=wx.at(-1),r=R();wx.push(p=='bao'?(r<.5?'mua':'may'):p=='mua'?(r<.2?'bao':r<.5?'mua':r<.8?'may':'nang'):r<.45?'nang':r<.62?'nong':r<.82?'may':r<.95?'mua':'bao')}
+ const n=d*1000;
+ return{v:1,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,sludge:5,phb:7.9,health:92,on:1,fans:2,gen:0,net:0,
+  money:80-n*.00012,cost:{giong:n*.00012,an:0,dien:0,xuly:0,maymoc:0,lai:0},income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,
+  item:{voi:2,vs:2,oxy:2},did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[],over:0,tips:{}}
+}
+const bio=S=>S.n*S.w/1000;
+const ph=(S,h=S.h)=>S.phb+S.algae/100*1.1*Math.cos((h-15)/24*TAU);
+function hour(S,h,dry){
+ const sun=h>=6&&h<18?Math.sin((h-6)/12*Math.PI):0,wf=WX[S.wx[S.day-1]][1],B=bio(S),rain=S.wx[S.day-1]=='mua'?1:S.wx[S.day-1]=='bao'?2:0;
+ const off=S.outage&&h>=19&&!S.gen,f=off?0:S.on;
+ S.o=cl(S.o+sun*wf*1.5*S.algae/50-(.12+S.algae*.006+S.sludge*.004+B*.00045)+(.06+f*.13)*(7.5-S.o),0,13);
+ S.gas=Math.max(0,S.gas*.98+S.sludge*.0011+B*.0000025);
+ S.phb+=(7.9-S.phb)*.008-rain*.022;
+ const p=ph(S,h),dev=Math.max(0,7.2-p,p-9);
+ const st=Math.max(0,3.5-S.o)*1.6+Math.max(0,S.gas-2)*.7+dev*2;
+ S.health=cl(S.health+(st>0?-st:.55)-(S.sick?.5:0),0,100);
+ let m=.00013*(1+S.d/400)+Math.max(0,2-S.o)*.022+Math.max(0,S.gas-4)*.0022+Math.max(0,dev-.4)*.004+(S.health<35?.0015:0);
+ if(S.sick=='dom')m+=.013;if(S.sick=='phan')m+=.0006;
+ const x=S.n*Math.min(m,.5);S.n-=x;S.dead+=x;S.minO=Math.min(S.minO,S.o);
+ if(!dry&&!off){const c=S.on*.02;S.money-=c;S.cost.dien+=c}
+}
+function appetite(S){return cl((S.o-1.5)/3,.15,1)*cl(1.15-S.gas*.09,.3,1)*(S.sick=='phan'?.5:S.sick=='dom'?.25:1)*cl(S.health/70,.4,1)*(S.wx[S.day-1]=='bao'?.75:1)}
+const need=S=>bio(S)*rate(S.w)*1.5; // một cữ
+const advise=S=>S.estN*S.estW/1000*rate(S.estW)*1.5;
+function feed(S,kg){
+ const slot=S.h<13?0:1,n=need(S)*appetite(S)*1.04,eat=Math.min(kg,n),left=(kg-eat)/kg;
+ S.fed[slot]=1;S.kg+=kg;S.lastKg=kg;const c=kg*FEED;S.money-=c;S.cost.an+=c;
+ S.w+=eat*1000/(S.n*1.25)*cl(1.08-bio(S)/16000,.7,1);
+ S.estW+=Math.min(kg,advise(S))*1000/(S.estN*1.25);
+ S.sludge=cl(S.sludge+(eat*.25+(kg-eat))*.045,0,100);S.algae=cl(S.algae+kg*.012,0,100);
+ S.tray={left,hungry:eat/n>.97&&left<.02,at:S.h+1.5,seen:0};
+}
+const forecast=S=>{const T=JSON.parse(JSON.stringify(S));T.minO=99;for(let h=Math.ceil(T.h);h<24;h++)hour(T,h,1);for(let h=0;h<6;h++)hour(T,h,1);return T.minO};
+function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
+ const log=[],w0=S.w0||1.5,d0=S.dead0||0;S.minO=S.o;
+ for(let h=Math.floor(S.h)+1;h<24;h++)hour(S,h);
+ S.day++;S.h=6;for(let h=0;h<6;h++)hour(S,h);
+ S.algae+=2+S.sludge*.05-({mua:4,bao:9}[S.wx[S.day-2]]||0);S.algae=cl(S.algae,8,100);S.sludge*=.99;
+ if(S.algae>88&&R()<.5){S.algae=22;S.o=Math.min(S.o,3);S.sludge+=14;S.gas+=1;log.push('Tảo tàn đồng loạt! Nước trong hẳn, oxy tụt, đáy ao dơ thêm.')}
+ if(S.money<0){const i=-S.money*.005;S.money-=i;S.cost.lai+=i}
+ S.market=cl(S.market+(R()-.5)*.09+(1-S.market)*.1,.78,1.25);
+ const hl=S.health;
+ if(!S.sick&&S.day>5){
+  const pd=.002+(hl<60?.04:0)+(hl<40?.09:0)+(S.neighbor>0?(S.did.water?.14:.012):0);
+  const pp=S.day>8?.006+(S.sludge>45?.09:0)+(hl<70?.04:0):0,r=R();
+  if(r<pd){S.sick='dom';log.push('Có tôm dạt bờ, vỏ lấm tấm đốm trắng. Bệnh này không có thuốc: thu gấp được bao nhiêu hay bấy nhiêu!')}
+  else if(r<pd+pp){S.sick='phan';S.cure=0;log.push('Trên sàng có phân trắng, tôm bỏ ăn. Giảm thức ăn và đánh vi sinh 2 lần để cứu.')}
+ }
+ if(S.neighbor>0)S.neighbor--;S.outage=0;
+ const r=R();
+ if(S.day>4){
+  if(r<.08){S.outage=1;log.push('Loa xã: tối nay cúp điện từ 19 giờ tới nửa đêm. Quạt sẽ đứng nếu không có máy phát.')}
+  else if(r<.13&&!S.neighbor){S.neighbor=3;log.push('Ao hàng xóm bị đốm trắng rồi xả nước ra kênh. Ba ngày tới đừng thay nước!')}
+  else if(r<.18){S.market=Math.min(1.28,S.market+.14);log.push('Nhà máy đang gom hàng, giá tôm nhích mạnh.')}
+  else if(r<.23){S.market=Math.max(.75,S.market-.13);log.push('Tôm ra rộ khắp vùng, thương lái ép giá.')}
+  else if(r<.27){S.item.vs++;log.push('Hội nuôi tôm ấp cho 1 gói vi sinh dùng thử.')}
+ }
+ const res={low:S.minO,dead:S.dead-d0,grow:S.w-w0,log};
+ S.dead0=S.dead;S.w0=S.w;S.did={};S.fed=[0,0];S.tray=null;S.hist.push([S.day,+S.w.toFixed(2),Math.round(S.n)]);
+ return res
+}
+function sell(S,part){const kg=bio(S)*part*(.97),p=price(S.w)*S.market*(S.sick?.72:1),v=kg*p/1000;S.n*=1-part;S.estN*=1-part;S.sold+=kg;S.income+=v;S.money+=v;return{kg,p,v}}
+const profit=S=>S.income-Object.values(S.cost).reduce((a,b)=>a+b,0);

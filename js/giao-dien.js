@@ -1,0 +1,38 @@
+/* ================= GIAO DIỆN ================= */
+let opts=[],si=0;
+function say(h,t,o,face,two,mid){
+ open=1;for(const k in keys)keys[k]=0;$('dlg').hidden=false;$('dlg').className='box'+(mid?' mid':'');document.querySelector('#dhead h2').textContent=h;$('dtext').textContent=t;$('dextra').innerHTML='';
+ const c=document.querySelector('#dhead canvas');c.hidden=!face;if(face){const x=c.getContext('2d');x.clearRect(0,0,18,16);x.drawImage(face,0,1)}
+ const d=$('dopts');d.innerHTML='';d.className=two?'two':'';opts=[];
+ o.forEach(([n,f,sub,dis,stay])=>{const b=document.createElement('button');b.textContent=n;b.disabled=!!dis;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=()=>{if(!stay)close();snd('blip');f&&f();hud()};d.append(b);if(!dis)opts.push(b)});
+ si=0;mark();$('dlg').scrollTop=0}
+const mark=()=>opts.forEach((b,i)=>b.classList.toggle('sel',i==si));
+function close(){open=0;$('dlg').hidden=true;cv.focus({preventScroll:true})}
+function fade(f){busy=1;$('fade').style.opacity=1;setTimeout(()=>{busy=0;f();hud();$('fade').style.opacity=0},420)}
+function fl(x,y,t){const e=document.createElement('div');e.className='fl';e.textContent=t;const w=innerWidth;e.style.left=cl((x-cam[0])*SC,110,w-110)+'px';e.style.top=Math.max(90,(y-cam[1])*SC)+'px';$('fls').append(e);setTimeout(()=>e.remove(),1700)}
+$('hot').innerHTML=TOOLS.map(([k,n],i)=>`<button data-i="${i}" title="${n}" aria-label="${n}"><small>${i+1}</small><canvas width="18" height="18"></canvas><em></em></button>`).join('');
+[...$('hot').children].forEach((b,i)=>{b.querySelector('canvas').getContext('2d').drawImage(icons[TOOLS[i][0]],0,0);b.onclick=()=>{sel=i;hud();cv.focus({preventScroll:true})}});
+$('bars').innerHTML=['Oxy','pH','Khí độc','Tảo','Sức tôm'].map(n=>`<div class="bar"><span>${n}</span><i><u></u></i><span></span></div>`).join('');
+function hint(){
+ if(S.sick=='dom')return['Đốm trắng! Chạy ra gặp chú Sáu thu gấp, tôm chết từng giờ.',1];
+ if(S.o<3.3)return['Tôm nổi đầu! Bật thêm quạt ở tủ điện, hoặc tạt oxy viên.',1];
+ if(S.gas>2.6)return['Khí độc cao. Tạt vi sinh, ra máy bơm xi phông đáy.',1];
+ if(S.sick=='phan')return[`Phân trắng: tạt vi sinh thêm ${2-S.cure} lần và cho ăn ít lại.`,1];
+ const p=ph(S);if(p<7.2)return['pH thấp sau mưa. Tạt vôi xuống ao.',1];
+ if(S.tray&&!S.tray.seen&&S.h>=S.tray.at)return['Ra cuối cầu gỗ kéo sàng ăn lên xem.'];
+ if(S.h<13&&!S.fed[0])return[S.day==1?'Chọn Thức ăn (phím 1), đứng sát mép ao rồi bấm E để cho ăn cữ sáng.':'Cho tôm ăn cữ sáng.'];
+ if(S.h>=13&&!S.fed[1])return['Cho tôm ăn cữ chiều.'];
+ if(S.algae>78)return['Tảo quá dày, coi chừng tàn. Thay bớt nước ở máy bơm.'];
+ if(S.h<13)return[S.day%5==0&&!S.did.chai?'Lâu lâu quăng chài để biết tôm còn bao nhiêu.':'Rảnh tay thì ghé bảng tin, hoặc về võng nghỉ tới chiều.'];
+ return['Xong việc rồi. Vào nhà ngủ tới sáng.']}
+function hud(){
+ if(!S||S.over){$('hud').hidden=!S;return}$('hud').hidden=false;
+ const H=Math.floor(S.h),set=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v};
+ set('day',`Ngày ${S.day}/${LAST}`);set('wx',`${H}:${String(Math.floor((S.h%1)*6)*10).padStart(2,'0')} · ${WX[S.wx[S.day-1]][0]}`);set('money',mon(S.money));$('money').className=S.money<0?'neg':'';
+ const p=ph(S),B=[[S.o/10,dec(S.o),S.o<3.3?2:S.o<4.5?1:0],[(p-6)/4,dec(p),p<7.2||p>9.1?2:p<7.4||p>8.8?1:0],[S.gas/6,dec(S.gas),S.gas>2.6?2:S.gas>1.6?1:0],[S.algae/100,num(S.algae)+'%',S.algae>88?2:S.algae>75?1:0],[S.health/100,num(S.health)+'%',S.health<50?2:S.health<70?1:0]];
+ [...$('bars').children].forEach((e,i)=>{const[v,t,c]=B[i];e.className='bar'+['',' warn',' bad'][c];e.querySelector('u').style.width=cl(v,.03,1)*100+'%';e.lastChild.textContent=t});
+ set('size',`Ước size ${num(1000/S.estW)} · ${num(S.estN/1000)} nghìn con`);
+ const[t,b]=hint();set('hint',t);$('hint').className=b?'bad':'';
+ [...$('hot').children].forEach((e,i)=>{e.className=i==sel?'on':'';const k=TOOLS[i][0];e.querySelector('em').textContent=S.item[k]??''});set('tool',TOOLS[sel][1]+': '+HELP[TOOLS[sel][0]]);
+}
+function tip(){const e=$('tip');if(!near||open||busy||!S){e.hidden=true;return}e.hidden=false;const t=(matchMedia('(pointer:coarse)').matches?'':'E · ')+near.n;if(e.textContent!==t)e.textContent=t;e.style.left=cl((me.x-cam[0])*SC,100,innerWidth-100)+'px';e.style.top=(me.y-30-cam[1])*SC+'px'}

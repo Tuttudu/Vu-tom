@@ -3,9 +3,20 @@
 Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên trình duyệt (máy tính và điện thoại). Chữ trong game là tiếng Việt, giọng miền Tây. Trả lời tôi bằng tiếng Việt.
 
 ## Hiện trạng
-- Tất cả nằm trong `index.html`: không framework, không bước build, không file ảnh. Hình vẽ bằng code trên canvas, font VT323 nhúng sẵn.
+- JavaScript thuần: không framework, không bước build, không file ảnh. Hình vẽ bằng code trên canvas, font VT323 nhúng sẵn trong CSS. Mở thẳng `index.html` là chơi được, không cần máy chủ.
 - Một ao, một vụ 30 ngày. 1 ngày trong game ~ 3 ngày thật. Tiền tính bằng triệu đồng.
-- Trong script có các khối theo thứ tự: mô phỏng ao, hình ảnh, trạng thái và vòng lặp, tương tác, giao diện, âm thanh, lưu và điều khiển.
+
+## Cấu trúc file
+`index.html` chỉ có khung HTML và danh sách script, nạp theo đúng thứ tự này:
+1. `js/mo-phong.js`: mô phỏng ao, số liệu, giá, bệnh, thời tiết; kèm `R`, `cl`, `TAU` dùng chung.
+2. `js/hinh-anh.js`: nền đất, nhân vật, nhà cửa, biểu tượng; danh sách vật thể `props` và va chạm `solid`.
+3. `js/trang-thai.js`: biến trạng thái (`S`, `me`, `sel`...), vẽ khung hình `draw`, cập nhật `tick`; kèm `$`, `calm`.
+4. `js/tuong-tac.js`: các điểm tương tác `SPOTS`, dụng cụ, cho ăn, ngủ, mua bán, kết thúc vụ.
+5. `js/giao-dien.js`: hộp thoại `say`, bảng chỉ số `hud`, gợi ý `hint`.
+6. `js/am-thanh.js`: tiếng động `snd` và nhạc nền.
+7. `js/luu-game.js`: lưu và mở game, bắt đầu vụ, phím và cảm ứng, vòng lặp `frame`, `boot`, `window.VT` cho playtest.
+
+`css/giao-dien.css`: toàn bộ kiểu dáng và font.
 
 ## Hàm chính của phần mô phỏng
 - `newGame(mậtĐộ)` tạo trạng thái `S`. `S` phải luôn là JSON thuần để lưu được.
@@ -15,6 +26,8 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 - `S.n`, `S.w` là số thật; `S.estN`, `S.estW` là số người chơi ước lượng. Giao diện chỉ được hiện số ước lượng.
 
 ## Quy tắc
+- Dùng `<script src>` thường, không dùng `type="module"`/`import`: trình duyệt chặn module khi mở file trực tiếp từ máy.
+- Các file JS dùng chung phạm vi toàn cục: không đặt trùng tên `const`/`let`/`function` ở cấp ngoài cùng, và giữ thứ tự nạp. Thêm file mới thì thêm vào `index.html` và danh sách ở trên.
 - Phần mô phỏng không được đụng tới canvas hay DOM.
 - Đổi cấu trúc `S` thì phải tăng `S.v` và chuyển đổi được bản lưu cũ (khóa localStorage `vutom1`).
 - Hình, nhạc, nhân vật đều là bản gốc. Không lấy hay bắt chước tài nguyên của Stardew Valley.
@@ -30,8 +43,7 @@ Chạy sau mỗi thay đổi số liệu hoặc điều khiển. Kết quả ph�
 - Chăm kỹ (`skill` 1): trung vị có lời ở 60, 120, 200 con/m²; 300 con/m² rất dễ lỗ.
 
 ## Hướng đi dự kiến (chưa làm, chờ tôi chốt từng mục)
-1. Tách `index.html` thành nhiều file, giữ nguyên cách chơi.
-2. Chơi nhiều vụ nối tiếp, tiền lời mang sang vụ sau.
-3. Nâng cấp trại: lót bạt, ao lắng, thêm ao.
-4. Tôm sú, mùa mưa và mùa khô.
-5. Thân thiết với cô Ba, chú Sáu và chuyện riêng của họ.
+1. Chơi nhiều vụ nối tiếp, tiền lời mang sang vụ sau.
+2. Nâng cấp trại: lót bạt, ao lắng, thêm ao.
+3. Tôm sú, mùa mưa và mùa khô.
+4. Thân thiết với cô Ba, chú Sáu và chuyện riêng của họ.
