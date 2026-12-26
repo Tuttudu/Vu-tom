@@ -80,7 +80,7 @@ def mo_phong(errs):
 CHOAN=r'''async()=>{const loi=[],ok=(c,t)=>{if(!c)loi.push('cho an: '+t)},doi=t=>new Promise(r=>setTimeout(r,t)),lop=()=>[...$('cu').children].map(e=>e.className).join(),dau=()=>$('dopts').children[0].textContent;
  const moi=(h,fed=[0,0])=>{if(open)close();S=newGame(120);S.wx.fill('nang');S.w0=S.w=S.estW=9;Object.assign(S,moiUoc(9));S.on=2;S.day=12;S.h=h;S.fed=fed;S.an=[...fed];birds.length=0;me.x=190;me.y=215;$('title').hidden=true;hud()};
  for(const[h,f,k]of[[9,[0,0],'cho,chua'],[9,[1,0],'xong,chua'],[15,[1,0],'xong,cho'],[15,[0,0],'lo,cho'],[16,[1,1],'xong,xong'],[21.5,[1,0],'xong,lo']]){moi(h,f);ok(lop()==k,h+' gio: '+lop())}
- {const cu=snd;let n=0;snd=k=>{if(k=='chuong')n++};moi(13.95,[1,0]);for(let i=0;i<900;i++)tick(.02);ok(n==1,'chuong '+n+' lan');moi(13.95,[1,0]);S.fed[1]=1;for(let i=0;i<90;i++)tick(.02);ok(n==1,'cho an roi con rung chuong');snd=cu}
+ {const cu=keu;let n=0;keu=k=>{if(k=='goiCu')n++};moi(13.95,[1,0]);for(let i=0;i<900;i++)tick(.02);ok(n==1,'chuong '+n+' lan');moi(13.95,[1,0]);S.fed[1]=1;for(let i=0;i<90;i++)tick(.02);ok(n==1,'cho an roi con rung chuong');keu=cu}
  moi(17.9,[1,0]);ok(!hint()[1],'chua 18 gio da canh bao');moi(18,[1,0]);ok(/Tôm đang đói, bỏ cữ chiều là chậm lớn/.test($('hint').textContent)&&$('hint').className=='bad','thieu canh bao 18 gio');
  moi(16,[1,0]);bed();ok(dau()=='Ra cho ăn'&&/Chưa cho ăn cữ chiều, tôm sẽ lớn chậm khoảng [\d,]+ g/.test($('dextra').textContent),'thieu canh bao truoc khi ngu');
  moi(21.5,[1,0]);$('tua').click();ok(/lớn chậm/.test($('dextra').textContent)&&/^Ngủ/.test(dau()),'nut ve ngu sau 21 gio');moi(16,[1,1]);bed();ok(!$('dextra').textContent,'cho an du ma con canh bao');

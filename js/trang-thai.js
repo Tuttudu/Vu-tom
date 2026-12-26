@@ -72,11 +72,11 @@ function tick(dt){
  if(S.h>=24){S.h=23.9;say('Khuya quá rồi','Mắt díp lại, bạn lết về nhà ngủ.',[['Ngủ',doSleep]]);nhacBoCu();return}
  if(S.n<S.n0*.03){finish(1);return}
  // báo một lần khi còn 1 giờ là hết cữ mà chưa cho ăn
- const c=cuAn(S.h);if(c>=0&&!S.fed[c]&&S.h>=HET_CU[c]-1&&!S.did['bao'+c]){S.did['bao'+c]=1;fl(me.x,me.y-30,c?'Sắp hết cữ chiều!':'Sắp hết cữ sáng!');snd('bad')}
+ const c=cuAn(S.h);if(c>=0&&!S.fed[c]&&S.h>=HET_CU[c]-1&&!S.did['bao'+c]){S.did['bao'+c]=1;fl(me.x,me.y-30,c?'Sắp hết cữ chiều!':'Sắp hết cữ sáng!');keu('goiCu')}
  // vô cữ chiều mà chưa cho ăn: rung chuông, một lần mỗi ngày
- if(c==1&&!S.fed[1]&&!S.did.chuong){S.did.chuong=1;fl(me.x,me.y-30,'Tới cữ chiều rồi!');snd('chuong')}
+ if(c==1&&!S.fed[1]&&!S.did.chuong){S.did.chuong=1;fl(me.x,me.y-30,'Tới cữ chiều rồi!');keu('goiCu')}
  // cò
  if(S.w>2.5&&S.h<17&&S.h>7&&birds.length<2&&!S.trai.net&&R()<gio*CO_XUONG){const t=R()<.5;birds.push({x:215+R()*270,y:t?186:356,fly:0,t:0});if(!S.tips.co){S.tips.co=1;fl(me.x,me.y-30,'Có cò xuống ăn tôm, chạy lại đuổi!')}}
- for(let i=birds.length;i--;){const b=birds[i];if(b.fly){b.x+=70*dt;b.y-=55*dt;if(b.y<-20)birds.splice(i,1)}else{const e=S.n*CO_AN*gio;S.n-=e;S.dead+=e;S.chet.co=(S.chet.co||0)+e;if(Math.hypot(b.x-me.x,b.y-me.y)<44||S.h>18){b.fly=1;fl(b.x,b.y-14,'Quác!');snd('blip')}}}
- tickLam(dt);tickViec(dt);near=lam||open?null:target();demGiu(dt);
+ for(let i=birds.length;i--;){const b=birds[i];if(b.fly){b.x+=70*dt;b.y-=55*dt;if(b.y<-20)birds.splice(i,1)}else{const e=S.n*CO_AN*gio;S.n-=e;S.dead+=e;S.chet.co=(S.chet.co||0)+e;if(Math.hypot(b.x-me.x,b.y-me.y)<44||S.h>18){b.fly=1;fl(b.x,b.y-14,'Quác!');keu('coBay')}}}
+ tickAm(dt);tickLam(dt);tickViec(dt);near=lam||open?null:target();demGiu(dt);
 }

@@ -26,9 +26,10 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 15. `js/bang-viec.js`: bảng việc nhờ, lời nhờ, giao việc, dấu trên đầu người, đàn gà đi lạc.
 16. `js/nghi-vu.js`: các màn giữa hai vụ `NGHI`, kết thúc vụ `finish`, bảng mật độ `MAT_DO`, vào vụ mới `vaoVu`, mở lại bản lưu `tiepTuc`.
 17. `js/giao-dien.js`: hộp thoại `say`, bảng chỉ số `hud`, gợi ý `hint`.
-18. `js/am-thanh.js`: tiếng động `snd` và nhạc nền.
-19. `js/che-do-thu.js`: chế độ thử, chỉ bật trên localhost: nút nhảy tới ngày 28 với ao tốt hoặc ao lỗ, tới sáng thăm lú, tạo việc nhờ, ở màn hình tựa và bảng Tạm dừng.
-20. `js/luu-game.js`: lưu và mở game, bắt đầu vụ, phím và cảm ứng, vòng lặp `frame`, `boot`, `window.VT` cho playtest.
+18. `js/am-thanh.js`: thư viện `taoAmThanh(ctx)`: nhạc, tiếng nền, hiệu ứng tạo bằng Web Audio. File của chủ dự án, giữ nguyên nội dung, đừng sửa giai điệu, âm sắc hay âm lượng.
+19. `js/dieu-am.js`: nối thư viện đó với game: mở `AudioContext`, chọn bài và tiếng nền, `keu(tên)`, cài đặt âm lượng `bangAm`.
+20. `js/che-do-thu.js`: chế độ thử, chỉ bật trên localhost: nút nhảy tới ngày 28 với ao tốt hoặc ao lỗ, tới sáng thăm lú, tạo việc nhờ, ở màn hình tựa và bảng Tạm dừng.
+21. `js/luu-game.js`: lưu và mở game, bắt đầu vụ, phím và cảm ứng, vòng lặp `frame`, `boot`, `window.VT` cho playtest.
 
 `css/giao-dien.css`: toàn bộ kiểu dáng và font.
 
@@ -62,6 +63,11 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
   - Thêm mẫu thì thêm một mục trong `VIEC`: lời nhờ hai, ba câu nói rõ vì sao cần, `can`, `nut`, `duoc` (người chơi làm nổi không), `khoe` (chỉ ra khi ao anh Tư không bệnh, tức `S.neighbor` bằng 0), `ket` (còn kẹt gì), `lam`. Khoảng nửa số mẫu có `lu: 1`, hạn ít nhất 4 ngày. `demViec` chạy mỗi đêm, `donViec` lúc hết vụ.
   - Tiền công ghi qua `tienViec`, không vào `profit(S)`; riêng việc bán tôm cho chú Sáu là tiền bán tôm. Chưa có điểm thân thiện. Việc bán 300 kg không tính vào hai lần thu tỉa (`S.cuts`).
 - Câu ngày thường và câu chào (`LOI_BA`, `LOI_SAU`, `LOI_TU` trong `js/tuong-tac.js`) bốc bằng `bocCau`: không lặp câu người đó vừa nói, không gọi `R()`. Con nước gọi là nước rong và nước kém, không viết "nước lớn".
+- Âm thanh (`js/dieu-am.js`):
+  - Cả game một `ctxAm`, chỉ tạo trong `moAm` lúc người chơi bấm hoặc nhấn phím; máy không có Web Audio thì `am` là null và game vẫn chạy.
+  - `dongBoAm` chạy mỗi khung hình, so trạng thái game với cái đang phát, khác mới gọi `am`: bài theo giờ `baiHopGio`, tiếng nền `nenHop`, mức âm lượng (mở hộp thoại còn một nửa, màn nghỉ vụ để đủ). Tạm dừng, sang tab khác hoặc tắt hết thì `suspend`, và phải tắt luôn tiếng nền, vì mưa, dế, chim đặt tiếng theo đồng hồ thật, để đó sẽ dồn lại kêu một lượt.
+  - Phát hiệu ứng thì gọi `keu(tên)`, đừng gọi thẳng `am.keu`. Các tiếng gọi trong cùng một lượt được gom lại: có tiếng của việc thì bỏ `bam`, `moHop`, `dongHop`, nên một việc chỉ kêu một tiếng. Tiếng theo khung hình (bước chân, `canhBao`, gà) nằm ở `tickAm`; `canhBao` dùng cùng mức với thanh đỏ ở bảng chỉ số.
+  - Âm lượng nhớ theo máy ở khóa `vutom1_am` (`{nhac, keu, nen, tat}`), không nằm trong `S`.
 
 ## Quy tắc
 - Dùng `<script src>` thường, không dùng `type="module"`/`import`: trình duyệt chặn module khi mở file trực tiếp từ máy.
@@ -89,6 +95,8 @@ Cạnh bot chăm kỹ có bot chơi thường: quên 5% số cữ (`QUEN`, ướ
 Máy có sẵn Chromium thì đặt biến `CHROME` trỏ tới nó, khỏi cài lại. `test-nhieu-vu.py` cũng tách được `luu` và `anh`.
 
 `python3 tools/test-lu.py` kiểm tra đặt lú và chụp `lu-*.png`. `python3 tools/chuoi_vu.py 300 lu` so máy chỉ lo ao với máy siêng đặt lú qua 5 vụ; ở 120 con/m² tiền lú phải bằng 10 tới 15% lời một vụ (khoảng 20 triệu, 10 tới 12 chuyến ra kênh, 2 tới 4 món hiếm), và tiền sau vụ 5 không hơn quá 20%. `python3 tools/test-viec.py [luat|do|anh]` kiểm tra việc nhờ, đo thu nhập lú, số chuyến, món hiếm, giờ rảnh mỗi ngày, chụp `viec-*.png`; `python3 tools/test-viec.py bang` in bảng lời thoại. `python3 tools/mot_ngay.py` đo một ngày làm hết mọi việc cần bao nhiêu giờ trong game.
+
+`python3 tools/test-am.py [luat|anh]` kiểm tra âm thanh: bài theo giờ, tiếng nền theo trời, mỗi việc một tiếng, một `AudioContext`, nhớ âm lượng, máy không có Web Audio; chụp `am-*.png`. `python3 tools/test-am.py lau 10` chơi liên tục 10 phút, đo bộ nhớ và khung hình. Chạy sau khi sửa âm thanh hoặc thêm chỗ gọi `keu`.
 
 ## Hướng đi dự kiến (chưa làm, chờ tôi chốt từng mục)
 1. Máy cho ăn tự động (chờ tôi định giá theo bảng của `tools/chuoi_vu.py`).

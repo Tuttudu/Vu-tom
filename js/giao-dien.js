@@ -1,10 +1,10 @@
 /* ================= GIAO DIỆN ================= */
 let opts=[],si=0,dung=0; // dung: bảng đang mở là bảng tạm dừng
 function say(h,t,o,face,two,mid){
- open=1;dung=0;$('dstop').hidden=!S||!!S.over;for(const k in keys)keys[k]=0;$('dlg').hidden=false;$('dlg').className='box'+(mid?' mid':'');document.querySelector('#dhead h2').textContent=h;$('dtext').textContent=t;$('dextra').innerHTML='';
+ keu('moHop');open=1;dung=0;$('dstop').hidden=!S||!!S.over;for(const k in keys)keys[k]=0;$('dlg').hidden=false;$('dlg').className='box'+(mid?' mid':'');document.querySelector('#dhead h2').textContent=h;$('dtext').textContent=t;$('dextra').innerHTML='';
  const c=document.querySelector('#dhead canvas');c.hidden=!face;if(face){const x=c.getContext('2d');x.clearRect(0,0,18,16);x.drawImage(face,0,1)}
  const d=$('dopts');d.innerHTML='';d.className=two?'two':'';opts=[];
- o.forEach(([n,f,sub,dis,stay])=>{const b=document.createElement('button');b.textContent=n;b.disabled=!!dis;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=()=>{if(!stay)close();snd('blip');f&&f();hud()};d.append(b);if(!dis)opts.push(b)});
+ o.forEach(([n,f,sub,dis,stay])=>{const b=document.createElement('button');b.textContent=n;b.disabled=!!dis;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=()=>{if(!stay)close();keu(f?'bam':'dongHop');f&&f();hud()};d.append(b);if(!dis)opts.push(b)});
  si=0;mark();$('dlg').scrollTop=0}
 const canhBao=(t,cho=$('dextra'))=>{const e=document.createElement('div');e.className='canh';e.textContent=t;cho.append(e)};
 // biểu đồ size theo ngày trong bảng tin: cột đứng là gam mỗi con, ghi bằng size cho quen
@@ -17,21 +17,22 @@ function bieuDo(){const d=$('dextra'),W=Math.min(d.clientWidth,680),H=190,L=38,B
 const mark=()=>opts.forEach((b,i)=>b.classList.toggle('sel',i==si));
 function tamDung(){if(!S||S.over||open||busy)return;
  say('Tạm dừng','Đồng hồ đang đứng. Bấm P hoặc Chơi tiếp để quay lại ao, hoặc chọn tốc độ:',[['Chơi tiếp'],...Object.keys(GIAY_MOI_GIO).map(k=>[TEN_NHIP[k]+(k==nhip?' · đang chọn':''),()=>{datNhip(k);tamDung()},`1 giờ trong game = ${GIAY_MOI_GIO[k]} giây`]),...nutThu()],null,0,1);
- dung=1;$('dstop').hidden=true;$('dlg').classList.add('dung')}
+ dung=1;$('dstop').hidden=true;$('dlg').classList.add('dung');bangAm()}
 function close(){open=0;$('dlg').hidden=true;cv.focus({preventScroll:true})}
 function fade(f){busy=1;$('fade').style.opacity=1;setTimeout(()=>{busy=0;f();hud();$('fade').style.opacity=0},420)}
 function fl(x,y,t){const e=document.createElement('div');e.className='fl';e.textContent=t;const w=innerWidth;e.style.left=cl((x-cam[0])*SC,110,w-110)+'px';e.style.top=Math.max(90,(y-cam[1])*SC)+'px';$('fls').append(e);setTimeout(()=>e.remove(),1700)}
 $('hot').innerHTML=TOOLS.map(([k,n],i)=>`<button data-i="${i}" title="${n}" aria-label="${n}"><small>${i+1}</small><canvas width="18" height="18"></canvas><em></em></button>`).join('');
-[...$('hot').children].forEach((b,i)=>{b.querySelector('canvas').getContext('2d').drawImage(icons[TOOLS[i][0]],0,0);b.onclick=()=>{sel=i;hud();cv.focus({preventScroll:true})}});
+function doiDo(i){if(sel!=i){sel=i;keu('doiDo')}hud()}
+[...$('hot').children].forEach((b,i)=>{b.querySelector('canvas').getContext('2d').drawImage(icons[TOOLS[i][0]],0,0);b.onclick=()=>{doiDo(i);cv.focus({preventScroll:true})}});
 $('bars').innerHTML=['Oxy','pH','Khí độc','Tảo','Sức tôm'].map(n=>`<div class="bar"><span>${n}</span><i><u></u></i><span></span></div>`).join('');
 // nút biểu tượng cho màn hình nhỏ: dấu hỏi, tạm dừng và cái loa
 function veNut(id,hinh){const x=$(id).querySelector('canvas').getContext('2d');x.clearRect(0,0,12,12);hinh.forEach((h,y)=>[...h].forEach((c,i)=>{if(c!='.'){x.fillStyle=c=='x'?'#c93a2b':'#17616f';x.fillRect(i,y,1,1)}}))}
 veNut('help',['............','...#####....','..##...##...','..##...##...','.......##...','......##....','.....##.....','.....##.....','............','.....##.....','.....##.....','............']);
 veNut('stop',['............','............',...Array(8).fill('..###..###..'),'............','............']);
-function nutAm(){const t=mute?'Âm: tắt':'Âm: bật';$('snd').setAttribute('aria-label',t);$('snd').querySelector('span').textContent=t;
+function nutAm(){const mute=caiAm.tat,t=mute?'Âm: tắt':'Âm: bật';$('snd').setAttribute('aria-label',t);$('snd').querySelector('span').textContent=t;
  veNut('snd',mute?['............','....#.......','...##.......','..###..x..x.','#####...xx..','#####...xx..','#####..x..x.','..###.......','...##.......','....#.......','............','............']:['............','....#....#..','...##.....#.','..###..#..#.','#####...#.#.','#####...#.#.','#####...#.#.','..###..#..#.','...##.....#.','....#....#..','............','............'])}
 // màn hình nhỏ: bảng chỉ số chỉ hiện oxy, khí độc và cái đang cảnh báo; chạm để mở đủ
-$('mo').onclick=()=>{const m=$('right').classList.toggle('mo');$('mo').setAttribute('aria-expanded',m);$('mo').setAttribute('aria-label',m?'Thu gọn chỉ số ao':'Xem đủ chỉ số ao');cv.focus({preventScroll:true})};
+$('mo').onclick=()=>{keu('bam');const m=$('right').classList.toggle('mo');$('mo').setAttribute('aria-expanded',m);$('mo').setAttribute('aria-label',m?'Thu gọn chỉ số ao':'Xem đủ chỉ số ao');cv.focus({preventScroll:true})};
 // hai cữ ăn trong ngày: mỗi trạng thái khác nhau cả về hình, không chỉ màu
 const TEN_CU=['Sáng','Chiều'],TEN_TRANG={chua:'chưa tới giờ',cho:'đang chờ cho ăn',xong:'đã cho ăn',lo:'đã lỡ'};
 $('cu').innerHTML=TEN_CU.map(n=>`<span role="img"><canvas width="18" height="18"></canvas>${n}</span>`).join('');

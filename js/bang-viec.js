@@ -8,9 +8,9 @@ function nutViec(n){const o=[];
  for(const v of S.viec.nhan)if(v.k=='cam'&&!v.vac&&n=='ba')o.push(['Vác bao cám cho anh Tư',()=>{v.vac=1;fl(me.x,me.y-30,'Vác bao cám lên vai');save()},hanViec(v)]);
  for(const v of viecThay(S))if(VIEC[v.k].nguoi==n)o.push([`Nghe chuyện nhờ: ${VIEC[v.k].ten}`,()=>loiNhoUI(v),'Có việc mới']);return o}
 function loiNhoUI(v,ve){const m=VIEC[v.k],day=S.viec.nhan.length>=VIEC_NHAN,han=v.han??S.day+m.han;
- say(TEN_NGUOI[m.nguoi],loiMo(v),[['Để đó cho '+(m.nguoi=='tu'?'em':'con'),()=>{if(!nhanViec(S,v))return;snd('coin');if(v.k=='cam'&&!ve)v.vac=1;if(v.k=='ga')snd('blip');fl(me.x,me.y-30,v.vac?'Vác bao cám lên vai':'Đã nhận: '+m.ten);save();ve?.()},day?`Đang lo ${VIEC_NHAN} việc rồi, xong bớt đã`:'',day],['Để coi lại đã',ve],['Chắc không giúp được',()=>{boViec(S,v);save();ve?.()},'Không ai giận đâu']],MAT_NGUOI[m.nguoi]);
+ say(TEN_NGUOI[m.nguoi],loiMo(v),[['Để đó cho '+(m.nguoi=='tu'?'em':'con'),()=>{if(!nhanViec(S,v))return;if(v.k=='cam'&&!ve)v.vac=1;fl(me.x,me.y-30,v.vac?'Vác bao cám lên vai':'Đã nhận: '+m.ten);save();ve?.()},day?`Đang lo ${VIEC_NHAN} việc rồi, xong bớt đã`:'',day],['Để coi lại đã',ve],['Chắc không giúp được',()=>{boViec(S,v);save();ve?.()},'Không ai giận đâu']],MAT_NGUOI[m.nguoi]);
  $('dextra').innerHTML=`<div class="viec"><p><b>Cần</b> ${m.can(v)}</p><p><b>Hạn</b> ${han==S.day?'trong hôm nay':`hết ngày ${han}`}${m.tu>12?`, giao từ ${m.tu} giờ`:''}</p><p><b>Được</b> ${congViec(v)}</p></div>`}
-function giaoUI(v){const m=VIEC[v.k],n=nguoiNhan(v),r=giaoViec(S,v);if(!r)return;save();snd('win');
+function giaoUI(v){const m=VIEC[v.k],n=nguoiNhan(v),r=giaoViec(S,v);if(!r)return;save();keu('xongViec');
  say(TEN_NGUOI[n],m.xong,[['Dạ, có gì đâu']],MAT_NGUOI[n]);const e=document.createElement('div');e.className='ghi';e.textContent=[`Xong việc: ${m.ten}.`,r.bao,r.tien?`Được ${gia(r.tien)}.`:'',r.qua?`Được 1 gói ${TEN_VT[r.qua]}.`:''].filter(Boolean).join(' ');$('dextra').append(e)}
 // bảng việc nhờ, mở từ bảng tin
 function bangViec(){const q=S.viec,moi=viecThay(S);
@@ -29,7 +29,7 @@ function veDauViec(){for(const n in CHO_NGUOI){const giao=S.viec.nhan.some(v=>ng
 const gaS=[0,1].map(f=>spr(16,15,p=>{p('#b5532a',4,6,8,5);p('#d8783a',5,6,5,2);p('#8f3d1e',10,3,3,6);p('#d8783a',11,3,2,3);p('#d93d33',11,1,3,2);p('#f0b02e',14,4,1,1);p('#2b1a1c',12,4,1,1);p('#1f5a4a',1,3,3,5);p('#2f7a5a',2,2,2,3);p('#f0b02e',f?5:6,11,1,3);p('#f0b02e',f?9:8,11,1,3)}));
 const gaBay=[]; // {x,y,t}: con đang chạy về
 const viecGa=()=>S?.viec.nhan.find(v=>v.k=='ga');
-function tickViec(dt){const v=viecGa();if(v)for(let i=v.ga.length;i--;){const[x,y]=v.ga[i];if(Math.hypot(x-me.x,y-me.y)<30){v.ga.splice(i,1);gaBay.push({x,y});fl(x,y-16,'Cục tác!');snd('blip');burst(x,y-6,'#d8783a',8,20);if(!v.ga.length)fl(me.x,me.y-34,'Gà về đủ rồi, ghé nói anh Tư')}}
+function tickViec(dt){const v=viecGa();if(v)for(let i=v.ga.length;i--;){const[x,y]=v.ga[i];if(Math.hypot(x-me.x,y-me.y)<30){v.ga.splice(i,1);gaBay.push({x,y});fl(x,y-16,'Cục tác!');keu('gaCucTac');burst(x,y-6,'#d8783a',8,20);if(!v.ga.length)fl(me.x,me.y-34,'Gà về đủ rồi, ghé nói anh Tư')}}
  for(let i=gaBay.length;i--;){const b=gaBay[i],dx=560-b.x,dy=336-b.y,d=Math.hypot(dx,dy);if(d<8)gaBay.splice(i,1);else{b.x+=dx/d*120*dt;b.y+=dy/d*120*dt}}
- for(const m of viecThay(S))if(!S.did['nho'+m.k]&&VIEC[m.k].gio&&m.ngay==S.day){S.did['nho'+m.k]=1;fl(me.x,me.y-30,TEN_NGUOI[VIEC[m.k].nguoi]+' có chuyện nhờ!');snd('chuong')}}
+ for(const m of viecThay(S))if(!S.did['nho'+m.k]&&VIEC[m.k].gio&&m.ngay==S.day){S.did['nho'+m.k]=1;fl(me.x,me.y-30,TEN_NGUOI[VIEC[m.k].nguoi]+' có chuyện nhờ!')}}
 const vatGa=()=>[...(viecGa()?.ga||[]).map(([x,y],i)=>[y,()=>{const n=Math.sin(T*2+i*2)>0?1:0;shadow(x,y,5);g.drawImage(gaS[n],x-8,y-14)}]),...gaBay.map(b=>[999,()=>{const m=b.x>560;g.save();g.translate(b.x|0,b.y|0);if(m)g.scale(-1,1);g.drawImage(gaS[(T*12|0)%2],-8,-16+(Math.sin(T*16)*3|0));g.restore()}])];
