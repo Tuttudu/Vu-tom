@@ -10,7 +10,7 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 ## Cấu trúc file
 `index.html` chỉ có khung HTML và danh sách script, nạp theo đúng thứ tự này:
 1. `js/mo-phong.js`: mô phỏng ao, số liệu, giá, bệnh, thời tiết; kèm `R`, `cl`, `TAU` dùng chung.
-2. `js/trai.js`: phần trại giữ lại qua từng vụ `moiTrai`, tách bản lưu cũ `tachTrai`. Không đụng DOM.
+2. `js/trai.js`: phần trại giữ lại qua từng vụ `moiTrai`, tách bản lưu cũ `tachTrai`, tiền và các bước nghỉ vụ. Không đụng DOM.
 3. `js/hinh-anh.js`: nền đất, nhân vật, nhà cửa, biểu tượng; danh sách vật thể `props` và va chạm `solid`.
 4. `js/anh-sang.js`: bóng đổ theo giờ, tông màu trong ngày, đèn đêm, đom đóm (chỉ để nhìn).
 5. `js/mat-nuoc.js`: mặt ao và kênh: màu nước `mauNuoc`, phản chiếu, sóng, bọt quạt, vòng mưa (chỉ để nhìn).
@@ -18,10 +18,11 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 7. `js/canh-vat.js`: cảnh vật trang trí không va chạm: cỏ, lau sậy, rào, xe máy, dây phơi, lục bình (chỉ để nhìn).
 8. `js/chuyen-dong.js`: gió lay cây cỏ (khung vẽ sẵn), khói bếp, chuồn chuồn (chỉ để nhìn).
 9. `js/trang-thai.js`: biến trạng thái (`S`, `me`, `sel`...), vẽ khung hình `draw`, cập nhật `tick`; kèm `$`, `calm`.
-10. `js/tuong-tac.js`: các điểm tương tác `SPOTS`, dụng cụ, cho ăn, ngủ, mua bán, kết thúc vụ.
-11. `js/giao-dien.js`: hộp thoại `say`, bảng chỉ số `hud`, gợi ý `hint`.
-12. `js/am-thanh.js`: tiếng động `snd` và nhạc nền.
-13. `js/luu-game.js`: lưu và mở game, bắt đầu vụ, phím và cảm ứng, vòng lặp `frame`, `boot`, `window.VT` cho playtest.
+10. `js/tuong-tac.js`: các điểm tương tác `SPOTS`, dụng cụ, cho ăn, ngủ, mua bán.
+11. `js/nghi-vu.js`: các màn giữa hai vụ `NGHI`, kết thúc vụ `finish`, bảng mật độ `MAT_DO`, vào vụ mới `vaoVu`, mở lại bản lưu `tiepTuc`.
+12. `js/giao-dien.js`: hộp thoại `say`, bảng chỉ số `hud`, gợi ý `hint`.
+13. `js/am-thanh.js`: tiếng động `snd` và nhạc nền.
+14. `js/luu-game.js`: lưu và mở game, bắt đầu vụ, phím và cảm ứng, vòng lặp `frame`, `boot`, `window.VT` cho playtest.
 
 `css/giao-dien.css`: toàn bộ kiểu dáng và font.
 
@@ -29,7 +30,9 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 - Trạng thái có hai phần, lưu chung một khóa, luôn là JSON thuần:
   - `S`: vụ đang nuôi (ao, tôm, ngày, thời tiết, bệnh, chi phí của vụ).
   - `S.trai`: trại, đi theo qua từng vụ. `money` (âm là đang nợ), `fans`, `gen`, `net`, `item` (vật tư còn dư), `soVu`, `su` (lịch sử các vụ).
-- `newGame(mậtĐộ,trại)` tạo `S` cho vụ mới và trừ tiền giống; không đưa trại vào thì mở trại mới.
+- Nghỉ vụ: `S.trai.nghi.buoc` đi qua `can` > `ketqua` > `caitao` > `so` (qua lại `coba`, `matdo`) > vụ mới. Mỗi hàm trong `js/trai.js` (`lenCan`, `chotVu`, `traChiPhi`, `thaVu`) đổi tiền và đổi bước cùng lúc, giao diện lưu ngay; các màn chỉ vẽ lại từ bản lưu, không tự trừ tiền. Lúc nuôi thì `nghi` là null.
+- Chi phí gia đình `GIA_DINH`, cải tạo ao `CAI_TAO` (giá, đáy dơ, mầm bệnh) ở đầu `js/trai.js`, đều là ước lượng. Hai khoản này không tính vào lời lỗ của vụ.
+- `newGame(mậtĐộ,trại,cảiTạo)` tạo `S` cho vụ mới và trừ tiền giống; không đưa trại vào thì mở trại mới.
 - `hour(S,h)` chạy một giờ: oxy, khí độc, pH, sức tôm, tôm chết, tiền điện.
 - `feed(S,kg)` cho ăn một cữ. `night(S)` chạy tới 6 giờ sáng, gồm bệnh, sự kiện, giá.
 - `forecast(S,kg)` dự báo oxy thấp nhất đêm nay, tính thử như vừa rải thêm `kg`. `sell(S,tỉLệ)` bán tôm.
@@ -55,6 +58,9 @@ Chạy sau mỗi thay đổi số liệu hoặc điều khiển. Kết quả ph�
 - Chăm kỹ (`skill` 1): trung vị có lời ở 60, 120, 200 con/m²; 300 con/m² rất dễ lỗ.
 - Đủ hai cữ hơn rõ một cữ và xen kẽ ở 60, 120, 200 con/m², và không lệch quá 15% so với mốc `TRUOC` trong `tools/playtest.py`.
 - Đêm dự báo oxy dưới 3 mà quạt chạy hết: cho nửa cữ chiều phải lợi hơn cho đủ.
+
+`python3 tools/test-nhieu-vu.py` kiểm tra bản lưu cũ, tắt hẳn trình duyệt rồi mở lại ở từng bước nghỉ vụ, tiền và đồ mang sang vụ sau, và chụp ảnh `nghi-*.png`. Chạy sau khi sửa phần lưu, tiền hoặc nghỉ vụ. Playtest có thể chạy riêng `playtest.py so` (mô phỏng) và `playtest.py man` (màn hình) cùng lúc cho nhanh.
+Máy có sẵn Chromium thì đặt biến `CHROME` trỏ tới nó, khỏi cài lại.
 
 ## Hướng đi dự kiến (chưa làm, chờ tôi chốt từng mục)
 1. Chơi nhiều vụ nối tiếp, tiền lời mang sang vụ sau.

@@ -1,4 +1,4 @@
-import json,os
+import json,os,sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -135,7 +135,11 @@ NHIP='''async()=>{const loi=[],ok=(c,t)=>{if(!c)loi.push('nhip: '+t)},giay=n=>{f
  const hao={};for(const k in GIAY_MOI_GIO){moi(3,8);datNhip(k);S.w=10;S.health=100;me.x=600;me.y=300;S.tips.co=1;birds.push({x:300,y:186,fly:0},{x:400,y:186,fly:0});const n0=S.n,luu=hour;hour=()=>{};while(S.h<16)tick(.02);hour=luu;hao[k]=+((1-S.n/n0)*100).toFixed(2)}
  const v=Object.values(hao);ok(Math.max(...v)-Math.min(...v)<.02,'co an khac nhau theo toc do');
  return{loi,hao}}'''
-errs=[];mo_phong(errs)
+# khong tham so: chay het. 'so': chi phan mo phong; 'man': chi phan man hinh. Hai phan khong dinh nhau nen chay cung luc duoc
+PHAN=sys.argv[1] if len(sys.argv)>1 else ''
+errs=[]
+if PHAN!='man':mo_phong(errs)
+if PHAN=='so':print('Loi:',errs or 'khong co');raise SystemExit(1 if errs else 0)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox'])
     pg=b.new_page(viewport={'width':1280,'height':720})

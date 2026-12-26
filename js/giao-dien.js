@@ -56,7 +56,7 @@ function hint(){
  if(c==0)return[S.day%5==0&&!S.did.chai?'Lâu lâu quăng chài để biết tôm còn bao nhiêu.':'Rảnh tay thì ghé bảng tin, hoặc về võng nghỉ tới chiều.'];
  return[c<0&&!S.fed[1]?'Hết giờ cho ăn rồi. Về ngủ, mai cho ăn sớm.':'Xong việc rồi. Vào nhà ngủ tới sáng.']}
 function hud(){
- if(!S||S.over){$('hud').hidden=!S;return}$('hud').hidden=false;
+ if(!S||S.trai.nghi){$('hud').hidden=true;return}$('hud').hidden=false;
  const H=Math.floor(S.h),set=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v};
  set('day',`Ngày ${S.day}/${LAST}`);set('wx',`${H}:${String(Math.floor((S.h%1)*6)*10).padStart(2,'0')} · ${WX[S.wx[S.day-1]][0]}`);veCu(0);veCu(1);set('money',mon(S.trai.money));$('money').className=S.trai.money<0?'neg':'';
  const p=ph(S),B=[[S.o/10,dec(S.o),S.o<3.3?2:S.o<4.5?1:0],[(p-6)/4,dec(p),p<7.2||p>9.1?2:p<7.4||p>8.8?1:0],[S.gas/6,dec(S.gas),S.gas>2.6?2:S.gas>1.6?1:0],[S.algae/100,num(S.algae)+'%',S.algae>88?2:S.algae>75?1:0],[S.health/100,num(S.health)+'%',S.health<50?2:S.health<70?1:0]];

@@ -32,12 +32,13 @@ function nangCap(s){if(!s||!(s.v>=1&&s.v<=BAN))return null;
 // Đường mục tiêu: gam mỗi con lúc sáng của một vụ nuôi tốt. ƯỚC LƯỢNG, lấy trung vị các vụ chăm kỹ, đủ hai cữ do máy chơi; bốn mật độ gần như nhau.
 const MUC_TIEU=[[1,1.5],[5,2.8],[10,5.3],[15,8.3],[20,11.8],[25,16.1],[30,21]];
 const mucTieu=d=>{for(let i=1;i<MUC_TIEU.length;i++){const[a,p]=MUC_TIEU[i-1],[b,q]=MUC_TIEU[i];if(d<=b)return p+(q-p)*(d-a)/(b-a)}return MUC_TIEU.at(-1)[1]};
+const tienGiong=d=>d*1000*.00012; // triệu đồng cho cả ao
 // thả vụ mới cho trại; không đưa trại vào thì mở trại mới
-function newGame(d,trai=moiTrai()){
+function newGame(d,trai=moiTrai(),caiTao='ky'){
  const wx=['nang','nang'];
  while(wx.length<LAST+4){const p=wx.at(-1),r=R();wx.push(p=='bao'?(r<.5?'mua':'may'):p=='mua'?(r<.2?'bao':r<.5?'mua':r<.8?'may':'nang'):r<.45?'nang':r<.62?'nong':r<.82?'may':r<.95?'mua':'bao')}
- const n=d*1000,giong=n*.00012;trai.money-=giong;
- return{v:BAN,trai,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,sludge:5,phb:7.9,health:92,on:1,
+ const n=d*1000,giong=tienGiong(d);trai.money-=giong;
+ return{v:BAN,trai,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,caiTao,sludge:CAI_TAO[caiTao].day,phb:7.9,health:92,on:1,
   cost:{giong,an:0,dien:0,xuly:0,maymoc:0,lai:0},income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,
   did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[[1,1.5]],over:0,tips:{},...moiUoc(1.5),an:[0,0],bo:0,doi:0,tieu:0}
 }
@@ -99,7 +100,7 @@ function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
  S.market=cl(S.market+(R()-.5)*.09+(1-S.market)*.1,.78,1.25);
  const hl=S.health;
  if(!S.sick&&S.day>5){
-  const pd=.002+(hl<60?.04:0)+(hl<40?.09:0)+(S.neighbor>0?(S.did.water?.14:.012):0);
+  const pd=.002+CAI_TAO[S.caiTao].mam+(hl<60?.04:0)+(hl<40?.09:0)+(S.neighbor>0?(S.did.water?.14:.012):0);
   const pp=S.day>8?.006+(S.sludge>45?.09:0)+(hl<70?.04:0):0,r=R();
   if(r<pd){S.sick='dom';log.push('Có tôm dạt bờ, vỏ lấm tấm đốm trắng. Bệnh này không có thuốc: thu gấp được bao nhiêu hay bấy nhiêu!')}
   else if(r<pd+pp){S.sick='phan';S.cure=0;log.push('Trên sàng có phân trắng, tôm bỏ ăn. Giảm thức ăn và đánh vi sinh 2 lần để cứu.')}
