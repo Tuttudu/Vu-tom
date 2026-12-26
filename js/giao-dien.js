@@ -24,9 +24,18 @@ function nutAm(){const t=mute?'Âm: tắt':'Âm: bật';$('snd').setAttribute('a
  veNut('snd',mute?['............','....#.......','...##.......','..###..x..x.','#####...xx..','#####...xx..','#####..x..x.','..###.......','...##.......','....#.......','............','............']:['............','....#....#..','...##.....#.','..###..#..#.','#####...#.#.','#####...#.#.','#####...#.#.','..###..#..#.','...##.....#.','....#....#..','............','............'])}
 // màn hình nhỏ: bảng chỉ số chỉ hiện oxy, khí độc và cái đang cảnh báo; chạm để mở đủ
 $('mo').onclick=()=>{const m=$('right').classList.toggle('mo');$('mo').setAttribute('aria-expanded',m);$('mo').setAttribute('aria-label',m?'Thu gọn chỉ số ao':'Xem đủ chỉ số ao');cv.focus({preventScroll:true})};
+// hai cữ ăn trong ngày: mỗi trạng thái khác nhau cả về hình, không chỉ màu
+const TEN_CU=['Sáng','Chiều'],TEN_TRANG={chua:'chưa tới giờ',cho:'đang chờ cho ăn',xong:'đã cho ăn',lo:'đã lỡ'};
+$('cu').innerHTML=TEN_CU.map(n=>`<span role="img"><canvas width="18" height="18"></canvas>${n}</span>`).join('');
+function veCu(c){const e=$('cu').children[c],k=trangCu(S,c);if(e.className==k)return;e.className=k;e.setAttribute('aria-label',`Cữ ${TEN_CU[c].toLowerCase()}: ${TEN_TRANG[k]}`);
+ const x=e.querySelector('canvas').getContext('2d'),net=(m,p)=>{for(const[w,o]of[[4,-1],[2,0]]){x.fillStyle=w==4?'#fff':m;for(const[a,b]of p)x.fillRect(a+o,b+o,w,w)}};
+ x.clearRect(0,0,18,18);x.drawImage(icons.an,0,0);
+ if(k=='xong')net('#1f6b30',[[6,10],[7,11],[8,12],[9,11],[10,10],[11,9],[12,8],[13,7],[14,6]]);
+ if(k=='lo')net('#a92a1d',Array.from({length:13},(_,i)=>[2+i,2+i]).concat(Array.from({length:13},(_,i)=>[14-i,2+i])))}
 function hint(){
  if(S.sick=='dom')return['Đốm trắng! Chạy ra gặp chú Sáu thu gấp, tôm chết từng giờ.',1];
  if(S.o<3.3)return['Tôm nổi đầu! Bật thêm quạt ở tủ điện, hoặc tạt oxy viên.',1];
+ if(S.h>=NHAC_CU&&trangCu(S,1)=='cho')return['Tôm đang đói, bỏ cữ chiều là chậm lớn'+(S.h>=HET_CU[1]-1?`. Cho ăn trước ${HET_CU[1]} giờ!`:''),1];
  if(S.gas>2.6)return['Khí độc cao. Tạt vi sinh, ra máy bơm xi phông đáy.',1];
  if(S.sick=='phan')return[`Phân trắng: tạt vi sinh thêm ${2-S.cure} lần và cho ăn ít lại.`,1];
  const p=ph(S);if(p<7.2)return['pH thấp sau mưa. Tạt vôi xuống ao.',1];
@@ -41,7 +50,7 @@ function hint(){
 function hud(){
  if(!S||S.over){$('hud').hidden=!S;return}$('hud').hidden=false;
  const H=Math.floor(S.h),set=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v};
- set('day',`Ngày ${S.day}/${LAST}`);set('wx',`${H}:${String(Math.floor((S.h%1)*6)*10).padStart(2,'0')} · ${WX[S.wx[S.day-1]][0]}`);set('money',mon(S.money));$('money').className=S.money<0?'neg':'';
+ set('day',`Ngày ${S.day}/${LAST}`);set('wx',`${H}:${String(Math.floor((S.h%1)*6)*10).padStart(2,'0')} · ${WX[S.wx[S.day-1]][0]}`);veCu(0);veCu(1);set('money',mon(S.money));$('money').className=S.money<0?'neg':'';
  const p=ph(S),B=[[S.o/10,dec(S.o),S.o<3.3?2:S.o<4.5?1:0],[(p-6)/4,dec(p),p<7.2||p>9.1?2:p<7.4||p>8.8?1:0],[S.gas/6,dec(S.gas),S.gas>2.6?2:S.gas>1.6?1:0],[S.algae/100,num(S.algae)+'%',S.algae>88?2:S.algae>75?1:0],[S.health/100,num(S.health)+'%',S.health<50?2:S.health<70?1:0]];
  [...$('bars').children].forEach((e,i)=>{const[v,t,c]=B[i];e.className='bar'+(i==0||i==2?'':' phu')+['',' warn',' bad'][c];e.querySelector('u').style.width=cl(v,.03,1)*100+'%';e.lastChild.textContent=t});
  set('size',`Ước size ${num(1000/S.estW)} · ${num(S.estN/1000)} nghìn con`);

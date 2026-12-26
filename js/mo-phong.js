@@ -5,6 +5,9 @@ const HET_CU=[14,21]; // giờ hết cữ sáng, giờ hết cữ chiều
 const cuAn=h=>h<HET_CU[0]?0:h<HET_CU[1]?1:-1; // 0: cữ sáng, 1: cữ chiều, -1: hết giờ cho ăn
 // Cò, tính theo giờ trong game (đổi từ mức cũ theo giây thật, lúc 1 giờ = 2,8 giây)
 const CO_XUONG=.035*2.8,CO_AN=.0011*2.8; // số lần cò xuống mỗi giờ; phần đàn tôm một con cò ăn mỗi giờ
+const NHAC_CU=18; // từ giờ này chưa cho ăn cữ chiều thì gợi ý chuyển màu cảnh báo
+// cữ c của hôm nay: 'xong' đã cho, 'cho' đang chờ, 'lo' đã lỡ, 'chua' chưa tới giờ
+const trangCu=(S,c)=>{const b=cuAn(S.h);return S.fed[c]?'xong':b==c?'cho':b<0||b>c?'lo':'chua'};
 const WX={nang:['Nắng đẹp',1],nong:['Nắng gắt',1.15],may:['Nhiều mây',.6],mua:['Mưa',.35],bao:['Mưa lớn',.2]};
 const PRICE=[[250,45],[150,68],[100,88],[80,98],[60,112],[50,122],[40,136],[30,158],[25,170]];
 const rate=w=>.085*Math.pow(w,-.36);
