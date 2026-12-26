@@ -25,7 +25,12 @@ const daiTom=(s,i)=>Math.round(cl(1.6+Math.sqrt(s.w)*1.41,2.5,10)*(.88+hsh(i,71)
 const soTom=s=>Math.min(SO_TOM,Math.round(12+s.n/3000)); // số con vẽ ra theo số tôm thật
 // bầy 3 tới 6 con xen với mấy con đi lẻ: nhom[i] là con đầu bầy, -1 là đi lẻ hoặc chính con đầu bầy
 const nhom=[];for(let k=0;nhom.length<SO_TOM;k++){const n=[5,1,4,1,1,6,1,3,1,4,1][k%11],d=nhom.length;for(let i=0;i<n;i++)nhom.push(i?d:-1)}
+// tôm đói: một nửa quẩn quanh cầu, một nửa men sát bờ
+const choDoi=Array.from({length:SO_TOM},(_,i)=>{if(i%2){const y=hsh(i,133)<.5?250-hsh(i,135)*10:285+hsh(i,135)*12;return[208+hsh(i,131)*84,y]}
+ const a=hsh(i,131)*TAU,d=-13-hsh(i,133)*7;let x=PC[0],y=PC[1];while(pondD(x,y)<d){x+=Math.cos(a);y+=Math.sin(a)}return[x,y]});
 function boiBay(s,dt){
+ if(S&&s.bo&&!rai){for(let i=0;i<shr.length;i++){const f=shr[i],x=choDoi[i][0]-f.x,y=choDoi[i][1]-f.y,r=Math.hypot(x,y);f.so=0;if(r<9)continue;
+   const u=f.x+x/r*17*dt,v=f.y+y/r*17*dt;f.a+=Math.sin(Math.atan2(y,x)-f.a)*Math.min(1,dt*4);if(pondD(u,v)<-11){f.x=u;f.y=v}}return}
  const sat=S&&!rai&&s.o>=3.3&&pondD(me.x,me.y)<18,di=(f,x,y)=>{if(pondD(x,y)<-11){f.x=x;f.y=y}};
  for(let i=0;i<shr.length;i++){const f=shr[i];
   if(sat&&Math.hypot(f.x-me.x,(f.y-me.y)*1.2)<64){f.so=1.3;f.huong=Math.atan2(f.y-me.y,f.x-me.x)+(hsh(i,121)-.5)*1.7} // thấy bóng người trên bờ thì tản ra
