@@ -1,5 +1,7 @@
 # Kiem tra dat lu: gio dat, gio tham, dong tac 30 phut, ban luu, anh chup. python3 tools/test-lu.py
-import os
+import os,threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parent.parent;SHOTS=ROOT/'tools'/'shots';SHOTS.mkdir(exist_ok=True);PAGE=(ROOT/'index.html').as_uri();errs=[]
@@ -45,11 +47,11 @@ MUC3='''()=>{
 MUC4='''async()=>{
  // gio do: ban tung loai, ban het, tien vao so dat lu chu khong vao loi lo cua vu
  moi(9);S.lu.gio=[{k:'cua',nho:0,ngay:5},{k:'cua',nho:1,ngay:3},{k:'oc',nho:0,ngay:2}];hud();const p=profit(S),m=S.trai.money;S.fed=[1,1];ok(/sắp hư.*1 mớ ốc/.test(hint()[0]),'thieu nhac hu '+hint()[0]);shopUI();ok(/2 con cua, 1 mớ ốc/.test(chu()),'co Ba khong thay gio');nut('Bán đồ').click();ok(/1 mớ ốc chỉ còn để được tới hết hôm nay/.test(chu()),'gio '+chu());
- nut('Bán cua').click();ok(S.lu.gio.length==1&&/Giỏ đồ/.test(chu())&&Math.abs(S.trai.money-m-.09*1.3)<1e-9,'ban cua');nut('Bán hết').click();ok(!S.lu.gio.length&&/Cô Ba/.test(chu())&&!nut('Bán đồ'),'ban het');ok(profit(S)==p&&Math.abs(S.trai.chi.lu-.147)<1e-9&&S.lu.tien==S.trai.chi.lu,'so tien lu');close();
+ nut('Bán cua').click();ok(S.lu.gio.length==1&&/Giỏ đồ/.test(chu())&&Math.abs(S.trai.money-m-GIA_DO.cua*(1+GIA_NHO))<1e-9,'ban cua');nut('Bán hết').click();ok(!S.lu.gio.length&&/Cô Ba/.test(chu())&&!nut('Bán đồ'),'ban het');ok(profit(S)==p&&Math.abs(S.trai.chi.lu-GIA_DO.cua*(1+GIA_NHO)-GIA_DO.oc)<1e-9&&S.lu.tien==S.trai.chi.lu,'so tien lu');close();
  // de dung 3 ngay con ban duoc, qua ngay thu tu la hu
  moi(9);S.lu.gio=[{k:'ca',nho:0,ngay:5}];for(let i=0;i<3;i++)night(S);ok(S.lu.gio.length==1&&S.day==8,'hu som');const r=night(S);ok(!S.lu.gio.length&&r.log.some(x=>/hư 1 con/.test(x)),'khong hu');
  // het vu: do trong gio ban luon, lu dang ngam thu ve, tien khop so
- moi(15);datLu(S,0,'cam');S.lu.gio=[{k:'tom',nho:0,ngay:5}];keoLuoi();finish();ok(Math.abs(S.lu.tien-.07)<1e-9&&!S.lu.dat.some(Boolean)&&/Đặt lú được thêm 70k/.test(chu()),'het vu '+chu());ok(Math.abs(VON+S.trai.su[0].loi+S.trai.chi.lu-S.trai.money)<1e-9&&S.trai.nghi.dau==S.trai.money,'tien khong khop');S.trai.nghi.buoc='doitrai';moBuoc();ok(/Đặt lú/.test(chu()),'doi trai thieu dat lu');close();
+ moi(15);datLu(S,0,'cam');S.lu.gio=[{k:'tom',nho:0,ngay:5}];keoLuoi();finish();ok(Math.abs(S.lu.tien-GIA_DO.tom+MOI.cam.gia)<1e-9&&!S.lu.dat.some(Boolean)&&/Đặt lú được thêm 150k/.test(chu()),'het vu '+chu());ok(Math.abs(VON+S.trai.su[0].loi+S.trai.chi.lu-S.trai.money)<1e-9&&S.trai.nghi.dau==S.trai.money,'tien khong khop');S.trai.nghi.buoc='doitrai';moBuoc();ok(/Đặt lú/.test(chu()),'doi trai thieu dat lu');close();
  // tua toi chieu ma con lu thi hoi; di ngu ma con lu thi nhac
  moi(8);S.lu.dat[0]={moi:'cam',ngay:4,bat:[]};S.tray=null;hud();$('tua').click();ok(/chưa thăm/.test(chu()),'tua khong hoi');close();bed();ok(/1 cái lú chưa kéo/.test(chu()),'ngu khong nhac');close();
  // dong tac va chay may ton gio nhu nhau, moc gio nao cung chay hour dung mot lan
@@ -58,8 +60,29 @@ MUC4='''async()=>{
  moi(8);S.lu.dat[0]={moi:'cam',ngay:4,bat:[]};toi(0);act();giay(.5);tamDung();const t=lam.t,h=S.h;giay(2);ok(lam.t==t&&S.h==h,'tam dung ma van keo');close();giay(1.2);ok(!lam&&open,'choi tiep khong keo xong');close();
  return loi}'''
 BUOC=[MUC1,MUC2,MUC3,MUC4]
+DAY="moi(9);S.w=S.estW=6;S.trai.lu.so=5;for(let k=0;k<7;k++)for(let i=0;i<5;i++){datLu(S,i,k%2?'cam':'tap');S.lu.dat[i].bat=batDem(S,i,'tap',1+k%5);const r=keoLu(S,i);conNho(S,i,r.nho,k%2)}S.lu.gio=[{k:'cua',nho:0,ngay:2},{k:'cua',nho:1,ngay:4},{k:'ca',nho:0,ngay:4},{k:'oc',nho:0,ngay:5}];S.fed=[1,0];"
+ANH=[('1-cho-keo',DAY+"for(let i=0;i<5;i++)S.lu.dat[i]={moi:'cam',ngay:4,bat:[]};toi(1);me.y=185"),('2-dang-keo',DAY+"S.lu.dat[1]={moi:'cam',ngay:4,bat:[]};toi(1);act();giay(.9);window.tickCu=tick;tick=()=>{}"),('3-con-nho',"tick=tickCu;"+DAY+"S.lu.dat[1]={moi:'tap',ngay:4,bat:[{k:'ca',nho:0,ra:20},{k:'cua',nho:1,ra:20}]};toi(1);xemLu(1)"),('4-so-tay',DAY+"soTay()"),('5-gio',DAY+"me.x=495;me.y=142;gioUI()"),('6-co-ba',DAY+"me.x=495;me.y=142;shopUI()"),('7-dat',DAY+"S.h=15;S.fed=[1,1];toi(2);act()"),('8-bang-tin',DAY+"me.x=206;me.y=134;news()"),('9-dem',DAY+"S.h=20.5;S.fed=[1,1];for(const i of[1,2,3])datLu(S,i,'cam');toi(2);me.y-=22")]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox']);q=b.new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.goto(PAGE,wait_until='domcontentloaded')
     for m in BUOC:q.evaluate(CHUNG);errs+=q.evaluate(m)
+    # nut thu, chi co tren localhost
+    class Im(SimpleHTTPRequestHandler):
+        def log_message(self,*a):pass
+    mc=ThreadingHTTPServer(('127.0.0.1',0),partial(Im,directory=str(ROOT)));threading.Thread(target=mc.serve_forever,daemon=True).start()
+    q=b.new_context().new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.goto(f'http://localhost:{mc.server_address[1]}/',wait_until='domcontentloaded');q.click('.thu:has-text("thăm lú")')
+    r=q.evaluate("()=>[S.day,Math.floor(S.h),luCho(S),open]")
+    if r!=[2,6,5,0]:errs.append(f'nut thu ra {r}')
+    r=q.evaluate("()=>{const d=S.day;tamDung();[...$('dopts').children].find(b=>/thăm lú/.test(b.textContent)).click();return[S.day-d,luCho(S)]}")
+    if r!=[1,5]:errs.append(f'nut thu trong game ra {r}')
+    mc.shutdown()
+    # anh may tinh (mt) va dien thoai 360 (dt)
+    for ten,o in(('mt',dict(viewport={'width':1280,'height':720},device_scale_factor=2)),('dt',dict(viewport={'width':360,'height':740},has_touch=True,is_mobile=True,device_scale_factor=2))):
+        q=b.new_context(**o).new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.goto(PAGE,wait_until='domcontentloaded');q.evaluate(CHUNG)
+        q.evaluate("()=>{let s=7;Math.random=()=>{s=s*16807%2147483647;return s/2147483647}}")
+        for n,js in ANH:
+            q.evaluate('()=>{'+js+';hud()}');q.wait_for_timeout(200);q.screenshot(path=str(SHOTS/f'lu-{n}-{ten}.png'))
+            if q.evaluate("[...$('dlg').querySelectorAll('*')].some(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth||r.left<0)})||$('dlg').scrollWidth>$('dlg').clientWidth"):errs.append(f'{n} {ten}: tran ngang')
+            h=q.evaluate("open?$('dlg').scrollHeight-$('dlg').clientHeight:0")
+            if h>0:print(f'   {n} {ten}: phai cuon {h}px')
     b.close()
 print('Loi:',errs or 'khong co');raise SystemExit(1 if errs else 0)

@@ -86,7 +86,7 @@ function shopUI(){
  may('Dàn quạt nước','fans',()=>{S.trai.fans++;S.on++},S.trai.fans>5,S.trai.fans>5?'Ao hết chỗ đặt':'Thêm oxy. Đang có '+S.trai.fans);
  may('Máy phát điện','gen',()=>{S.trai.gen=1},S.trai.gen,S.trai.gen?'Đã có':'Cúp điện quạt vẫn chạy');
  may('Lưới chắn cò','net',()=>{S.trai.net=1;birds.length=0},S.trai.net,S.trai.net?'Đã giăng':'Khỏi phải chạy đuổi cò');
- may('Lú','lu',()=>{S.trai.lu.so++},S.trai.lu.so>=LU_TOI_DA,`Đặt ngoài kênh bắt cua cá. Đang có ${S.trai.lu.so}, nhiều nhất ${LU_TOI_DA}`,GIA_LU);
+ may('Lú','lu',()=>{S.trai.lu.so++},S.trai.lu.so>=LU_TOI_DA,`Bắt cua cá ngoài kênh. Đang có ${S.trai.lu.so}/${LU_TOI_DA}`,GIA_LU);
  o.push(nghi?['Xong, về sổ nghỉ vụ',toiBuoc('so')]:['Đi ra']);
  say('Cô Ba đại lý',(S.trai.money<0?`Con đang nợ cô ${mon(-S.trai.money)}, hạn mức ${DEBT} triệu, lãi tính theo ngày nghen.${khoa(12)?` Nhớ chừa ${VON_VU} triệu nuôi vụ sau.`:''}`:nghi?`Sắm gì cho vụ sau không con? ${tienTui()}.`:S.gas>2?'Nước ao có mùi trứng thối hả? Đánh vi sinh, rồi xi phông đáy đi con.':'Cám thì cứ rải, cô ghi sổ. Còn cần gì nữa con?'),o,baS,1,nghi)}
 function fanUI(){const o=[];for(let i=0;i<=S.trai.fans;i++)o.push([i?`Bật ${i} dàn`:'Tắt hết',()=>{S.on=i;fl(182,146,i?i+' quạt chạy':'Đã tắt quạt')},i?`Tiền điện ${dec(i*.48,2)} triệu mỗi ngày`:'']);say('Tủ điện',`Đang chạy ${S.on}/${S.trai.fans} dàn. Ban đêm tảo cũng thở nên oxy tụt mạnh nhất lúc gần sáng.`,o,null,1)}
