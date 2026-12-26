@@ -17,6 +17,9 @@ MUC1='''()=>{
  moi(15);S.trai.money=-DEBT;toi(1);act();ok(!nut('cám tôm').disabled&&nut('cá tạp').disabled,'het han muc: chi con dat cam');close();
  // sang hom sau keo, gio nao cung duoc; moi dat thi chua keo duoc
  moi(15);datLu(S,3,'cam');ok(!keoLu(S,3)&&S.lu.dat[3],'chua qua dem ma keo duoc');night(S);ok(S.lu.dat[3].dem==1,'sang khong co lu cho');S.fed=[1,1];S.h=21.5;toi(3);ok(near.n=='Kéo lú cọc 4, ngâm 1 đêm',near.n);act();ok(lam?.k=='keo','khong keo');const h=S.h;giay(1.6);ok(open&&Math.abs(S.h-h-.5)<.06&&!S.lu.dat[3]&&luRanh(S)==2,'keo xong');close();
+ // keo xong bam mot cai la dat lai tai cho, cung moi; het tien mua ca tap thi ra cam; thu lu thi coc trong
+ for(const[t,nho]of[['Đặt lại',0],['Thả con nhỏ, đặt lại',1],['Giữ luôn, đặt lại',1]]){moi(9);S.lu.dat[2]=L('tap',2,[{k:'ca',nho}]);toi(2);act();giay(1.6);const h=S.h;ok(opts[0]===$('dopts').children[0],'nut dau');nut(t).click();ok(!open&&lam?.k=='dat','bam roi khong dat lien: '+t);giay(1.6);const l=S.lu.dat[2];ok(l&&l.moi=='tap'&&l.dem==0&&Math.abs(S.h-h-.5)<.06,'dat lai '+t);ok(S.trai.lu.uom[2]>0==(t[0]=='T'),'con nho '+t)}
+ moi(9);S.trai.money=-DEBT;S.lu.dat[2]=L('tap',1,[]);xemLu(2);nut('Đặt lại').click();giay(1.6);ok(S.lu.dat[2].moi=='cam','het tien van dat ca tap');moi(9);S.lu.dat[2]=L('tap',1,[]);xemLu(2);nut('Thu lú').click();ok(!S.lu.dat[2]&&!lam,'thu lu');moi(23.45);S.lu.dat[2]=L('tap',1,[]);xemLu(2);ok(nut('Đặt lại').disabled,'khuya ma dat lai');close();
  // mua them toi 3 cai
  moi(15);shopUI();nut('Lú ·').click();ok(S.trai.lu.so==3&&nut('Lú ·').disabled&&S.trai.dauTu==.5,'mua lu');close();
  return loi}'''
@@ -31,7 +34,7 @@ MUC2='''()=>{
  ok(tb(vt(0),'tap','nang',1,'cua')>1.6*tb(vt(0),'cam','nang',1,'cua'),'ca tap khong de dinh cua hon');ok(tb(vt(0),'cam','nang',1,'cua')>1.6*tb(vt(1),'cam','nang',1,'cua'),'cho khong khac nhau');ok(tb(vt(5),'cam','nang',1)>1.5*tb(vt(5),'cam','nang',4),'con nuoc khong an thua');ok(tb(vt(1),'cam','mua',1,'ca')>1.3*tb(vt(1),'cam','nang',1,'ca'),'mua khong an thua');
  {let t=0;S.wx.fill('nang');for(let i=0;i<6000;i++)t+=!batDem(S,i%6,'cam',1+i%5).length;ok(t>300&&t<4500,'lu trong '+t);window.trong=t/6000}
  // so tay ghi cho nao duoc gi
- moi(8);S.lu.dat[2]=L('tap',1,[{k:'cua',to:1},{k:'oc'}]);S.h=15;xemLu(2);ok(/1 con cua bự, 1 mớ ốc/.test(chu())&&S.trai.lu.sotay[2].cua==1&&S.lu.gio.length==2,'keo: '+chu());ok(Math.abs(giaGio(S)-GIA_DO.cua*GIA_TO-GIA_DO.oc)<1e-9,'gia con bu');nut('Sổ tay').click();ok($('dextra').querySelectorAll('tr').length==7&&/Cọc 3 lần cuối nước kém, nắng đẹp, mồi cá tạp, 1 đêm: 1 con cua bự, 1 mớ ốc/.test(chu()),'so tay '+chu());close();
+ moi(8);S.lu.dat[2]=L('tap',1,[{k:'cua',to:1},{k:'oc'}]);S.h=15;xemLu(2);ok(/1 con cua bự, 1 mớ ốc/.test(chu())&&S.trai.lu.sotay[2].cua==1&&S.lu.gio.length==2,'keo: '+chu());ok(Math.abs(giaGio(S)-GIA_DO.cua*GIA_TO-GIA_DO.oc)<1e-9,'gia con bu');close();soTay();ok($('dextra').querySelectorAll('tr').length==7&&/Cọc 3 lần cuối nước kém, nắng đẹp, mồi cá tạp, 1 đêm: 1 con cua bự, 1 mớ ốc/.test(chu()),'so tay '+chu());close();
  // ngam lau: 2 dem nhieu hon ro 1 dem, 3 dem co luc hong lu, qua 3 dem hao manh; mot dem thi khong co con bu va khong hong
  {const v=[0,0,0,0,0,0],to=[0,0,0,0,0,0],xui=[0,0,0,0,0,0];const N=3000;moi(15);for(let k=0;k<N;k++){S.lu.dat[0]=0;S.trai.money=99;datLu(S,k%6,'tap');const j=k%6,l=S.lu.dat[j];for(let d=1;d<6;d++){S.day=1+k%5;ngamDem(S,j,S.day);v[d]+=l.bat.reduce((a,c)=>a+giaDo(c),0)/N;to[d]+=l.bat.filter(c=>c.to).length/N;xui[d]+=(l.hong?1:0)/N}S.lu.dat[j]=0}
   window.ngam=v;ok(v[2]>2.5*v[1]&&to[1]==0&&to[2]>.1&&xui[2]==0,'2 dem '+v+' '+to);ok(xui[3]>.2&&xui[3]<.4&&v[3]>v[1]*2,'3 dem '+v+' '+xui);ok(v[4]<v[3]*.6&&v[5]<v[4]*.65,'qua 3 dem khong hao '+v)}
@@ -45,7 +48,7 @@ MUC2='''()=>{
  return loi}'''
 MUC3='''()=>{
  // con nho: chon tha thi khong vo gio, chon giu thi vo gio; oc khong co con nho
- for(const giu of[0,1]){moi(8);S.lu.dat[1]={moi:'cam',ngay:4,bat:0};S.lu.dat[1]=L('cam',1,[{k:'ca'},{k:'cua',nho:1},{k:'cua',nho:1}]);xemLu(1);ok(/Dính con nhỏ: 2 con cua/.test(chu())&&/Được 1 con cá lóc/.test(chu())&&S.lu.gio.length==1,'bang con nho '+chu());nut(giu?'Giữ':'Thả con').click();ok(!open&&S.lu.gio.length==(giu?3:1),'gio '+S.lu.gio.length);const t=S.trai.lu;ok(giu?t.tru[1]<.92&&!t.uom[1]:t.uom[1]>.08,'do sung '+giu)}
+ for(const giu of[0,1]){moi(8);S.lu.dat[1]={moi:'cam',ngay:4,bat:0};S.lu.dat[1]=L('cam',1,[{k:'ca'},{k:'cua',nho:1},{k:'cua',nho:1}]);xemLu(1);ok(/Dính con nhỏ: 2 con cua/.test(chu())&&/Được 1 con cá lóc/.test(chu())&&S.lu.gio.length==1,'bang con nho '+chu());nut(giu?'Giữ luôn, thu':'Thả con nhỏ, thu').click();ok(!open&&S.lu.gio.length==(giu?3:1),'gio '+S.lu.gio.length);const t=S.trai.lu;ok(giu?t.tru[1]<.92&&!t.uom[1]:t.uom[1]>.08,'do sung '+giu)}
  {moi(15);let o=0;for(let i=0;i<4000;i++)for(const c of batDem(S,i%6,'cam',1))if(c.k=='oc'&&c.nho)o++;ok(!o,'oc nho')}
  // tha: chua sung lien ma vai hom sau moi sung, roi nguoi dan; giu hoai: can dan, de yen thi hoi lai
  moi(15);conNho(S,0,Array(3).fill({k:'cua',nho:1}),0);const v=[];for(let i=0;i<14;i++){v.push(S.trai.lu.tru[0]);demLu(S)}ok(v[0]==1&&v[3]>v[1]&&v[3]>1.05&&v[13]<v[4],'tha '+v.map(x=>x.toFixed(2)));
