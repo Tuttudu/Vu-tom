@@ -28,8 +28,10 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 - `newGame(mậtĐộ)` tạo trạng thái `S`. `S` phải luôn là JSON thuần để lưu được.
 - `hour(S,h)` chạy một giờ: oxy, khí độc, pH, sức tôm, tôm chết, tiền điện.
 - `feed(S,kg)` cho ăn một cữ. `night(S)` chạy tới 6 giờ sáng, gồm bệnh, sự kiện, giá.
-- `forecast(S)` dự báo oxy thấp nhất đêm nay. `sell(S,tỉLệ)` bán tôm.
+- `forecast(S,kg)` dự báo oxy thấp nhất đêm nay, tính thử như vừa rải thêm `kg`. `sell(S,tỉLệ)` bán tôm.
 - `S.n`, `S.w` là số thật; `S.estN`, `S.estW` là số người chơi ước lượng. Giao diện chỉ được hiện số ước lượng.
+- Phần cho ăn: `trangCu(S,c)` trạng thái cữ sáng/chiều; `tangUoc`, `tangToiDa`, `giaUoc`, `ghiUoc` tính số cho cảnh báo và báo cáo sáng, chỉ từ số ước lượng. `S.an`, `S.bo`, `S.doi` theo dõi đói; `S.tieu` là kg thức ăn còn trong bụng, làm tốn oxy; `S.hist` là `[ngày, size ước lượng]` cho biểu đồ.
+- `nangCap(s)` chuyển bản lưu cũ lên `BAN` (hiện là 2).
 
 ## Quy tắc
 - Dùng `<script src>` thường, không dùng `type="module"`/`import`: trình duyệt chặn module khi mở file trực tiếp từ máy.
@@ -42,11 +44,13 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 
 ## Kiểm tra
 `pip install playwright && playwright install chromium`, rồi `python3 tools/playtest.py`.
-Lệnh này cho máy chơi 200 vụ mỗi mật độ, đi thử mọi điểm tương tác và chụp ảnh vào `tools/shots/`.
+Lệnh này cho máy chơi 200 vụ mỗi mật độ, thêm 400 vụ cho từng kiểu một cữ, xen kẽ, đủ hai cữ, đi thử mọi điểm tương tác và chụp ảnh vào `tools/shots/`.
 Chạy sau mỗi thay đổi số liệu hoặc điều khiển. Kết quả phải giữ:
 - Không có lỗi JavaScript.
 - Chỉ cho ăn rồi ngủ (`skill` 0): đa số lỗ.
 - Chăm kỹ (`skill` 1): trung vị có lời ở 60, 120, 200 con/m²; 300 con/m² rất dễ lỗ.
+- Đủ hai cữ hơn rõ một cữ và xen kẽ ở 60, 120, 200 con/m², và không lệch quá 15% so với mốc `TRUOC` trong `tools/playtest.py`.
+- Đêm dự báo oxy dưới 3 mà quạt chạy hết: cho nửa cữ chiều phải lợi hơn cho đủ.
 
 ## Hướng đi dự kiến (chưa làm, chờ tôi chốt từng mục)
 1. Chơi nhiều vụ nối tiếp, tiền lời mang sang vụ sau.
