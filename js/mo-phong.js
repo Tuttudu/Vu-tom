@@ -12,6 +12,10 @@ const trangCu=(S,c)=>{const b=cuAn(S.h);return S.fed[c]?'xong':b==c?'cho':b<0||b
 const CU_DU=.3; // cả đàn ăn dưới 30% sức ăn thì coi như bỏ cữ đó
 const DOI_SUC=.12,DOI_SAN=65; // từ ngày đói thứ hai: sức tôm mất mỗi giờ; đói không kéo sức xuống dưới mức sàn này
 const DOI_HAO=.0003,DOI_MAX=3; // phần đàn bị ăn nhau mỗi giờ; mỗi ngày đói thêm thì nặng thêm một bậc, tối đa 3 bậc
+// Oxy sau bữa ăn. Cũng là số ƯỚC LƯỢNG, chỉnh sao cho đủ hai cữ và chăm kỹ thì kết quả gần như trước khi có phần này.
+const TIEU_GIO=.09; // mỗi giờ tiêu hết 9% thức ăn trong bụng
+const TIEU_OXY=.006,TIEU_NEN=.7; // mg/l oxy tốn mỗi giờ cho mỗi kg trong bụng; mức thở cũ coi như đã tính sẵn 0,7 cữ trong bụng
+const NO_NGOP=3.5,NO_SUC=4,NO_HAO=.05; // bụng no một cữ mà oxy thấp hơn mức này 1 mg/l trở lên: sức mất thêm, phần đàn chết thêm mỗi giờ
 const WX={nang:['Nắng đẹp',1],nong:['Nắng gắt',1.15],may:['Nhiều mây',.6],mua:['Mưa',.35],bao:['Mưa lớn',.2]};
 const PRICE=[[250,45],[150,68],[100,88],[80,98],[60,112],[50,122],[40,136],[30,158],[25,170]];
 const rate=w=>.085*Math.pow(w,-.36);
@@ -21,31 +25,32 @@ const BAN=2; // đổi cấu trúc S thì tăng số này và thêm bước chuy
 const moiUoc=(w,m=1,b=0)=>({lon:0,mat:{},qua:{w,m,b}});
 // nhận bản lưu cũ, trả về bản dùng được hoặc null
 function nangCap(s){if(!s||!(s.v>=1&&s.v<=BAN))return null;
- if(s.v<2)Object.assign(s,moiUoc(s.estW,s.market,s.sick?1:0),{an:[...s.fed],bo:0,doi:0});
+ if(s.v<2)Object.assign(s,moiUoc(s.estW,s.market,s.sick?1:0),{an:[...s.fed],bo:0,doi:0,tieu:0});
  s.v=BAN;return s}
-// an: phần sức ăn đã ăn ở từng cữ hôm nay; bo: vừa bỏ cữ mà chưa cho ăn lại; doi: số ngày liên tiếp có bỏ cữ
+// an: phần sức ăn đã ăn ở từng cữ hôm nay; bo: vừa bỏ cữ mà chưa cho ăn lại; doi: số ngày liên tiếp có bỏ cữ; tieu: kg thức ăn còn trong bụng cả đàn
 function newGame(d){
  const wx=['nang','nang'];
  while(wx.length<LAST+4){const p=wx.at(-1),r=R();wx.push(p=='bao'?(r<.5?'mua':'may'):p=='mua'?(r<.2?'bao':r<.5?'mua':r<.8?'may':'nang'):r<.45?'nang':r<.62?'nong':r<.82?'may':r<.95?'mua':'bao')}
  const n=d*1000;
  return{v:BAN,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,sludge:5,phb:7.9,health:92,on:1,fans:2,gen:0,net:0,
   money:80-n*.00012,cost:{giong:n*.00012,an:0,dien:0,xuly:0,maymoc:0,lai:0},income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,
-  item:{voi:2,vs:2,oxy:2},did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[],over:0,tips:{},...moiUoc(1.5),an:[0,0],bo:0,doi:0}
+  item:{voi:2,vs:2,oxy:2},did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[],over:0,tips:{},...moiUoc(1.5),an:[0,0],bo:0,doi:0,tieu:0}
 }
 const bio=S=>S.n*S.w/1000;
 const ph=(S,h=S.h)=>S.phb+S.algae/100*1.1*Math.cos((h-15)/24*TAU);
 function hour(S,h,dry){
  const sun=h>=6&&h<18?Math.sin((h-6)/12*Math.PI):0,wf=WX[S.wx[S.day-1]][1],B=bio(S),rain=S.wx[S.day-1]=='mua'?1:S.wx[S.day-1]=='bao'?2:0;
  const off=S.outage&&h>=19&&!S.gen,f=off?0:S.on;
- S.o=cl(S.o+sun*wf*1.5*S.algae/50-(.12+S.algae*.006+S.sludge*.004+B*.00045)+(.06+f*.13)*(7.5-S.o),0,13);
+ S.o=cl(S.o+sun*wf*1.5*S.algae/50-(.12+S.algae*.006+S.sludge*.004+B*.00045+(S.tieu-need(S)*TIEU_NEN)*TIEU_OXY)+(.06+f*.13)*(7.5-S.o),0,13);
+ const ngop=cl(NO_NGOP-S.o,0,1)*cl(S.tieu/need(S),0,1.5);S.tieu*=1-TIEU_GIO;
  const doi=cl(S.doi-1,0,DOI_MAX);
  S.gas=Math.max(0,S.gas*.98+S.sludge*.0011+B*.0000025);
  S.phb+=(7.9-S.phb)*.008-rain*.022;
  const p=ph(S,h),dev=Math.max(0,7.2-p,p-9);
- const st=Math.max(0,3.5-S.o)*1.6+Math.max(0,S.gas-2)*.7+dev*2;
+ const st=Math.max(0,3.5-S.o)*1.6+Math.max(0,S.gas-2)*.7+dev*2+ngop*NO_SUC;
  S.health=cl(S.health+(st>0?-st:doi&&S.health>=DOI_SAN?0:.55)-(S.sick?.5:0),0,100);
  if(doi&&S.health>DOI_SAN)S.health=Math.max(DOI_SAN,S.health-doi*DOI_SUC);
- let m=.00013*(1+S.d/400)+Math.max(0,2-S.o)*.022+Math.max(0,S.gas-4)*.0022+Math.max(0,dev-.4)*.004+(S.health<35?.0015:0)+doi*DOI_HAO;
+ let m=.00013*(1+S.d/400)+Math.max(0,2-S.o)*.022+Math.max(0,S.gas-4)*.0022+Math.max(0,dev-.4)*.004+(S.health<35?.0015:0)+doi*DOI_HAO+ngop*NO_HAO;
  if(S.sick=='dom')m+=.013;if(S.sick=='phan')m+=.0006;
  const x=S.n*Math.min(m,.5);S.n-=x;S.dead+=x;S.minO=Math.min(S.minO,S.o);
  // hết giờ một cữ thì xét có bỏ cữ không; hết cữ chiều thì tính ngày đói, ăn đủ lại thì hồi trong 1 tới 2 ngày
@@ -68,12 +73,13 @@ function ghiUoc(S,kg){const a=advise(S),tran=anDuoc(S),an=Math.min(kg/a,tran),th
  S.mat.thieu=(S.mat.thieu||0)+tran-an;S.mat[vi]=(S.mat[vi]||0)+1-tran;S.lon+=them;S.estW+=them}
 function feed(S,kg){
  const slot=S.h<HET_CU[0]?0:1,n=need(S)*appetite(S)*1.04,eat=Math.min(kg,n),left=(kg-eat)/kg;
- S.fed[slot]=1;S.an[slot]=eat/n;if(eat/n>=CU_DU)S.bo=0;ghiUoc(S,kg);S.kg+=kg;S.lastKg=kg;const c=kg*FEED;S.money-=c;S.cost.an+=c;
+ S.fed[slot]=1;S.an[slot]=eat/n;if(eat/n>=CU_DU)S.bo=0;S.tieu+=eat;ghiUoc(S,kg);S.kg+=kg;S.lastKg=kg;const c=kg*FEED;S.money-=c;S.cost.an+=c;
  S.w+=eat*1000/(S.n*1.25)*cl(1.08-bio(S)/16000,.7,1);
  S.sludge=cl(S.sludge+(eat*.25+(kg-eat))*.045,0,100);S.algae=cl(S.algae+kg*.012,0,100);
  S.tray={left,hungry:eat/n>.97&&left<.02,at:S.h+1.5,seen:0};
 }
-const forecast=S=>{const T=JSON.parse(JSON.stringify(S));T.minO=99;for(let h=Math.ceil(T.h);h<24;h++)hour(T,h,1);for(let h=0;h<6;h++)hour(T,h,1);return T.minO};
+// kg: tính thử như vừa rải thêm chừng đó, theo số tôm ước lượng
+const forecast=(S,kg=0)=>{const T=JSON.parse(JSON.stringify(S));T.minO=99;if(kg){const an=Math.min(kg,advise(S)*anDuoc(S));T.tieu+=an;T.sludge=cl(T.sludge+(an*.25+kg-an)*.045,0,100);T.algae=cl(T.algae+kg*.012,0,100)}for(let h=Math.ceil(T.h);h<24;h++)hour(T,h,1);for(let h=0;h<6;h++)hour(T,h,1);return T.minO};
 function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
  const log=[],w0=S.w0||1.5,d0=S.dead0||0;S.minO=S.o;
  for(let h=Math.floor(S.h)+1;h<24;h++)hour(S,h);

@@ -6,7 +6,7 @@ function say(h,t,o,face,two,mid){
  const d=$('dopts');d.innerHTML='';d.className=two?'two':'';opts=[];
  o.forEach(([n,f,sub,dis,stay])=>{const b=document.createElement('button');b.textContent=n;b.disabled=!!dis;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=()=>{if(!stay)close();snd('blip');f&&f();hud()};d.append(b);if(!dis)opts.push(b)});
  si=0;mark();$('dlg').scrollTop=0}
-const canhBao=t=>{const e=document.createElement('div');e.className='canh';e.textContent=t;$('dextra').append(e)};
+const canhBao=(t,cho=$('dextra'))=>{const e=document.createElement('div');e.className='canh';e.textContent=t;cho.append(e)};
 const mark=()=>opts.forEach((b,i)=>b.classList.toggle('sel',i==si));
 function tamDung(){if(!S||S.over||open||busy)return;
  say('Tạm dừng','Đồng hồ đang đứng. Bấm P hoặc Chơi tiếp để quay lại ao, hoặc chọn tốc độ:',[['Chơi tiếp'],...Object.keys(GIAY_MOI_GIO).map(k=>[TEN_NHIP[k]+(k==nhip?' · đang chọn':''),()=>{datNhip(k);tamDung()},`1 giờ trong game = ${GIAY_MOI_GIO[k]} giây`])],null,0,1);

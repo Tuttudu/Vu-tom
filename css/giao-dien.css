@@ -66,6 +66,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #bao{margin-top:10px;padding-top:8px;border-top:2px solid var(--tan)}#bao b{font-weight:400;color:var(--blue)}
 .thanh{height:18px;margin:4px 0 6px;background:#d2b47a;border:2px solid var(--ink)}.thanh u{display:block;height:100%;background:var(--ok)}.thanh.it u{background:var(--gold)}
 #bao .ly{color:var(--red);margin-bottom:4px}
+#oxy{margin-top:8px;min-height:92px}
 #step{display:flex;align-items:center;gap:10px;margin-top:10px}
 #step button{width:52px;height:46px;background:var(--tan);border:3px solid #b08b50;font-size:30px}
 #step output{font-size:36px;min-width:120px;text-align:center}
@@ -93,7 +94,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
  #hint{grid-area:goi;justify-self:start;width:auto;max-width:300px;font-size:18px;padding:5px 9px}
  #hot{bottom:10px;gap:3px;padding:5px}#hot button{width:48px;height:48px}#hot canvas{width:32px;height:32px}#tool{bottom:80px;font-size:19px}#tua{bottom:112px}
  #sys{grid-area:nut}#sys button{flex:none;width:44px;padding:0;display:grid;place-items:center}#sys canvas{display:block;width:24px;height:24px}#sys span{display:none}
- #dtext{font-size:21px}#dopts.two{grid-template-columns:1fr}
+ #oxy{min-height:134px}#dtext{font-size:21px}#dopts.two{grid-template-columns:1fr}
 }
 /* điện thoại xoay ngang: dồn hết lên một hàng để không đụng cần điều khiển */
 @media(max-height:520px) and (min-width:640px){#hud{grid-template:"trai goi nut phai" auto / 150px 1fr 148px 172px}}
