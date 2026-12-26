@@ -21,7 +21,7 @@ function useTool(){
  if(k=='vs'){S.gas*=.6;S.sludge*=.76;S.algae=Math.max(12,S.algae-9);S.o-=.3;fl(x,y,'− Khí độc, − Đáy dơ');if(S.sick=='phan'&&++S.cure>1){S.sick=null;S.health=Math.max(S.health,60);fl(me.x,me.y-34,'Tôm hết phân trắng!')}}
  hud()}
 function feedUI(){
- const slot=S.h<13?0:1;if(S.fed[slot])return fl(me.x,me.y-28,slot?'Cữ chiều cho rồi':'Cữ sáng cho rồi, chiều quay lại');
+ const slot=cuAn(S.h);if(slot<0)return fl(me.x,me.y-28,`Quá ${HET_CU[1]} giờ, để mai cho ăn`);if(S.fed[slot])return fl(me.x,me.y-28,slot?'Cữ chiều cho rồi':`Cữ sáng cho rồi, ${HET_CU[0]} giờ quay lại`);
  const base=advise(S),st=base>60?5:base>20?2:1;let kg=Math.max(1,Math.round((base)/st)*st);
  say(slot?'Cữ chiều':'Cữ sáng',`Sách vở khuyên khoảng ${num(base)} kg, tính theo số tôm bạn nghĩ là còn trong ao.${S.lastTray?'\nLần trước rải '+num(S.lastKg)+' kg: '+S.lastTray:'\nRải xong nhớ ra cầu xem sàng để biết thừa hay thiếu.'}`,
  [[`Rải thức ăn`,()=>{if(S.money-kg*FEED<-DEBT){fl(me.x,me.y-28,'Hết hạn mức nợ, không lấy được cám!');return}feed(S,kg);const[x,y]=inP();burst(x,y,'#b9763c',40,30);snd('splash');fl(x,y,num(kg)+' kg')}],['Để sau']]);
@@ -32,9 +32,12 @@ function tray(){
  S.tray.seen=1;const l=S.tray.left,m=S.tray.hungry?'sàng sạch trơn, tôm còn đói.':l<.02?'sàng vừa sạch.':l<.1?'sót chút xíu, vậy là vừa đủ.':l<.25?'còn dư, nên bớt lại.':'dư quá nhiều!';
  S.lastTray=m;const warn=l>.25&&appetite(S)<.75;
  say('Sàng ăn',m[0].toUpperCase()+m.slice(1)+(warn?'\nTôm ăn yếu hẳn. Coi lại oxy, khí độc, hoặc tôm đang bệnh.':S.tray.hungry?'\nCữ sau có thể tăng thêm chừng 10%.':l>.1?'\nThức ăn thừa chìm xuống đáy sẽ sinh khí độc.':''),[['Thả sàng xuống']])}
+const tuaChieu=()=>fade(()=>{for(let h=Math.floor(S.h)+1;h<=HET_CU[0];h++)hour(S,h);S.h=HET_CU[0];birds.length=0});
+const xongBuoi=()=>{const c=cuAn(S.h);return c<0||!!S.fed[c]&&(!S.tray||!!S.tray.seen)}; // đã cho ăn và xem sàng, hoặc đã hết giờ cho ăn
+$('tua').onclick=()=>{cv.focus({preventScroll:true});if(!S||open||busy||!xongBuoi())return;snd('blip');cuAn(S.h)?bed():tuaChieu()};
 function bed(){
- const low=forecast(S),o=[['Ngủ tới sáng mai',doSleep]];if(S.h<13)o.unshift(['Nằm võng nghỉ tới 14 giờ',()=>fade(()=>{for(let h=Math.floor(S.h)+1;h<=14;h++)hour(S,h);S.h=14;birds.length=0})]);o.push(['Ra ngoài tiếp']);
- say('Nhà',`${S.fed[1]||S.h<13?'':'Chưa cho ăn cữ chiều.\n'}Bật ${S.on}/${S.fans} quạt như bây giờ thì oxy đêm nay xuống thấp nhất khoảng ${dec(low)} mg/l.\n${low<2?'Ngủ kiểu này sáng ra vớt tôm chết!':low<3.5?'Tôm sẽ bị ngộp, yếu đi.':'Yên tâm mà ngủ.'}${S.outage&&!S.gen?' Đã tính cả vụ cúp điện.':''}`,o)}
+ const c=cuAn(S.h),doi=choCuDau(),nhac=doi?'Cho ăn cữ sáng trước đã':'',low=forecast(S),o=[['Ngủ tới sáng mai',doSleep,nhac,doi]];if(c==0)o.unshift([`Nằm võng nghỉ tới ${HET_CU[0]} giờ`,tuaChieu,nhac,doi]);o.push(['Ra ngoài tiếp']);
+ say('Nhà',`${c<0?(S.fed[1]?'':'Hôm nay lỡ cữ chiều rồi.\n'):S.fed[c]?'':`Chưa cho ăn cữ ${c?'chiều':'sáng'}.\n`}Bật ${S.on}/${S.fans} quạt như bây giờ thì oxy đêm nay xuống thấp nhất khoảng ${dec(low)} mg/l.\n${low<2?'Ngủ kiểu này sáng ra vớt tôm chết!':low<3.5?'Tôm sẽ bị ngộp, yếu đi.':'Yên tâm mà ngủ.'}${S.outage&&!S.gen?' Đã tính cả vụ cúp điện.':''}`,o)}
 function doSleep(){fade(()=>{const r=night(S);birds.length=0;me.x=108;me.y=142;me.d=0;save();
  if(S.n<S.n0*.03)return finish(1);
  if(S.day>LAST)return say('Hết vụ','Hết hạn thuê ao. Chú Sáu tới kéo lưới thu toàn bộ.',[['Thu tôm',()=>{sell(S,1);finish()}]]);

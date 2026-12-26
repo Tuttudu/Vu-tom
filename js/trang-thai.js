@@ -1,4 +1,9 @@
 /* ================= TRẠNG THÁI & VÒNG LẶP ================= */
+// Nhịp thời gian: 1 giờ trong game dài bao nhiêu giây thật. Muốn chỉnh nhịp thì sửa ở đây.
+const GIAY_MOI_GIO={cham:9,vua:6,nhanh:3},TEN_NHIP={cham:'Chậm',vua:'Vừa',nhanh:'Nhanh'},KEY_NHIP='vutom1_nhip';
+let nhip='vua';try{const k=localStorage.getItem(KEY_NHIP);if(Object.hasOwn(GIAY_MOI_GIO,k))nhip=k}catch{}
+function datNhip(k){nhip=k;try{localStorage.setItem(KEY_NHIP,k)}catch{}}
+const choCuDau=()=>S.day==1&&cuAn(S.h)==0&&!S.fed[0]; // ngày đầu: đồng hồ đợi rải xong cữ sáng
 const $=i=>document.getElementById(i);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('cv'),g=cv.getContext('2d'),water=mk(MW,MH),wg=water.getContext('2d'),dark=mk(8,8),dg=dark.getContext('2d');
@@ -62,12 +67,14 @@ function tick(dt){
  // đi lại
  let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+joy[0],y=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0)+joy[1];const m=Math.hypot(x,y);
  if(m>.2){x/=Math.max(1,m);y/=Math.max(1,m);const v=96*dt;if(!solid(me.x+x*v,me.y))me.x+=x*v;if(!solid(me.x,me.y+y*v))me.y+=y*v;me.d=Math.abs(x)>Math.abs(y)?(x<0?1:2):(y<0?3:0);me.f=(me.f+dt*8)%4}else me.f=0;
- // đồng hồ: 1 giờ ~ 2,8 giây
- const h0=Math.floor(S.h);S.h+=dt/2.8;if(Math.floor(S.h)>h0&&S.h<24)hour(S,Math.floor(S.h));
+ // đồng hồ: gio là số giờ trong game vừa trôi qua ở khung hình này
+ const gio=choCuDau()?0:dt/GIAY_MOI_GIO[nhip],h0=Math.floor(S.h);S.h+=gio;if(Math.floor(S.h)>h0&&S.h<24)hour(S,Math.floor(S.h));
  if(S.h>=24){S.h=23.9;say('Khuya quá rồi','Mắt díp lại, bạn lết về nhà ngủ.',[['Ngủ',doSleep]]);return}
  if(S.n<S.n0*.03){finish(1);return}
+ // báo một lần khi còn 1 giờ là hết cữ mà chưa cho ăn
+ const c=cuAn(S.h);if(c>=0&&!S.fed[c]&&S.h>=HET_CU[c]-1&&!S.did['bao'+c]){S.did['bao'+c]=1;fl(me.x,me.y-30,c?'Sắp hết cữ chiều!':'Sắp hết cữ sáng!');snd('bad')}
  // cò
- if(S.w>2.5&&S.h<17&&S.h>7&&birds.length<2&&!S.net&&R()<dt*.035){const t=R()<.5;birds.push({x:215+R()*270,y:t?186:356,fly:0,t:0});if(!S.tips.co){S.tips.co=1;fl(me.x,me.y-30,'Có cò xuống ăn tôm, chạy lại đuổi!')}}
- for(let i=birds.length;i--;){const b=birds[i];if(b.fly){b.x+=70*dt;b.y-=55*dt;if(b.y<-20)birds.splice(i,1)}else{const e=S.n*.0011*dt;S.n-=e;S.dead+=e;if(Math.hypot(b.x-me.x,b.y-me.y)<44||S.h>18){b.fly=1;fl(b.x,b.y-14,'Quác!');snd('blip')}}}
+ if(S.w>2.5&&S.h<17&&S.h>7&&birds.length<2&&!S.net&&R()<gio*CO_XUONG){const t=R()<.5;birds.push({x:215+R()*270,y:t?186:356,fly:0,t:0});if(!S.tips.co){S.tips.co=1;fl(me.x,me.y-30,'Có cò xuống ăn tôm, chạy lại đuổi!')}}
+ for(let i=birds.length;i--;){const b=birds[i];if(b.fly){b.x+=70*dt;b.y-=55*dt;if(b.y<-20)birds.splice(i,1)}else{const e=S.n*CO_AN*gio;S.n-=e;S.dead+=e;if(Math.hypot(b.x-me.x,b.y-me.y)<44||S.h>18){b.fly=1;fl(b.x,b.y-14,'Quác!');snd('blip')}}}
  near=target();
 }

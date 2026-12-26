@@ -1,6 +1,10 @@
 /* ================= MÔ PHỎNG AO (không dính gì tới hình ảnh) ================= */
 const R=Math.random,cl=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2;
 const LAST=30,DEBT=220,FEED=.032; // tiền tính bằng triệu đồng; 1 ngày trong game ~ 3 ngày ngoài đời
+const HET_CU=[14,21]; // giờ hết cữ sáng, giờ hết cữ chiều
+const cuAn=h=>h<HET_CU[0]?0:h<HET_CU[1]?1:-1; // 0: cữ sáng, 1: cữ chiều, -1: hết giờ cho ăn
+// Cò, tính theo giờ trong game (đổi từ mức cũ theo giây thật, lúc 1 giờ = 2,8 giây)
+const CO_XUONG=.035*2.8,CO_AN=.0011*2.8; // số lần cò xuống mỗi giờ; phần đàn tôm một con cò ăn mỗi giờ
 const WX={nang:['Nắng đẹp',1],nong:['Nắng gắt',1.15],may:['Nhiều mây',.6],mua:['Mưa',.35],bao:['Mưa lớn',.2]};
 const PRICE=[[250,45],[150,68],[100,88],[80,98],[60,112],[50,122],[40,136],[30,158],[25,170]];
 const rate=w=>.085*Math.pow(w,-.36);
@@ -33,7 +37,7 @@ function appetite(S){return cl((S.o-1.5)/3,.15,1)*cl(1.15-S.gas*.09,.3,1)*(S.sic
 const need=S=>bio(S)*rate(S.w)*1.5; // một cữ
 const advise=S=>S.estN*S.estW/1000*rate(S.estW)*1.5;
 function feed(S,kg){
- const slot=S.h<13?0:1,n=need(S)*appetite(S)*1.04,eat=Math.min(kg,n),left=(kg-eat)/kg;
+ const slot=S.h<HET_CU[0]?0:1,n=need(S)*appetite(S)*1.04,eat=Math.min(kg,n),left=(kg-eat)/kg;
  S.fed[slot]=1;S.kg+=kg;S.lastKg=kg;const c=kg*FEED;S.money-=c;S.cost.an+=c;
  S.w+=eat*1000/(S.n*1.25)*cl(1.08-bio(S)/16000,.7,1);
  S.estW+=Math.min(kg,advise(S))*1000/(S.estN*1.25);

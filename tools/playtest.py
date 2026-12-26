@@ -27,6 +27,23 @@ for(;;){ // skill 0: chi cho an, ngu; 1: kha
 out.push([end,S.day,Math.round(V.profit(S)),+(S.w).toFixed(1),+(S.kg/Math.max(1,S.sold)).toFixed(2),S.fans,+Math.min(S.money).toFixed(0)])}
 const P=out.map(o=>o[2]).sort((a,b)=>a-b),c={};out.forEach(o=>c[o[0]]=(c[o[0]]||0)+1);
 return {d,skill,med:P[N>>1],p10:P[N/10|0],p90:P[N*.9|0],c,ex:out.slice(0,3)}}'''
+# nhip thoi gian: goi thang tick() nen khong phai cho dong ho that
+NHIP='''async()=>{const loi=[],ok=(c,t)=>{if(!c)loi.push('nhip: '+t)},giay=n=>{for(let i=0;i<n*50;i++)tick(.02)},doi=t=>new Promise(r=>setTimeout(r,t)),
+ chu=()=>$('dlg').hidden?'':document.querySelector('#dhead h2').textContent,moi=(day,h)=>{if(open)close();S=newGame(120);S.w0=1.5;S.day=day;S.h=h;me.x=190;me.y=230;sel=0;birds.length=0;$('title').hidden=true;$('fls').innerHTML='';hud()},
+ phim=c=>dispatchEvent(new KeyboardEvent('keydown',{code:c,key:c}));
+ moi(1,6);giay(5);ok(S.h==6,'ngay dau dong ho phai doi cu sang');bed();ok($('dopts').children[0].disabled&&$('dopts').children[1].disabled,'ngay dau chua cho an ma ngu duoc');close();
+ feed(S,1);for(const k in GIAY_MOI_GIO){datNhip(k);S.h=7;giay(GIAY_MOI_GIO[k]);ok(Math.abs(S.h-8)<.02,'sai toc do '+k);ok(localStorage.getItem(KEY_NHIP)==k,'khong nho toc do')}datNhip('vua');
+ let h=S.h;how();giay(3);ok(S.h==h&&!$('dstop').hidden,'hop thoai phai dung dong ho va ghi Tam dung');close();
+ phim('KeyP');giay(3);ok(S.h==h&&chu()=='Tạm dừng','phim P phai tam dung');phim('KeyP');ok(!open,'phim P phai choi tiep');giay(1);ok(S.h>h,'choi tiep ma dong ho dung');
+ document.dispatchEvent(new Event('visibilitychange'));ok(chu()=='Tạm dừng','chuyen tab phai tam dung');close();
+ for(const[gio,ten]of[[13.9,'Cữ sáng'],[14,'Cữ chiều'],[20.9,'Cữ chiều'],[21,'']]){moi(3,gio);feedUI();ok(chu()==ten,'sai cu luc '+gio)}
+ for(const c of[0,1]){moi(3,HET_CU[c]-1.2);S.fed[0]=c;let n=0;new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(e=>{if(/Sắp hết/.test(e.textContent))n++}))).observe($('fls'),{childList:true});giay(6.5);await doi(0);ok(n==1,'bao het cu '+n+' lan')}
+ moi(3,8);ok($('tua').hidden,'chua cho an ma da hien nut tua');feed(S,50);S.tray.seen=1;hud();ok($('tua').textContent=='Tua tới chiều'&&!$('tua').hidden,'thieu nut tua');me.x=600;me.y=300;$('tua').click();await doi(600);ok(S.h>=14&&S.h<14.2,'tua sai gio');
+ ok($('tua').hidden,'dau cu chieu nut tua phai an');feed(S,50);S.tray.seen=1;hud();ok($('tua').textContent=='Về ngủ','thieu nut ve ngu');$('tua').click();ok(chu()=='Nhà'&&/oxy đêm nay/.test($('dtext').textContent)&&S.day==3,'ve ngu phai mo bang du bao');close();
+ // co: hai con dau ca ngay khong ai duoi, hao phai nhu nhau o moi toc do
+ const hao={};for(const k in GIAY_MOI_GIO){moi(3,8);datNhip(k);S.w=10;S.health=100;me.x=600;me.y=300;S.tips.co=1;birds.push({x:300,y:186,fly:0},{x:400,y:186,fly:0});const n0=S.n,luu=hour;hour=()=>{};while(S.h<16)tick(.02);hour=luu;hao[k]=+((1-S.n/n0)*100).toFixed(2)}
+ const v=Object.values(hao);ok(Math.max(...v)-Math.min(...v)<.02,'co an khac nhau theo toc do');
+ return{loi,hao}}'''
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox'])
     pg=b.new_page(viewport={'width':1280,'height':720});errs=[]
@@ -56,5 +73,9 @@ with sync_playwright() as p:
     pg.evaluate('()=>{VT.me2.x=158;VT.me2.y=424}');pg.wait_for_timeout(200);pg.keyboard.press('KeyE');pg.click('#dopts button:nth-child(2)');pg.click('#dopts button:first-child');pg.wait_for_timeout(900);pg.screenshot(path=str(SHOTS/'7.png'))
     c=b.new_context(viewport={'width':390,'height':780},has_touch=True,is_mobile=True,device_scale_factor=2);m=c.new_page();m.on('pageerror',lambda e:errs.append(str(e)))
     m.goto(PAGE,wait_until='domcontentloaded');m.wait_for_timeout(600);m.tap('#new');m.tap('#dopts button');m.wait_for_timeout(100);m.tap('#dopts button');m.wait_for_timeout(500);m.evaluate('()=>{VT.me2.x=190;VT.me2.y=230}');m.wait_for_timeout(300);m.screenshot(path=str(SHOTS/'8.png'))
+    k=b.new_page(viewport={'width':1280,'height':720});k.on('pageerror',lambda e:errs.append(str(e)));k.goto(PAGE,wait_until='domcontentloaded');k.wait_for_timeout(300)
+    r=k.evaluate(NHIP);errs+=r['loi'];print('Nhip thoi gian:','LOI' if r['loi'] else 'dat','| hai con co an tu 8 toi 16 gio, % dan tom:',r['hao'])
+    k.evaluate("()=>{if(open)close();datNhip('vua');S.h=16;S.fed=[1,1];S.tray=null;S.wx[2]='nang';hud()}");k.wait_for_timeout(400);k.screenshot(path=str(SHOTS/'9.png'))
+    k.keyboard.press('KeyP');k.wait_for_timeout(150);k.screenshot(path=str(SHOTS/'10.png'))
     print('Loi JavaScript:',errs or 'khong co')
     raise SystemExit(1 if errs else 0)
