@@ -122,3 +122,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ss{width:100%;margin-top:8px;border-collapse:collapse;border-top:2px solid var(--tan);line-height:21px}.ss th{font-weight:400;text-align:left;color:#76542c;white-space:nowrap}.ss td,.ss tr:first-child th{text-align:right;white-space:nowrap}.ss td:nth-child(2){color:var(--blue)}
 /* sổ tay đặt lú */
 .ss.lu td,.ss.lu th{padding:0 3px}.ss.lu tr:nth-child(odd) td{background:#fff7e2}.cuoi{margin-top:8px;padding-top:6px;border-top:2px solid var(--tan);font-size:.88em;line-height:1.1}.cuoi p{margin:0 0 4px}.cuoi b{font-weight:400;color:var(--blue)}
+
+/* món hiếm: màn khoe và bộ sưu tập */
+.khoe{position:relative;display:grid;justify-items:center;gap:6px;margin-top:12px;padding:16px 0 10px;background:#17616f;border:3px solid var(--deep);overflow:hidden}
+.khoe::before{content:"";position:absolute;left:50%;top:45%;width:900px;height:900px;margin:-450px;background:repeating-conic-gradient(#f0b02e44 0 12deg,#0000 12deg 30deg);animation:xoay 24s linear infinite}
+.khoe canvas{position:relative;width:196px;height:154px;animation:bung .5s ease-out}.khoe b{position:relative;font-weight:400;font-size:28px;color:var(--cream)}
+@keyframes xoay{to{transform:rotate(360deg)}}@keyframes bung{0%{transform:scale(.2)}70%{transform:scale(1.15)}}
+@media(max-height:520px){.khoe{padding:6px 0}.khoe canvas{width:112px;height:88px}}
