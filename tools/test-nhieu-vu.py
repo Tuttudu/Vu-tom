@@ -62,6 +62,7 @@ with sync_playwright() as p:
             r=pg.evaluate("()=>{feed(S,advise(S));S.h=15;feed(S,advise(S));night(S);save();return[S.day,JSON.stringify(S)]}")
             ok(r[0]==cu['day']+1 and 'null,null' not in r[1] and pg.evaluate("Object.values(S).concat(Object.values(S.trai)).every(v=>typeof v!='number'||isFinite(v))"),f'{v}: choi tiep ra so hong')
             if v=='v4':ok(s['tray']['hungry'] is False and s['tray']['muc']==1 and s['tray']['yeu']==[] and s['sang']['hungry'] is False,'v4: sang an cu chua doi')
+            ok(t['chi']['viec']==0 and s['viec']['moi']==[] and s['viec']['muon']==0 and all(d>s['day'] for d in s['viec']['lich']),v+': viec nho');ok(t['lu']['bo']=={} and t['lu']['rua']==[0]*6,v+': bo suu tap')
             if v=='v6':
                 x=moi['lu']['dat'];ok(t['lu']['so']==3 and gan(t['dauTu'],moi['trai']['dauTu']-1) and [bool(y) for y in s['lu']['dat']]==[True]*3+[False]*3 and len(s['lu']['gio'])==len(moi['lu']['gio'])+sum(not c['nho'] for i in(3,4) for c in x[i]['bat']),'v6: hoan tien lu du sai');ok(t['lu']['sotay']==moi['trai']['lu']['sotay'] and t['lu']['cho']==moi['trai']['lu']['cho'],'v6: mat so tay')
             if v=='v3':

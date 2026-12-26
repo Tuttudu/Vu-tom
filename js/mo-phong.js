@@ -30,7 +30,7 @@ function nangCap(s){if(!s||!(s.v>=1&&s.v<=BAN))return null;
  if(s.v<4)themSoNo(s);
  if(s.v<5){suaSang(s);s.ung=null;s.trai.daUng=0}
  if(s.v<6)themLu(s);
- if(s.v<7)botLu(s);
+ if(s.v<7){botLu(s);themViec(s)}
  s.v=BAN;return s}
 // rai, raiQua: số kg đã rải từng cữ hôm nay và hôm qua; sang: {left,hungry} của lần xem sàng gần nhất. Dùng cho cho ăn nhanh
 // an: phần sức ăn đã ăn ở từng cữ hôm nay; bo: vừa bỏ cữ mà chưa cho ăn lại; doi: số ngày liên tiếp có bỏ cữ; tieu: kg thức ăn còn trong bụng cả đàn
@@ -43,9 +43,10 @@ function newGame(d,trai=moiTrai(),caiTao='ky'){
  const wx=['nang','nang'];
  while(wx.length<LAST+4){const p=wx.at(-1),r=R();wx.push(p=='bao'?(r<.5?'mua':'may'):p=='mua'?(r<.2?'bao':r<.5?'mua':r<.8?'may':'nang'):r<.45?'nang':r<.62?'nong':r<.82?'may':r<.95?'mua':'bao')}
  const n=d*1000,giong=tienGiong(d);trai.money-=giong;
- return{v:BAN,trai,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,caiTao,sludge:CAI_TAO[caiTao].day,phb:7.9,health:92,on:1,
+ const S={v:BAN,trai,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,caiTao,sludge:CAI_TAO[caiTao].day,phb:7.9,health:92,on:1,
   cost:{giong,an:0,dien:0,xuly:0,lai:0},dauTu:0,dau:null,ung:null,chet:{},suc:{},hut:{},income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,rai:[0,0],raiQua:[0,0],sang:null,
-  did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[[1,1.5]],over:0,tips:{},...moiUoc(1.5),an:[0,0],bo:0,doi:0,tieu:0,lu:moiLu()}
+  did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[[1,1.5]],over:0,tips:{},...moiUoc(1.5),an:[0,0],bo:0,doi:0,tieu:0,lu:moiLu()};
+ moiViec(S);return S
 }
 const bio=S=>S.n*S.w/1000;
 const ph=(S,h=S.h)=>S.phb+S.algae/100*1.1*Math.cos((h-15)/24*TAU);
@@ -131,7 +132,7 @@ function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
   else if(r<.23){S.market=Math.max(.75,S.market-.13);log.push('Tôm ra rộ khắp vùng, thương lái ép giá.')}
   else if(r<.27){S.trai.item.vs++;log.push('Hội nuôi tôm ấp cho 1 gói vi sinh dùng thử.')}
  }
- demLu(S,log);
+ demLu(S,log);demViec(S,log);
  if(S.doi>1&&S.bo)log.push(`Tôm đói ${S.doi} ngày liền: yếu sức dần, con lớn ăn con nhỏ. Cho ăn đủ hai cữ thì 1 tới 2 ngày là lại sức.`);
  const lo=[0,1].filter(c=>!S.fed[c]),q=S.qua;S.mat.bo=lo.length;
  {const g=tangToiDa(S,q.w)/2;for(const k in S.mat)S.hut[k]=(S.hut[k]||0)+S.mat[k]*g} // gam mỗi con hụt trong vụ, theo từng lý do

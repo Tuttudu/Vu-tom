@@ -132,3 +132,5 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .bo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.bo>div{display:flex;gap:8px;align-items:center;padding:5px 7px;background:#fff7e2;border:2px solid var(--tan)}.bo .chua{background:var(--tan)}
 .bo canvas{flex:none;width:70px;height:55px}.bo p{margin:0;font-size:.84em;line-height:1.05;color:#5f3f1d}.bo b{display:block;font-weight:400;font-size:1.15em;color:var(--blue)}.bo .chua b{color:var(--ink)}
 @media(max-width:560px){.bo{grid-template-columns:1fr;gap:4px}.bo>div{padding:2px 6px}.bo canvas{width:56px;height:44px}}
+/* việc nhờ */
+.viec{margin-top:8px;padding:6px 10px;background:#fff7e2;border-left:6px solid var(--gold);line-height:1.12}.viec.gap{border-color:var(--red)}.viec p{margin:0}.viec p+p{margin-top:2px}.viec b{font-weight:400;color:var(--blue)}

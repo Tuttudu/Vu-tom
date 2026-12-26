@@ -11,10 +11,12 @@ GIEO='''()=>{let a=1;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>
 BOT='''()=>{
 const QUEN=.05; // choi thuong quen moi cu voi xac suat nay, chung 3 cu mot vu (uoc luong)
 // sieng dat lu: mua du 3 cai, ngam ba dem, cu ba chuyen thi mot chuyen ngam hai dem, ra kenh mot chuyen keo het va dat lai lien o coc co tien nhieu nhat theo so tay (coc moi thi thu truoc), moi ca tap, tha con nho tru 4 ngay cuoi vu
-const DI=.15,chuyen=S=>{const l=S.lu.dat.filter(Boolean),can=S.chuyen%3==1?2:3;if(l.length&&l[0].dem<can&&S.day<LAST||!l.length&&S.day>=LAST)return;S.chuyen=(S.chuyen||0)+1;for(let i=0;i<SO_COC;i++)if(S.lu.dat[i]?.dem){quaGio(S,DI+GIO_LU);const r=keoLu(S,i);conNho(S,i,r.nho,S.day>LAST-4)}banGio(S);if(S.day<LAST)datHet(S)},
- datHet=S=>{const t=S.trai.lu;while(t.so<LU_TOI_DA&&duTien(S,GIA_LU+VON_VU)){ghiMua(S,GIA_LU,'dauTu');t.so++}
+const DI=.15,chuyen=S=>{const l=S.lu.dat.filter(Boolean),can=S.chuyen%3==1?2:3;if(l.length&&l[0].dem<can&&S.day<LAST||!l.length&&S.day>=LAST)return;S.chuyen=(S.chuyen||0)+1;for(let i=0;i<SO_COC;i++)if(S.lu.dat[i]?.dem){quaGio(S,DI+GIO_LU);const r=keoLu(S,i);conNho(S,i,r.nho,S.day>LAST-4||S.viec.nhan.some(v=>v.k=='muong'))}const giu=new Set(chuaDo(S).flatMap(v=>doGiao(S,v).map(x=>x[0]))),cu=S.lu.gio;S.lu.gio=cu.filter(c=>!giu.has(c));banGio(S);S.lu.gio=[...giu];if(S.day<LAST)datHet(S)},
+ // giup ba con: nhan het viec nao khong lam ao minh thieu oxy, giao lien khi du do; ghi lai de do gio
+ giup=S=>{for(const v of viecThay(S))if(!(VIEC[v.k].kho&&forecast(S)<3.5))nhanViec(S,v);for(const v of[...S.viec.nhan]){if(v.k=='cam')v.vac=1;if(v.k=='ga')v.ga=[];if(v.k=='chai')S.sampled=S.day;if(v.k=='oxy'&&!S.trai.item.oxy&&duTien(S,1)){ghiMua(S,1,'xuly');S.trai.item.oxy++}if(giaoViec(S,v))S.ghi?.push([S.day,v.k])}},
+ datHet=S=>{const t=S.trai.lu;while(t.so<(S.soLu||LU_TOI_DA)&&duTien(S,GIA_LU+VON_VU)){ghiMua(S,GIA_LU,'dauTu');t.so++}
   const diem=t.sotay.map(x=>x.lan?Object.keys(LOAI).reduce((a,k)=>a+x[k]*GIA_DO[k],0)/x.lan:9);for(const i of[0,1,2,3,4,5].sort((a,b)=>diem[b]-diem[a]).slice(0,t.so)){quaGio(S,DI+GIO_LU);datLu(S,i,duMoi(S,'tap')?'tap':'cam')}};
-window.nuoi=(S,thuong,lu)=>{let bias=1,hom=null;const t=S.trai,mua=(c,k)=>duTien(S,c)&&(ghiMua(S,c,k),1),step=()=>{S.h=Math.floor(S.h)+1;hour(S,S.h)},
+window.nuoi=(S,thuong,lu,viec)=>{let bias=1,hom=null;const t=S.trai,mua=(c,k)=>duTien(S,c)&&(ghiMua(S,c,k),1),step=()=>{S.h=Math.floor(S.h)+1;hour(S,S.h)},
  xai=(k,gia)=>t.item[k]>0?(t.item[k]--,1):mua(gia,'xuly'),
  an=()=>{const kg=Math.min(advise(S)*bias,(t.money+DEBT)/FEED);if(kg<1||thuong&&R()<QUEN)return;const xem=!thuong||S.day%2==0&&S.h>=14;feed(S,kg);if(xem)bias*=theoSang(S.tray)};
  for(;;){while(S.h<7)step();an();if(lu)chuyen(S);while(S.h<14)step();an();if(thuong){if(S.day%7==0){S.estW=S.w*(.97+R()*.06);S.estN=S.n*(.92+R()*.16)}}else if(S.day%4==0){S.estN=S.n;S.estW=S.w}
@@ -22,7 +24,7 @@ window.nuoi=(S,thuong,lu)=>{let bias=1,hom=null;const t=S.trai,mua=(c,k)=>duTien
   const thay={vs:S.gas>1.6||S.sick=='phan',day:S.sludge>30},lam=thuong?hom||{}:thay;
   if(lam.vs&&xai('vs',1.2)){S.gas*=.6;S.sludge*=.76;S.algae=Math.max(12,S.algae-9);if(S.sick=='phan'&&++S.cure>1)S.sick=null}
   if((thuong?lam.day:S.sludge>30)&&mua(1.8,'xuly')){S.sludge*=.52;S.gas*=.82}if(S.algae>75&&!S.neighbor&&mua(1.5,'xuly')){S.algae*=.75;S.gas*=.7;S.did.water=1}if(S.phb<7.5&&xai('voi',.4))S.phb+=.35;
-  while(S.h<18)step();
+  if(viec){while(S.h<17)step();giup(S)}while(S.h<18)step();
   if(thuong){const cu=S.on;S.on=1;while(S.on<t.fans&&forecast(S)<4.2)S.on++;thay.on=S.on;thay.quat=S.on==t.fans&&forecast(S)<3.3;thay.gen=S.outage&&forecast(S)<2.5;S.on=Math.min(t.fans,lam.on||cu);
    if(lam.quat&&S.day<29&&t.fans<6&&mua(GIA_TB.fans,'dauTu')){t.fans++;S.on++}if(lam.gen&&!t.gen&&mua(GIA_TB.gen,'dauTu'))t.gen=1;hom=thay}
   else{S.on=1;while(S.on<t.fans&&forecast(S)<4.2)S.on++;
@@ -33,7 +35,7 @@ window.nuoi=(S,thuong,lu)=>{let bias=1,hom=null;const t=S.trai,mua=(c,k)=>duTien
 window.nghi=(S,d,kieu,dem)=>{const g=S.trai.nghi;xetNo(S);while(g.buoc=='nosau'){const du=giaBanHet(S)>=thieuNo(S),mon=['net','gen','fans'].find(k=>banDuoc(S)[k]);dem.sau=(dem.sau||0)+1;if(!du&&ungDuoc(S)){ungVon(S);dem.ung=1;break}if(!mon||!du&&(S.trai.daUng||thieuNo(S)-giaBanHet(S)>UNG))return null;dem.ban++;banTB(S,mon);xetNo(S)}
  const k=kieu=='ky'&&duKy(S)?'ky':'so';if(k!=kieu)dem.ket++;traChiPhi(S,k);return thaVu(S,[d,200,120,60].find(x=>x<=d&&duGiong(S,x)))}}'''
 CHUOI='''([d,bot,tu,den,V])=>{const out=[];for(let i=tu;i<den;i++){gieo(i*7919+d);let S=newGame(d);S.w0=1.5;const kieu=bot=='so'?'so':'ky',tien=[],loi=[],lu=[],dem={ban:0,ket:0};let vo=0,ly=[];
- for(let v=1;v<=V;v++){if(vo){tien.push(tien.at(-1));continue}nuoi(S,bot=='thuong',bot=='lu');lu.push(S.lu.tien);dem.luTong=(dem.luTong||0)+S.lu.tien;dem.chuyen=(dem.chuyen||0)+(S.chuyen||0);dem.vu=v;dem.hiem=S.trai.su.at(-1)&&Object.values(S.trai.lu.bo).reduce((a,b)=>a+b,0);tien.push(S.trai.money);const{vi,loi:l}=S.trai.su.at(-1);loi.push(l);if(vi)ly.push(vi);const sau=nghi(S,d,kieu,dem);if(sau)S=sau;else vo=v}
+ for(let v=1;v<=V;v++){if(vo){tien.push(tien.at(-1));continue}nuoi(S,bot=='thuong',bot=='lu'||bot=='viec',bot=='viec');lu.push(S.lu.tien);dem.luTong=(dem.luTong||0)+S.lu.tien;dem.chuyen=(dem.chuyen||0)+(S.chuyen||0);dem.vu=v;dem.hiem=S.trai.su.at(-1)&&Object.values(S.trai.lu.bo).reduce((a,b)=>a+b,0);tien.push(S.trai.money);const{vi,loi:l}=S.trai.su.at(-1);loi.push(l);if(vi)ly.push(vi);const sau=nghi(S,d,kieu,dem);if(sau)S=sau;else vo=v}
  out.push({tien,loi,lu,vo,ly,tb:S.trai.dauTu,...dem})}return out}'''
 # vu go: nguoi cham ky choi cho toi khi no sau ma phai nho chu Sau ung von, roi nuoi vu 60 con/m2 do. Xong vu con du suc tha tiep khong
 GO='''([d,tu,den])=>{const o={vao:0,tra:0,go:0,du:0,ban:0};for(let i=tu;i<den;i++){gieo(i*7919+d);let S=newGame(d);S.w0=1.5;

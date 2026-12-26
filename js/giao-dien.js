@@ -53,6 +53,7 @@ function hint(){
   return[choCuDau()?'Chọn Thức ăn (phím 1), ra sát mép ao bấm E cho ăn cữ sáng. Rải xong đồng hồ mới chạy.':S.doi>1&&S.bo?`Tôm đói ${S.doi} ngày rồi, đang yếu dần. Cho ăn cữ ${ten} liền!`:`Cho tôm ăn cữ ${ten}.`,S.doi>1&&S.bo]}
  if(S.algae>78)return['Tảo quá dày, coi chừng tàn. Thay bớt nước ở máy bơm.'];
  if(c>=0&&S.tray&&!S.tray.seen)return['Chờ tôm ăn, chút nữa ra cầu xem sàng.'];
+ {const t=goiYViec();if(t&&(S.h>=CHIEU||c==0&&S.fed[0]&&S.day%2)&&(c<0||S.fed[c]))return[t]}
  if(luLau(S).length)return[`Lú cọc ${luLau(S).join(', ')} ngâm đủ ba đêm rồi. Kéo hôm nay, để nữa là hao mạnh.`];
  if(sapHu(S).length)return[`Đồ trong giỏ sắp hư, ghé cô Ba bán ${keCon(demCon(sapHu(S)))}.`];
  if(c==0)return[S.day%5==0&&!S.did.chai?'Lâu lâu quăng chài để biết tôm còn bao nhiêu.':'Rảnh tay thì ghé bảng tin, hoặc về võng nghỉ tới chiều.'];

@@ -25,7 +25,7 @@ const VONG_NUOC=5,NGAY_LON=3,NUOC_LU={lon:{cua:1.25,tom:1.2},kem:{cua:.8,ca:1.15
 const conNuoc=(S,d=S.day)=>((S.trai.soVu-1)*LAST+d-1)%VONG_NUOC<NGAY_LON?'lon':'kem';
 /* Món hiếm: mỗi đêm ngâm có HIEM_DEM khả năng dính, nhân với mức hợp của đêm đó (nước, trời, chỗ; món nào thiếu dấu hiệu thì nhân LECH). Một cái lú chỉ dính một món.
    gia: bán được cho cô Ba, triệu đồng; không có gia là đồ lạ, cất trong hộp chờ chuyện của các nhân vật; cho: số thứ tự trong TINH_CHO; goi: gợi ý trong bộ sưu tập, phải khớp với nuoc, troi, cho */
-const HIEM_DEM=[0,.008,.025,.055],LECH=.35,HIEM_TB=1.4,DA_CO=.3; // HIEM_TB: tổng mức hợp của một đêm trung bình; DA_CO: đồ lạ đã có rồi thì ít gặp lại
+const HIEM_DEM=[0,.007,.022,.048],LECH=.35,HIEM_TB=1.4,DA_CO=.3; // HIEM_TB: tổng mức hợp của một đêm trung bình; DA_CO: đồ lạ đã có rồi thì ít gặp lại
 const HIEM={
  gach:{ten:'cua gạch son',dv:'con',gia:.9,nuoc:['lon'],cho:[0],goi:'Đi theo con nước lớn. Chỗ nào hay dính cua thì canh chỗ đó.'},
  tomx:{ten:'tôm càng xanh cỡ lớn',dv:'con',gia:.8,troi:['nang','nong'],cho:[2],goi:'Trời nắng, chỗ nước chảy có nhiều tôm.'},

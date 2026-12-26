@@ -14,10 +14,10 @@ const VON_VU=100;
 const UNG=100,GIAM_UNG=.1;
 // money: tiền mặt, âm là đang nợ cô Ba; item: vật tư còn dư; soVu: số thứ tự vụ đang nuôi; su: lịch sử các vụ đã xong
 // dauTu: tổng tiền đã mua thiết bị từ lúc mở trại; S.dauTu là phần mua cho riêng vụ đó, không tính vào lời lỗ của vụ
-// chi: cộng dồn từ lúc mở trại tiền gia đình, cải tạo, lãi lúc nghỉ, tiền bán lại thiết bị và tiền lời từ đặt lú (lu)
+// chi: cộng dồn từ lúc mở trại tiền gia đình, cải tạo, lãi lúc nghỉ, tiền bán lại thiết bị tiền lời từ đặt lú (lu) và tiền công việc nhờ (viec)
 // daUng: chú Sáu đã ứng vốn cho trại này chưa; S.ung: {tien,con} vụ này chú ứng bao nhiêu, còn chưa trừ bao nhiêu, thieu là phần bán tôm không đủ trả
 // nghi: null lúc đang nuôi; lúc nghỉ vụ là {buoc,...}, xem moNghi
-const moiTrai=()=>({money:VON,fans:2,gen:0,net:0,dauTu:0,item:{voi:2,vs:2,oxy:2},lu:moiLuTrai(),soVu:1,su:[],chi:{giaDinh:0,caiTao:0,lai:0,ban:0,lu:0},daUng:0,nghi:null});
+const moiTrai=()=>({money:VON,fans:2,gen:0,net:0,dauTu:0,item:{voi:2,vs:2,oxy:2},lu:moiLuTrai(),soVu:1,su:[],chi:{giaDinh:0,caiTao:0,lai:0,ban:0,lu:0,viec:0},daUng:0,nghi:null});
 // bản lưu v1, v2 để tiền và thiết bị chung với vụ: gom lại thành trại đang nuôi vụ 1
 function tachTrai(s){const t=moiTrai();for(const k of['money','fans','gen','net','item']){t[k]=s[k];delete s[k]}s.trai=t;s.caiTao='ky';t.dauTu=s.dauTu=s.cost.maymoc;delete s.cost.maymoc}
 // bản lưu v3 chưa ghi sổ chi giữa vụ và chưa nhớ trại lúc đầu vụ: tính ngược lại từ tiền đang có
@@ -30,7 +30,7 @@ function themSoNo(s){const t=s.trai,g=t.nghi,lai=profit(s),nghi=t.soVu-1+(g?.gia
    Mỗi hàm dưới đây vừa đổi tiền vừa đổi bước trong một lần, giao diện lưu ngay sau đó: mở lại bản lưu không bao giờ trừ tiền lần hai. */
 const moNghi=buoc=>({buoc,xuly:0,dauTu:0,ban:0,ung:0}); // xuly, dauTu: tiền mua vật tư, thiết bị lúc nghỉ, tính cho vụ sắp thả
 function lenCan(S){const uoc=S.estN*S.w/1000*.97;S.trai.nghi={...moNghi('can'),can:{uoc,...sell(S,1)}}}
-function chotVu(S,lost){if(S.over)return;donLu(S);const t=S.trai,u=S.ung;S.over=1;if(u?.con>0){t.money-=u.con;u.thieu=u.con;u.con=0} // bán không đủ trả tiền ứng thì phần còn lại thành nợ
+function chotVu(S,lost){if(S.over)return;donLu(S);donViec(S);const t=S.trai,u=S.ung;S.over=1;if(u?.con>0){t.money-=u.con;u.thieu=u.con;u.con=0} // bán không đủ trả tiền ứng thì phần còn lại thành nợ
  t.su.push({vu:t.soVu,d:S.d,ngay:Math.min(S.day,LAST),size:Math.round(1000/S.w),kg:Math.round(S.sold),loi:profit(S),dauTu:S.dauTu,lu:S.lu.tien,sap:lost?1:0,vi:lost||profit(S)<0?lyDoLo(S,lost):null});t.nghi={...moNghi('ketqua'),dau:t.money}}
 // Lý do chính làm vụ thua: quy từng thứ ra tiền rồi lấy cái lớn nhất. Con tôm chết tính theo giá nếu nuôi được tới cuối vụ.
 function lyDoLo(S,lost){const W=mucTieu(LAST),gia=w=>w*price(w)/1e6,con=S.sold*1000/(.97*S.w),d={},cong=(k,v)=>{if(v>0)d[k]=(d[k]||0)+v};
