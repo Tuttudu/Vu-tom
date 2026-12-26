@@ -5,7 +5,7 @@ const cv=$('cv'),g=cv.getContext('2d'),water=mk(312,190),wg=water.getContext('2d
 let S=null,me={x:130,y:172,d:0,f:0},sel=0,VW=0,VH=0,SC=3,cam=[0,0],busy=0,T=0,last=0,open=0,near=null;
 const demo=newGame(120);demo.h=16;demo.w=14;demo.on=2;demo.algae=45;
 const keys={},joy=[0,0],parts=[],birds=[],nets=[];
-const shr=Array.from({length:70},()=>({a:R()*TAU,x:PC[0]+(R()-.5)*230,y:PC[1]+(R()-.5)*120,s:.6+R()*.6}));
+const shr=Array.from({length:SO_TOM},()=>({a:R()*TAU,x:PC[0]+(R()-.5)*230,y:PC[1]+(R()-.5)*120,s:.6+R()*.6}));
 const hens=[[120,215],[140,230],[90,275],[70,350]].map(([x,y])=>({x,y,hx:x,hy:y,tx:x,ty:y,f:0}));
 function size(){const w=innerWidth,h=innerHeight;SC=Math.max(2,Math.ceil(w/MW),Math.ceil(h/MH),Math.round(Math.min(w,h*1.7)/410));VW=Math.ceil(w/SC);VH=Math.ceil(h/SC);cv.width=dark.width=VW;cv.height=dark.height=VH;cv.style.width=VW*SC+'px';cv.style.height=VH*SC+'px'}
 addEventListener('resize',size);size();
