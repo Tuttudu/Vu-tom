@@ -39,7 +39,7 @@ function newGame(d,trai=moiTrai(),caiTao='ky'){
  while(wx.length<LAST+4){const p=wx.at(-1),r=R();wx.push(p=='bao'?(r<.5?'mua':'may'):p=='mua'?(r<.2?'bao':r<.5?'mua':r<.8?'may':'nang'):r<.45?'nang':r<.62?'nong':r<.82?'may':r<.95?'mua':'bao')}
  const n=d*1000,giong=tienGiong(d);trai.money-=giong;
  return{v:BAN,trai,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,caiTao,sludge:CAI_TAO[caiTao].day,phb:7.9,health:92,on:1,
-  cost:{giong,an:0,dien:0,xuly:0,maymoc:0,lai:0},income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,
+  cost:{giong,an:0,dien:0,xuly:0,lai:0},dauTu:0,income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,
   did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[[1,1.5]],over:0,tips:{},...moiUoc(1.5),an:[0,0],bo:0,doi:0,tieu:0}
 }
 const bio=S=>S.n*S.w/1000;
@@ -123,4 +123,5 @@ function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
  return res
 }
 function sell(S,part){const kg=bio(S)*part*(.97),p=price(S.w)*S.market*(S.sick?.72:1),v=kg*p/1000;S.n*=1-part;S.estN*=1-part;S.sold+=kg;S.income+=v;S.trai.money+=v;return{kg,p,v}}
+// lời lỗ của vụ; tiền mua thiết bị nằm riêng ở S.dauTu
 const profit=S=>S.income-Object.values(S.cost).reduce((a,b)=>a+b,0);

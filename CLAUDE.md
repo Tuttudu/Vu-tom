@@ -32,6 +32,7 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
   - `S.trai`: trại, đi theo qua từng vụ. `money` (âm là đang nợ), `fans`, `gen`, `net`, `item` (vật tư còn dư), `soVu`, `su` (lịch sử các vụ).
 - Nghỉ vụ: `S.trai.nghi.buoc` đi qua `can` > `ketqua` > `caitao` > `so` (qua lại `coba`, `matdo`) > vụ mới. Mỗi hàm trong `js/trai.js` (`lenCan`, `chotVu`, `traChiPhi`, `thaVu`) đổi tiền và đổi bước cùng lúc, giao diện lưu ngay; các màn chỉ vẽ lại từ bản lưu, không tự trừ tiền. Lúc nuôi thì `nghi` là null.
 - Chi phí gia đình `GIA_DINH`, cải tạo ao `CAI_TAO` (giá, đáy dơ, mầm bệnh) ở đầu `js/trai.js`, đều là ước lượng. Hai khoản này không tính vào lời lỗ của vụ.
+- Tiền mua thiết bị là đầu tư của trại: `S.dauTu` (mua cho vụ này) và `S.trai.dauTu` (cộng dồn), không nằm trong `S.cost` nên không vào `profit(S)`. Mua gì cũng ghi qua `ghiMua`.
 - `newGame(mậtĐộ,trại,cảiTạo)` tạo `S` cho vụ mới và trừ tiền giống; không đưa trại vào thì mở trại mới.
 - `hour(S,h)` chạy một giờ: oxy, khí độc, pH, sức tôm, tôm chết, tiền điện.
 - `feed(S,kg)` cho ăn một cữ. `night(S)` chạy tới 6 giờ sáng, gồm bệnh, sự kiện, giá.
@@ -59,8 +60,8 @@ Chạy sau mỗi thay đổi số liệu hoặc điều khiển. Kết quả ph�
 - Đủ hai cữ hơn rõ một cữ và xen kẽ ở 60, 120, 200 con/m², và không lệch quá 15% so với mốc `TRUOC` trong `tools/playtest.py`.
 - Đêm dự báo oxy dưới 3 mà quạt chạy hết: cho nửa cữ chiều phải lợi hơn cho đủ.
 
-`python3 tools/test-nhieu-vu.py` kiểm tra bản lưu cũ, tắt hẳn trình duyệt rồi mở lại ở từng bước nghỉ vụ, tiền và đồ mang sang vụ sau, và chụp ảnh `nghi-*.png`. Chạy sau khi sửa phần lưu, tiền hoặc nghỉ vụ. Playtest có thể chạy riêng `playtest.py so` (mô phỏng) và `playtest.py man` (màn hình) cùng lúc cho nhanh.
-Máy có sẵn Chromium thì đặt biến `CHROME` trỏ tới nó, khỏi cài lại.
+`python3 tools/test-nhieu-vu.py` kiểm tra bản lưu cũ, tắt hẳn trình duyệt rồi mở lại ở từng bước nghỉ vụ, tiền và đồ mang sang vụ sau, và chụp ảnh `nghi-*.png`. Chạy sau khi sửa phần lưu, tiền hoặc nghỉ vụ. Lời lỗ in trong playtest có trừ tiền thiết bị, để so với mốc cũ. Playtest có thể chạy riêng `playtest.py so` (mô phỏng) và `playtest.py man` (màn hình) cùng lúc cho nhanh.
+Máy có sẵn Chromium thì đặt biến `CHROME` trỏ tới nó, khỏi cài lại. `test-nhieu-vu.py` cũng tách được `luu` và `anh`.
 
 ## Hướng đi dự kiến (chưa làm, chờ tôi chốt từng mục)
 1. Chơi nhiều vụ nối tiếp, tiền lời mang sang vụ sau.

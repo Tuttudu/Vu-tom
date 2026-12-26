@@ -62,7 +62,7 @@ function doSleep(){fade(()=>{const r=night(S);birds.length=0;me.x=108;me.y=142;m
 function shopUI(){
  const nghi=S.trai.nghi,I=[['vs','Vi sinh',1.2,'Giảm khí độc và đáy dơ'],['voi','Vôi',.4,'Nâng pH sau mưa'],['oxy','Oxy viên',1,'Cấp cứu tôm nổi đầu']];if(nghi)save();
  const o=I.map(([k,n,c,s])=>[`${n} · ${mon(c)}`,()=>{if(pay(c,'xuly'))S.trai.item[k]++;shopUI()},s+'. Đang có '+S.trai.item[k],nghi&&!duTien(S,c)]);
- const may=(n,c,mua,het,s)=>o.push([`${n} · ${mon(c)}`,()=>{if(pay(c,'maymoc'))mua();shopUI()},s,het||nghi&&!duTien(S,c)]);
+ const may=(n,c,mua,het,s)=>o.push([`${n} · ${mon(c)}`,()=>{if(pay(c,'dauTu'))mua();shopUI()},s,het||nghi&&!duTien(S,c)]);
  may('Dàn quạt nước',12,()=>{S.trai.fans++;S.on++},S.trai.fans>5,S.trai.fans>5?'Ao hết chỗ đặt':'Thêm oxy. Đang có '+S.trai.fans);
  may('Máy phát điện',14,()=>{S.trai.gen=1},S.trai.gen,S.trai.gen?'Đã có':'Cúp điện quạt vẫn chạy');
  may('Lưới chắn cò',5,()=>{S.trai.net=1;birds.length=0},S.trai.net,S.trai.net?'Đã giăng':'Khỏi phải chạy đuổi cò');

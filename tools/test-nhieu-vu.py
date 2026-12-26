@@ -1,16 +1,19 @@
 # Kiem tra choi nhieu vu: mo ban luu cu, tat han trinh duyet roi mo lai o tung buoc nghi vu, tien va do mang sang vu sau, anh chup.
-import json,os,tempfile
+import json,os,sys,tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parent.parent;SHOTS=ROOT/'tools'/'shots';SHOTS.mkdir(exist_ok=True)
+# khong tham so: chay het. 'luu': ban luu va tien; 'anh': ti le benh va anh chup. Chay cung luc duoc
+PHAN=sys.argv[1] if len(sys.argv)>1 else ''
 PAGE=(ROOT/'index.html').as_uri();CU=ROOT/'tools'/'ban-luu-cu';errs=[]
 def ok(c,t):
     if not c:errs.append(t)
 gan=lambda a,b:abs(a-b)<1e-6
 with sync_playwright() as p:
     kw=dict(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox'])
-    with tempfile.TemporaryDirectory() as hs:
-        ctx=pg=None
+    ctx=pg=None
+    if PHAN!='anh':
+     with tempfile.TemporaryDirectory() as hs:
         def mo():
             """tat han trinh duyet roi mo lai cung ho so, bam Nuoi tiep"""
             global ctx,pg
@@ -31,6 +34,7 @@ with sync_playwright() as p:
             cu=json.loads((CU/f'{v}.json').read_text());mo();pg.evaluate('s=>localStorage.setItem(KEY,s)',json.dumps(cu));mo();s=tt();t=s['trai']
             ok(s['v']==3 and s['day']==cu['day'] and s['n']==cu['n'] and s['w']==cu['w'],f'{v}: sai phan vu')
             ok(all(t[k]==cu[k] for k in('money','fans','gen','net','item')) and t['soVu']==1 and t['su']==[] and t['nghi'] is None,f'{v}: sai phan trai')
+            ok(s['dauTu']==t['dauTu']==cu['cost']['maymoc'] and 'maymoc' not in s['cost'] and gan(pg.evaluate('profit(S)'),-sum(x for k,x in cu['cost'].items() if k!='maymoc')),f'{v}: tien thiet bi chua tach khoi vu')
             ok(not any(k in s for k in('money','fans','gen','net','item')),f'{v}: con sot truong cu')
             r=pg.evaluate("()=>{feed(S,advise(S));S.h=15;feed(S,advise(S));night(S);save();return[S.day,JSON.stringify(S)]}")
             ok(r[0]==cu['day']+1 and 'null,null' not in r[1] and pg.evaluate("Object.values(S).concat(Object.values(S.trai)).every(v=>typeof v!='number'||isFinite(v))"),f'{v}: choi tiep ra so hong')
@@ -40,6 +44,7 @@ with sync_playwright() as p:
         m0=tt()['trai']['money'];bam('Thu tôm');s=mo_lai('len can','Lên cân')
         ok(gan(s['trai']['money'],m0+s['trai']['nghi']['can']['v']) and s['n']==0,'len can: sai tien ban')
         bam('Xem tổng kết');s=mo_lai('ket qua',tua());m1=s['trai']['money'];ok(gan(m1,m0+s['income']),'ket qua: tien doi');ok(len(s['trai']['su'])==1,'ket qua: lich su sai so vu')
+        l1=pg.evaluate('profit(S)');ok('Đầu tư thiết bị' in pg.inner_text('.hai') and '17 triệu' in pg.inner_text('.hai'),'ket qua: thieu so dau tu')
         bam('Qua phần nghỉ vụ');s=mo_lai('cai tao','Nghỉ vụ');ok(s['trai']['money']==m1,'cai tao: chua chon ma da tru tien');ok('đáy đã dơ gấp' in pg.inner_text('#dextra') and 'đốm trắng' in pg.inner_text('#dextra'),'cai tao: khong noi ro hau qua')
         gd,ky,so=pg.evaluate('[GIA_DINH,CAI_TAO.ky.gia,CAI_TAO.so.gia]')
         bam('Làm sơ sài');s=mo_lai('so nghi vu','Sổ nghỉ vụ');m2=m1-gd-so;ok(gan(s['trai']['money'],m2),'so: tru sai chi phi')
@@ -48,7 +53,8 @@ with sync_playwright() as p:
         bam('120 con/m²');s=tt();t=s['trai'];giong=pg.evaluate('tienGiong(120)')
         ok(gan(t['money'],t0['money']-giong),'vu 2: sai tien mang sang');ok(all(t[k]==t0[k] for k in('fans','gen','net','item')) and t['fans']==4 and t['net']==1,'vu 2: sai thiet bi, vat tu')
         ok(t['soVu']==2 and t['nghi'] is None and s['day']==1 and s['n']==120000 and not s['over'] and s['sick'] is None and s['income']==0,'vu 2: vu khong moi')
-        ok(gan(s['cost']['xuly'],1.2),'vu 2: vat tu mua luc nghi khong tinh vao vu')
+        ok(gan(s['cost']['xuly'],1.2),'vu 2: vat tu mua luc nghi khong tinh vao vu');ok(s['dauTu']==12 and t['dauTu']==17+12 and gan(pg.evaluate('profit(S)'),-1.2-giong),'vu 2: thiet bi phai la dau tu cua trai, khong vao loi lo')
+        ok(t['su'][0]['dauTu']==17 and gan(t['su'][0]['loi'],l1),'vu 1: lich su sai loi lo hoac dau tu')
         ok(s['caiTao']=='so' and s['sludge']==18,'vu 2: so sai ma day khong do hon');a=tt();mo();ok(tt()==a and not pg.is_visible('#dlg'),'vu 2: mo lai khong ve ao')
         # vu 2 sap ao: van qua nghi vu, bang so sanh co vu 1
         pg.evaluate('finish(1)');mo_lai('sap ao','Sập ao');x=pg.inner_text('#dextra');ok('Vụ trước' in x and 'Tốt nhất' in x and 'sập ao' in x,'thieu bang so sanh')
@@ -60,12 +66,13 @@ with sync_playwright() as p:
         a=tt();mo();ctx.close();ctx=None
         ctx=p.chromium.launch_persistent_context(hs,**kw);pg=ctx.pages[0];pg.goto(PAGE,wait_until='domcontentloaded');pg.click('#new');ok(tua()=='Mở trại mới?','mo trai moi khong hoi lai');bam('Thôi');pg.click('#cont');ok(tt()==a,'bam Thoi ma mat trai')
         ctx.close()
+    if PHAN=='luu':print('Loi:',errs or 'khong co');raise SystemExit(1 if errs else 0)
     # so sai de benh hon that: cung hat giong
     b=p.chromium.launch(**kw);q=b.new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.goto(PAGE,wait_until='domcontentloaded')
     r=q.evaluate('''()=>['ky','so'].map(k=>{let c=0;for(let i=0;i<3000;i++){const s=newGame(120,moiTrai(),k);for(s.day=6;s.day<30&&s.sick!='dom';){s.health=90;s.n=1e5;s.neighbor=0;s.sick=null;s.h=23;night(s)}c+=s.sick=='dom'}return c/3000})''')
     print('Ty le vu dinh dom trang, cai tao ky / so sai:',r);ok(r[1]>r[0]+.08,'so sai khong de benh hon')
     # anh cac man nghi vu: vu loi, vu lo; may tinh va dien thoai 360
-    VU='''([lai,vu])=>{if(open)close();$('title').hidden=true;S=newGame(120);S.w0=1.5;const t=S.trai;t.money=60;t.fans=4;
+    VU='''([lai,vu])=>{if(open)close();$('title').hidden=true;S=newGame(120);S.w0=1.5;const t=S.trai;t.money=36;t.fans=4;S.dauTu=t.dauTu=24;
      if(vu>1){t.soVu=3;t.su=[{vu:1,d:60,ngay:30,size:47,kg:1050,loi:12.4,sap:0},{vu:2,d:120,ngay:28,size:44,kg:2010,loi:96.3,sap:0}]}
      S.day=29;S.w=S.estW=lai?23:9;S.n=lai?97000:52000;S.estN=S.n*1.04;Object.assign(S.cost,{an:lai?84:47,dien:34,xuly:lai?14:3,lai:lai?0:1.2});S.kg=lai?2700:1500;t.money-=Object.values(S.cost).reduce((a,b)=>a+b,0);birds.length=0;hud();lenCan(S);moBuoc()}'''
     BUOC=[('can',''),('ket-qua','finish()'),('cai-tao',"toiBuoc('caitao')()"),('so',"$('dopts').children[1].click()"),('co-ba',"toiBuoc('coba')();$('dopts').children[0].click()"),('mat-do',"toiBuoc('matdo')()")]
