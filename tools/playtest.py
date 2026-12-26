@@ -142,6 +142,8 @@ NHIP='''async()=>{const loi=[],ok=(c,t)=>{if(!c)loi.push('nhip: '+t)},giay=n=>{f
  // co: hai con dau ca ngay khong ai duoi, hao phai nhu nhau o moi toc do
  const hao={};for(const k in GIAY_MOI_GIO){moi(3,8);datNhip(k);S.w=10;S.health=100;me.x=600;me.y=300;S.tips.co=1;birds.push({x:300,y:186,fly:0},{x:400,y:186,fly:0});const n0=S.n,luu=hour;hour=()=>{};while(S.h<16)tick(.02);hour=luu;hao[k]=+((1-S.n/n0)*100).toFixed(2)}
  const v=Object.values(hao);ok(Math.max(...v)-Math.min(...v)<.02,'co an khac nhau theo toc do');
+ // cup dien ban dem: khong may phat thi quat dung, co may phat thi quat van quay (co bot nuoc)
+ for(const[gen,outage,h,quay]of[[0,0,20,2],[0,1,20,0],[1,1,20,2],[0,1,15,2]]){moi(6,h);S.on=2;S.outage=outage;S.trai.gen=gen;let n=0;const cu=wg.drawImage;wg.drawImage=function(a,...x){if(bot.includes(a))n++;return cu.call(this,a,...x)};draw();delete wg.drawImage;ok(n==quay,`quat ve quay ${n} dan, may phat ${gen}, cup dien ${outage}, ${h} gio`)}
  return{loi,hao}}'''
 # khong tham so: chay het. 'so': chi phan mo phong; 'man': chi phan man hinh. Hai phan khong dinh nhau nen chay cung luc duoc
 PHAN=sys.argv[1] if len(sys.argv)>1 else ''
