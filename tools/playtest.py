@@ -145,7 +145,7 @@ NHIP='''async()=>{const loi=[],ok=(c,t)=>{if(!c)loi.push('nhip: '+t)},giay=n=>{f
  // cung mot viec thi Vua va Nhanh ton so gio game nhu nhau; Cham thi di nhanh nhu Vua (diem anh moi giay that)
  {const viec={},v={},het=setTimeout;for(const k in GIAY_MOI_GIO){const g=viec[k]={},dat=(h=8)=>{moi(3,h);datNhip(k);S.fed=[1,1];S.did.chuong=1};
    dat();me.x=300;me.y=440;let n=0,h=S.h;keys.ArrowRight=1;while(me.x<500&&n<900){tick(.02);n++}keys.ArrowRight=0;g.di=S.h-h;v[k]=200/(n*.02);
-   dat();S.lu.dat[1]={moi:'cam',ngay:2,bat:[]};me.x=COC[1][0]-18;me.y=COC[1][1];h=S.h;act();for(let i=0;i<99&&lam;i++)tick(.02);g.keo=S.h-h;close();
+   dat();S.lu.dat[1]={moi:'cam',ngay:2,dem:1,bat:[],hiem:'',hong:'',mat:0};me.x=COC[1][0]-18;me.y=COC[1][1];h=S.h;act();for(let i=0;i<99&&lam;i++)tick(.02);g.keo=S.h-h;close();
    dat();S.fed=[0,0];S.raiQua=[20,20];S.on=2;S.wx.fill('nang');me.x=190;me.y=215;h=S.h;near=target();nhanLam();for(let i=0;i<99&&!S.fed[0]&&!open;i++)tick(.02);ok(S.fed[0],'giu nut khong rai o '+k);g.giu=S.h-h;giu=0;
    dat();sel=4;me.x=190;me.y=215;let ms=0;setTimeout=(f,t)=>{if(t>100&&t<1000)ms=t;return 0};useTool();setTimeout=het;g.chai=ms/1000/GIAY_MOI_GIO[k];sel=0}
   for(const c in viec.vua)ok(viec.vua[c]>0&&Math.abs(viec.vua[c]-viec.nhanh[c])<.01,`viec ${c}: Vua ${viec.vua[c].toFixed(3)} gio, Nhanh ${viec.nhanh[c].toFixed(3)} gio`);

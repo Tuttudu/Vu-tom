@@ -31,7 +31,7 @@ function draw(){
  const song=hens.map(k=>[chick[(k.f|0)%2],k.x|0,k.y|0]);for(const b of birds)if(!b.fly)song.push([heron[0],b.x|0,b.y|0]);if(S)song.push([meS[me.d][me.f|0],Math.round(me.x),Math.round(me.y)]);veBong(h,wx,cx,cy,song);
  veNhay();
  // vật thể xếp theo chiều sâu
- const L2=props.map(p=>[p[2],()=>{const a=anhGio(p[0],p[1],p[2],wx);shadow(p[1],p[2]-p[0].height+1+chan(p[0]),p[0]==house||p[0]==shop?0:p[3]||8);g.drawImage(a,Math.round(p[1]-a.width/2),p[2]-a.height+1+((p[0]==baS||p[0]==sauS)&&Math.sin(tr()*2)<=0?1:0));sangCua(p[0],h)}]);
+ const L2=props.map(p=>[p[2],()=>{const a=anhGio(p[0],p[1],p[2],wx);shadow(p[1],p[2]-p[0].height+1+chan(p[0]),p[0]==house||p[0]==shop?0:p[3]||8);g.drawImage(a,Math.round(p[1]-a.width/2),p[2]-a.height+1+(nguoiS.has(p[0])&&Math.sin(tr()*2)<=0?1:0));sangCua(p[0],h)}]);
  for(const[s,x,y]of vatThem)if(x>cx-40&&x<cx+VW+40&&y>cy&&y<cy+VH+50)L2.push([y,()=>{const a=Array.isArray(s)?s[Math.abs(Math.round(gioTai(x,y,wx)))%2]:anhGio(s,x,y,wx);g.drawImage(a,Math.round(x-a.width/2),Math.round(y)-a.height+1)}]);
  L2.push(...vatCoc());
  if(S)L2.push([me.y,()=>{shadow(me.x,me.y,6);if(lam){g.drawImage(hinhKeo(),Math.round(me.x)-10,Math.round(me.y)-26);veLam()}else g.drawImage(meS[me.d][me.f|0],Math.round(me.x)-9,Math.round(me.y)-26)}]);

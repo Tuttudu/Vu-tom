@@ -1,7 +1,7 @@
 /* ================= TƯƠNG TÁC ================= */
 const SPOTS=[
  {x:108,y:134,r:24,n:'Vào nhà',f:bed},{x:488,y:130,r:30,n:'Đại lý cô Ba',f:shopUI},{x:522,y:138,r:20,n:'Nói chuyện với cô Ba',f:shopUI},{x:182,y:178,r:19,n:'Tủ điện quạt nước',f:fanUI},
- {x:592,y:264,r:26,n:'Máy bơm',f:pumpUI},{x:206,y:126,r:19,n:'Xem bảng tin',f:news},{x:158,y:414,r:28,n:'Thương lái chú Sáu',f:trader},{x:110,y:440,r:30,n:'Xe thu tôm',f:trader},
+ {x:592,y:264,r:26,n:'Máy bơm',f:pumpUI},{x:206,y:126,r:19,n:'Xem bảng tin',f:news},{x:158,y:414,r:28,n:'Thương lái chú Sáu',f:trader},{x:110,y:440,r:30,n:'Xe thu tôm',f:trader},{x:536,y:340,r:26,n:'Nói chuyện với anh Tư',f:()=>tuUI()},{x:562,y:340,r:20,n:'Chòi anh Tư',f:()=>tuUI()},
  {x:264,y:268,r:16,n:'Xem sàng ăn',f:tray,c:()=>S.tray&&!S.tray.seen}];
 function target(){let b=null,bd=99;for(const s of SPOTS){if(s.c&&!s.c())continue;const d=Math.hypot(s.x-me.x,s.y-me.y);if(d<s.r&&d<bd){b=s;bd=d}}
  if(!b&&pondD(me.x,me.y)<17){const[k,n]=TOOLS[sel];b={x:me.x,y:me.y-22,n:k=='an'?'Rải thức ăn':k=='chai'?'Quăng chài':'Tạt '+n.toLowerCase(),f:useTool}}return b}
@@ -56,6 +56,15 @@ function tray(){
  const m=lam?'sàng sạch trơn từ sớm, tôm đói lắm.':doi?'sàng sạch trơn, tôm còn đói.':l<.02?'sàng vừa sạch, vậy là đủ.':l<.1?'sót chút xíu, vậy là vừa đủ.':l<.25?'còn dư, nên bớt lại.':'dư quá nhiều!';
  S.lastTray=m;const vi=t.yeu.map(k=>YEU_VI[k]).join(', ');
  say('Sàng ăn',m[0].toUpperCase()+m.slice(1)+(vi?`\nTôm đang ăn yếu vì ${vi}. ${doi?'Lo chuyện đó trước, đừng tăng cám.':'Lo chuyện đó trước, cám thì đừng ép.'}`:doi?`\nCữ sau có thể tăng thêm chừng ${num((theoSang(t)-1)*100)}%.`:l>.1?'\nThức ăn thừa chìm xuống đáy sẽ sinh khí độc.':''),[['Thả sàng xuống']])}
+// anh Tư, chủ ao bên cạnh: nói theo chuyện đang có trong xóm
+const LOI_TU={
+ benh:'Ao anh dính đốm trắng, xả nước ra kênh rồi. Mấy bữa này em đừng bơm nước vô, anh nói thiệt đó.',
+ cup:'Tối nay cúp điện, em nghe loa chưa? Coi trước máy phát đi, anh cũng đang lo muốn rụng tóc.',
+ mua:'Mưa kiểu này pH tụt lẹ lắm. Rải chút vôi quanh bờ rồi hãy chui vô mùng.',
+ dau:'Anh là Tư, ao kế bên nè. Có gì kẹt thì kêu một tiếng, hàng xóm mà, khỏi khách sáo.',
+ thuong:['Tôm em coi bộ sung dữ. Anh đứng đây ngó mà ham.','Nằm chòi canh ao riết quen, về nhà nằm nệm êm quá ngủ không được.','Anh nuôi mười năm rồi, tới giờ nghe tiếng quạt khựng một cái là vẫn giật mình.','Cà phê không em? Pha hơi đậm, uống xong khỏi cần chài cũng thấy tôm.']};
+const loiTu=()=>S.day==1&&S.trai.soVu==1?LOI_TU.dau:S.neighbor?LOI_TU.benh:S.outage?LOI_TU.cup:['mua','bao'].includes(S.wx[S.day-1])?LOI_TU.mua:LOI_TU.thuong[S.day%LOI_TU.thuong.length];
+function tuUI(){say('Anh Tư',loiTu(),[['Chào anh']],tuS)}
 const YEU_VI={oxy:'oxy thấp',gas:'khí độc cao',benh:'bệnh',mua:'mưa lớn'};
 const tuaChieu=()=>fade(()=>{for(let h=Math.floor(S.h)+1;h<=HET_CU[0];h++)hour(S,h);S.h=HET_CU[0];birds.length=0});
 const xongBuoi=()=>{const c=cuAn(S.h);return c<0||!!S.fed[c]&&(!S.tray||!!S.tray.seen)}; // đã cho ăn và xem sàng, hoặc đã hết giờ cho ăn
