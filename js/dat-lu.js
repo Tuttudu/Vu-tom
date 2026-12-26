@@ -10,11 +10,14 @@ function cocUI(i){const l=S.lu.dat[i],bao=t=>fl(me.x,me.y-28,t);
  if(l&&!l.bat)return bao('Lú đang ngâm, sáng mai ra thăm');
  if(l)return S.h>23.4?bao('Khuya rồi, về ngủ thôi'):lamLu('keo',i,()=>xemLu(i));
  const con=luRanh(S),som=S.h<DAT_LU[0],ly=som?`Từ ${DAT_LU[0]} giờ mới đặt`:!gioDatLu(S.h)?`Quá ${DAT_LU[1]} giờ rồi`:con<1?'Hết lú trống':'';
- say('Cọc số '+(i+1),`Còn ${con} lú trống trong ${S.trai.lu.so} cái. Đặt chiều nay, sáng mai thăm trước ${LU_TRE} giờ, trễ là hao bớt.\nHôm nay ${TEN_NUOC[conNuoc(S)]}, trời ${WX[S.wx[S.day-1]][0].toLowerCase()}.${S.trai.lu.sotay[i].cuoi?`\nLần trước ở đây: ${lanCuoi(S.trai.lu.sotay[i].cuoi)}.`:''}`,
+ say('Cọc số '+(i+1),`Còn ${con} lú trống trong ${S.trai.lu.so} cái. Đặt chiều nay, sáng mai thăm trước ${LU_TRE} giờ, trễ là hao bớt.\nHôm nay ${TEN_NUOC[conNuoc(S)]}, trời ${WX[S.wx[S.day-1]][0].toLowerCase()}.${S.trai.lu.sotay[i].cuoi?`\nLần trước ở đây: ${lanCuoi(S.trai.lu.sotay[i].cuoi)}.`:''}${doanCho(i)?'\n'+doanCho(i):''}`,
  [...Object.entries(MOI).map(([m,{ten,gia:v}])=>[`Mồi ${ten.toLowerCase()} · ${gia(v)}`,()=>{lamLu('dat',i,()=>{datLu(S,i,m);fl(me.x,me.y-30,'Đã đặt lú, còn '+luRanh(S)+' cái')})},ly||(m=='cam'?'Rẻ, con gì cũng ăn chút đỉnh':duMoi(S,m)?'Mùi tanh, cua ưa lắm':'Hết hạn mức nợ'),!!ly||!duMoi(S,m)]),['Sổ tay đặt lú',soTay],['Thôi']])}
 // "2 con cua, 1 mớ ốc"
 const keCon=o=>Object.keys(LOAI).filter(k=>o[k]).map(k=>`${o[k]} ${k=='oc'?'mớ':'con'} ${LOAI[k]}`).join(', ');
-function xemLu(i){const r=keoLu(S,i),co=r.bat.length;
+// nhìn mặt nước đoán chỗ này sung hay cạn
+const doanCho=i=>{const t=S.trai.lu;return t.tru[i]<CAN?'Chỗ này coi bộ cạn, để yên hoặc thả con nhỏ thì mới đông lại.':t.uom[i]>.02?'Mấy con nhỏ mới thả còn quanh đây, vài hôm nữa dễ trúng hơn.':t.tru[i]>SUNG?'Mặt nước lao xao, chỗ này đang sung.':''};
+function xemLu(i){const r=keoLu(S,i),co=r.bat.length,lon=r.bat.filter(c=>!c.nho),nho=r.nho,chon=g=>()=>{conNho(S,i,nho,g);fl(me.x,me.y-30,g?'Bỏ hết vô giỏ':'Thả về kênh');if(!g){snd('splash');burst(COC[i][0]+16,COC[i][1]+4,'#dff4f4',12)}};
+ if(nho.length)return say('Kéo lú, cọc '+(i+1),`${lon.length?`Được ${keCon(demCon(lon))}, đã bỏ vô giỏ.\n`:''}Dính con nhỏ: ${keCon(demCon(nho))}.${r.mat?`\nThăm trễ, thấy dấu ${r.mat} con đã sổng ra.`:''}`,[['Thả con nhỏ',chon(0),'Mấy hôm sau chỗ này dễ trúng hơn'],['Giữ luôn',chon(1),'Có thêm chút đỉnh, giữ hoài thì chỗ này cạn dần']]);
  say('Kéo lú, cọc '+(i+1),(co?`Được ${keCon(demCon(r.bat))}.`:r.mat?'Lú không còn con nào.':'Lú trống trơn.')+(r.mat?`\nThăm trễ, thấy dấu ${r.mat} con đã sổng ra.`:''),[[co?'Bỏ vô giỏ':'Biết rồi'],['Sổ tay đặt lú',soTay]])}
 // sổ tay: từng cọc đã bắt được gì
 const lanCuoi=c=>`${TEN_NUOC[c.nuoc]}, ${WX[c.wx][0].toLowerCase()}, mồi ${MOI[c.moi].ten.toLowerCase()}: ${keCon(c.bat)||'không có gì'}`;
