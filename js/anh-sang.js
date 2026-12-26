@@ -10,7 +10,7 @@ const TONG=[[6,[222,184,204]],[6.8,[255,212,186]],[8,[255,243,224]],[9.5,[255,25
 const MAY={nang:0,nong:0,may:.3,mua:.6,bao:.85};
 function tongMau(h,wx){
  let i=1;while(i<TONG.length-1&&h>TONG[i][0])i++;const[a,p]=TONG[i-1],[b,q]=TONG[i],c=pha(p,q,cl((h-a)/(b-a),0,1)),m=MAY[wx]||0;
- if(!m)return c;const s=(c[0]+c[1]+c[2])/3;return pha(c,[s*.84,s*.95,Math.min(255,s*1.1)],m)}
+ if(!m)return c;const s=(c[0]+c[1]+c[2])/3;const k=demToi(h);return pha(c,[s*(.84+.04*k),s*(.95+.07*k),Math.min(255,s*(1.1+.32*k))],m)}
 const demToi=h=>muot(17.4,19.2,h); // 0 ban ngày, 1 khi đèn sáng hẳn
 
 /* --- bóng đổ: nghiêng cái bóng đen của hình theo hướng nắng --- */
@@ -19,12 +19,14 @@ function hinhDen(s){let c=denMem.get(s);if(!c){c=mk(s.width,s.height);const x=c.
 function nang(h,wx){const c=Math.cos(cl((h-6)/12,0,1)*Math.PI),s=Math.sin(cl((h-6)/12,0,1)*Math.PI);
  return{sx:cl(-c/Math.max(s,.2)*.75,-1.35,1.35),sy:.2+.12*Math.abs(c),a:.34*muot(5.4,7.4,h)*(1-muot(17.3,18.5,h))*(1-(MAY[wx]||0))}}
 // x giữa, y chân; k: hệ số chiều cao, sau: bề dày nhà ăn vô phía sau
-function doBong(c,s,x,y,n,k=1,sau=0,ox=0,oy=0){const H=s.height*k;for(let d=0;d<=sau;d+=2){c.setTransform(1,0,-n.sx*k,-n.sy*k,Math.round(x-s.width/2+n.sx*H)-ox,Math.round(y-d+n.sy*H)-oy);c.drawImage(hinhDen(s),0,0)}c.setTransform(1,0,0,1,0,0)}
-const bongTinh=mk(MW,MH),bongKhung=mk(8,8),bongVat=[];let bongKhoa='';
+function doBong(c,s,x,y,n,k=1,sau=0,ox=0,oy=0){const H=s.height*k;for(let d=0;d<=sau;d++){c.setTransform(1,0,-n.sx*k,-n.sy*k,Math.round(x-s.width/2+n.sx*H)-ox,Math.round(y-d+n.sy*H)-oy);c.drawImage(hinhDen(s),0,0)}c.setTransform(1,0,0,1,0,0)}
+let bongTinh=mk(MW,MH),bongMoi=mk(MW,MH),bongKhoa=-99,bongDo=-1; // bongDo: đang vẽ tới vật thứ mấy trên tấm mới
+const bongKhung=mk(8,8),bongVat=[];
 for(const[s,x,y,,d]of props)bongVat.push(s==house||s==shop?[s,x,y,.62,d]:s==truck?[s,x,y,.8,d]:[s,x,y,1,0]);
-function veBong(h,wx,cx,cy,song){ // đồ đứng yên chỉ vẽ lại khi nắng nhích, người và gà thì mỗi khung
+function veBong(h,wx,cx,cy,song){ // đồ đứng yên chỉ vẽ lại khi nắng nhích, mỗi khung vài vật rồi mới thay tấm cũ để khỏi khựng; người và gà vẽ mỗi khung
  const n=nang(h,wx);if(n.a<.01)return;
- const key=Math.round(h*12);if(key!==bongKhoa){bongKhoa=key;const c=bongTinh.getContext('2d');c.clearRect(0,0,MW,MH);for(const[s,x,y,k,d]of bongVat)doBong(c,s,x,y,n,k,d)}
+ const key=Math.round(h*8),nhay=Math.abs(key-bongKhoa)>1;if(key!==bongKhoa&&(bongDo<0||nhay)){bongKhoa=key;bongDo=0;bongMoi.getContext('2d').clearRect(0,0,MW,MH)}
+ if(bongDo>=0){const c=bongMoi.getContext('2d'),m=nang(bongKhoa/8,wx);for(let i=nhay?99:3;i--&&bongDo<bongVat.length;){const[s,x,y,k,d]=bongVat[bongDo++];doBong(c,s,x,y,m,k,d)}if(bongDo>=bongVat.length){[bongTinh,bongMoi]=[bongMoi,bongTinh];bongDo=-1}}
  if(bongKhung.width!=VW||bongKhung.height!=VH){bongKhung.width=VW;bongKhung.height=VH}
  const b=bongKhung.getContext('2d');b.globalCompositeOperation='copy';b.drawImage(bongTinh,-cx,-cy);b.globalCompositeOperation='source-over';
  for(const[s,x,y]of song)doBong(b,s,x,y,n,1,0,cx,cy);

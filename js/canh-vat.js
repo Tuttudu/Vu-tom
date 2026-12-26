@@ -31,7 +31,7 @@ for(const[s,x,y]of vatThem)bongVat.push([Array.isArray(s)?s[0]:s,x,y,1,0]);
 const CO=[];{const d=ground.getContext('2d').getImageData(0,0,MW,MH).data,xanh=(x,y)=>{if(x<0||y<0||x>=MW||y>=MH)return 0;const k=(y*MW+x)*4;return d[k+1]>140&&d[k]<150&&d[k+2]<100};
  for(let i=0;i<1500&&CO.length<150;i++){const x=6+rnd()*(MW-12)|0,y=14+rnd()*(MH-16)|0;if(![[-8,0],[8,0],[0,-6],[0,4],[-5,3],[5,3],[0,0]].every(([a,b])=>xanh(x+a,y+b)))continue;if(pondD(x,y)<26||x>18&&x<94&&y>168&&y<256)continue;if(noise(x/40,y/40)<.42&&y>76)continue;if(CO.some(c=>Math.hypot(c[1]-x,(c[2]-y)*1.6)<13))continue;const r=rnd();CO.push([r<.45?1:r<.8||y>76?0:2,x,y])}
  CO.sort((a,b)=>a[2]-b[2])}
-function veCo(cx,cy){for(const[k,x,y]of CO)if(x>cx-14&&x<cx+VW+14&&y>cy&&y<cy+VH+18)g.drawImage(buiCo[k],x-12,y-15)}
+function veCo(cx,cy,wx){for(const[k,x,y]of CO)if(x>cx-14&&x<cx+VW+14&&y>cy&&y<cy+VH+18){const s=anhGio(buiCo[k],x,y,wx);g.drawImage(s,x-(s.width>>1),y-15)}}
 // lục bình: mấy dề trôi theo nước ở nửa kênh ngoài, vài dề tấp bờ
 function veLucBinh(){const t=tr();for(let i=0;i<7;i++){const y=(hsh(i,91)*60+i*75+t*5)%(MH+40)-20,x=canalX(y)+54+hsh(i,95)*18+Math.sin(t*.5+i)*1.5,s=lucBinh[i%3];g.fillStyle='rgba(8,34,52,.28)';g.fillRect((x-s.width/2|0)+2,(y|0)+s.height/2-2|0,s.width-3,4);g.drawImage(s,x-s.width/2|0,y-s.height/2|0)}
  for(const[y,k]of[[128,1],[318,2],[338,0],[182,0]]){const s=lucBinh[k];g.drawImage(s,canalX(y)+12-s.width/2+6|0,y-s.height/2+Math.sin(t*.9+y)*.8|0)}}

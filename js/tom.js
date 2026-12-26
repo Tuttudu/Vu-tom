@@ -24,7 +24,7 @@ function veTom(s,noi){
  const cnt=Math.min(70,Math.round(14+s.n/4500)),t=calm?0:T;
  for(let i=0;i<cnt;i++){const f=shr[i],L=daiTom(s,i),d=((Math.round(f.a/TAU*16)%16)+16)%16,c=hinhTom(L,d,[0,1,2,1][(t*(noi?2.2:4)*f.s+i|0)%4],noi),x=Math.round(f.x),y=Math.round(f.y),o=c.width/2;
   if(noi){const v=calm?.5:(T*.7+i*.37)%1;if(i%2)veVong(wg,x+Math.cos(f.a)*L*.4,y+Math.sin(f.a)*L*.33,2+v*6,(1-v)*.8);wg.drawImage(c,x-o,y-o);if((t*3+i)%5<1.4){wg.fillStyle='#fff';const u=x+Math.cos(f.a)*(L*.5+1),w=y+Math.sin(f.a)*(L*.42+1);wg.fillRect(u|0,(w|0)-1,2,2);wg.fillRect((u|0)+2,(w|0)-3,1,1)}}
-  else{wg.globalAlpha=hsh(i,77)<.3?.42:.74;wg.drawImage(c,x-o,y-o)}}
+  else{wg.globalAlpha=hsh(i,77)<.3?.5:.86;wg.drawImage(c,x-o,y-o)}}
  wg.globalAlpha=1}
 // viên thức ăn nổi rồi vơi dần, kèm các vòng nước
 function veRai(){

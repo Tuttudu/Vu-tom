@@ -2,14 +2,15 @@
 const AOX=196,AOY=176,AOW=312,AOH=190,tr=()=>calm?0:T; // khung ao; thời gian cho chuyển động trang trí
 // mây in xuống nước: một dải 420px trôi vòng, tô lại theo màu trời mỗi khi giờ nhích
 const mayHinh=(()=>{const B=[];for(const[x,y,k]of[[40,30,1],[165,74,1.25],[300,36,.9],[95,128,1.1],[250,142,1],[370,112,1.2]])for(const[a,b,r]of[[0,0,20],[-20,4,13],[19,3,15],[36,7,9],[-34,7,8]])B.push([x+a*k,y+b*k,r*k]);
- return anh(420,AOH,(x,y)=>{let v=0;for(const[a,b,r]of B){let d=Math.abs(x-a);d=Math.min(d,420-d);v=Math.max(v,1-Math.hypot(d,(y-b)*2.1)/r)}return v>0?[255,255,255,bac(v*1.7,x,y,2)]:0})})();
+ const V=new Float32Array(420*AOH);for(const[a,b,r]of B)for(let y=Math.max(0,b-r/2.1|0);y<Math.min(AOH,b+r/2.1+1);y++)for(let x=a-r|0;x<=a+r;x++){const k=y*420+(x+420)%420;V[k]=Math.max(V[k],1-Math.hypot(x-a,(y-b)*2.1)/r)}
+ return anh(420,AOH,(x,y)=>{const v=V[y*420+x];return v>0?[255,255,255,bac(v*1.7,x,y,2)]:0})})();
 const mayMau=mk(420,AOH);let mayKhoa='';
 const TROI=[[6,[255,196,190]],[7.5,[255,232,214]],[9,[236,250,255]],[15.5,[240,250,255]],[17,[255,214,160]],[18,[255,176,172]],[19.2,[170,140,210]],[20.5,[130,150,220]],[24,[120,140,215]]];
 function mauTroi(h){let i=1;while(i<TROI.length-1&&h>TROI[i][0])i++;const[a,p]=TROI[i-1],[b,q]=TROI[i];return pha(p,q,cl((h-a)/(b-a),0,1))}
 // hàng cây bờ bắc soi ngược xuống ao
 const cayGuong=mk(AOW,86);{const x=cayGuong.getContext('2d');x.scale(1,-1);for(const[s,X,Y]of[[palms[2],250,-8],[palms[1],330,-14],[palms[0],400,-8],[palms[2],455,-18]])x.drawImage(s,X-AOX-32,-s.height-Y)}
 // gợn sát bờ, 3 khung
-const vienBo=[0,1,2].map(f=>anh(AOW,AOH,(x,y)=>{const p=pondD(x+AOX,y+AOY)+(noise((x+AOX)/5,(y+AOY)/5)-.5)*2;const b=-4.2-f*1.6;return p<b&&p>b-1.1&&noise(x/7+f*9,y/7)>.36?[232,255,244,.5]:0}));
+const vienBo=[0,1,2].map(f=>anh(AOW,AOH,(x,y)=>{const e=pondD(x+AOX,y+AOY);if(e>-2||e<-11)return 0;const p=e+(noise((x+AOX)/5,(y+AOY)/5)-.5)*2;const b=-4.2-f*1.6;return p<b&&p>b-1.1&&noise(x/7+f*9,y/7)>.36?[232,255,244,.5]:0}));
 // vòng tròn loang, bán kính 1 tới 34
 const vong=Array.from({length:35},(_,r)=>r?anh(r*2+3,Math.ceil(r*1.15)+3,(x,y)=>{const d=Math.hypot(x-r-1,(y-(Math.ceil(r*1.15)+2)/2)/.56);return Math.abs(d-r)<.62&&(r<8||noise(x/3+r,y/3)>.42)?[238,255,252,1]:0}):null);
 const veVong=(c,x,y,r,a)=>{const v=vong[cl(Math.round(r),1,34)];c.globalAlpha=a;c.drawImage(v,Math.round(x-v.width/2),Math.round(y-v.height/2));c.globalAlpha=1};
@@ -64,5 +65,5 @@ function veAnhNuoc(h,wx){const k=demToi(h),t=tr();if(!k)return;
  const vet=(x,y,n,w,c,a)=>{g.fillStyle=c;for(let j=0;j<n;j+=2){const b=Math.abs(Math.sin(t*2.3+j*1.9))*w+1|0;g.globalAlpha=a*k*(1-j/n);g.fillRect(Math.round(x-b/2+Math.sin(t*1.7+j*.7)*1.5),y+j,b,1)}};
  vet(271,279,40,8,'#ffe09a',.85);vet(474,190,28,11,'#ffc873',.6);
  if(!MAY[wx]){for(let i=0;i<22;i++){const x=(212+hsh(i,61)*280)|0,y=(188+hsh(i,67)*160)|0;if(!trongAo(x,y))continue;g.globalAlpha=k*(calm?.5:.3+.4*Math.sin(t*1.5+i*2));if(g.globalAlpha<.05)continue;g.fillStyle='#dfe8ff';g.fillRect(x,y,1,1)}
-  g.fillStyle='#f6f1cf';for(let j=-7;j<=7;j++){const w=Math.sqrt(56-j*j),o=Math.round(Math.sin(t*1.8+j*.9)*(j>0?1.6:.7));g.globalAlpha=k*(j>1&&j%2?.4:.85);g.fillRect(Math.round(378-w)+o,262+j,Math.round(w*2),1)}vet(378,272,18,12,'#f6f1cf',.6)}
+  g.fillStyle='#f6f1cf';for(let j=-7;j<=7;j++){const w=Math.sqrt(56-j*j),o=Math.round(j<2?0:Math.sin(t*1.8+j*.9)*1.8);g.globalAlpha=k*(j>1&&j%2?.4:.85);g.fillRect(Math.round(378-w)+o,262+j,Math.round(w*2),1)}vet(378,272,18,12,'#f6f1cf',.6)}
  g.globalAlpha=1}

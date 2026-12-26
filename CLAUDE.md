@@ -14,11 +14,12 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 4. `js/mat-nuoc.js`: mặt ao và kênh: màu nước `mauNuoc`, phản chiếu, sóng, bọt quạt, vòng mưa (chỉ để nhìn).
 5. `js/tom.js`: hình con tôm theo cỡ, búng nước khi rải thức ăn, nổi đầu khi thiếu oxy (chỉ để nhìn).
 6. `js/canh-vat.js`: cảnh vật trang trí không va chạm: cỏ, lau sậy, rào, xe máy, dây phơi, lục bình (chỉ để nhìn).
-7. `js/trang-thai.js`: biến trạng thái (`S`, `me`, `sel`...), vẽ khung hình `draw`, cập nhật `tick`; kèm `$`, `calm`.
-8. `js/tuong-tac.js`: các điểm tương tác `SPOTS`, dụng cụ, cho ăn, ngủ, mua bán, kết thúc vụ.
-9. `js/giao-dien.js`: hộp thoại `say`, bảng chỉ số `hud`, gợi ý `hint`.
-10. `js/am-thanh.js`: tiếng động `snd` và nhạc nền.
-11. `js/luu-game.js`: lưu và mở game, bắt đầu vụ, phím và cảm ứng, vòng lặp `frame`, `boot`, `window.VT` cho playtest.
+7. `js/chuyen-dong.js`: gió lay cây cỏ (khung vẽ sẵn), khói bếp, chuồn chuồn (chỉ để nhìn).
+8. `js/trang-thai.js`: biến trạng thái (`S`, `me`, `sel`...), vẽ khung hình `draw`, cập nhật `tick`; kèm `$`, `calm`.
+9. `js/tuong-tac.js`: các điểm tương tác `SPOTS`, dụng cụ, cho ăn, ngủ, mua bán, kết thúc vụ.
+10. `js/giao-dien.js`: hộp thoại `say`, bảng chỉ số `hud`, gợi ý `hint`.
+11. `js/am-thanh.js`: tiếng động `snd` và nhạc nền.
+12. `js/luu-game.js`: lưu và mở game, bắt đầu vụ, phím và cảm ứng, vòng lặp `frame`, `boot`, `window.VT` cho playtest.
 
 `css/giao-dien.css`: toàn bộ kiểu dáng và font.
 
