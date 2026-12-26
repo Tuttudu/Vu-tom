@@ -20,14 +20,22 @@ function tachTrai(s){const t=moiTrai();for(const k of['money','fans','gen','net'
 function themSoNo(s){const t=s.trai,g=t.nghi,lai=profit(s),nghi=t.soVu-1+(g?.giaDinh?1:0),cu=t.su.reduce((a,b)=>a+b.loi,0)+(s.over?0:lai);
  const giaDinh=nghi*18; // mức của bản v3
  t.chi={giaDinh,caiTao:nghi?VON+cu-t.dauTu-giaDinh-(g?.xuly||0)-t.money:0,lai:0,ban:0};
- if(g){g.dau??=t.money;g.ban=0}s.dau=null;if(t.soVu<2)return;
+ Object.assign(s,{chet:{},suc:{},hut:{}});if(g){g.dau??=t.money;g.ban=0}s.dau=null;if(t.soVu<2)return;
  const m=t.money+(g?.giaDinh?g.giaDinh+g.tienCaiTao+g.xuly+g.dauTu:0)-lai;s.dau=chepTrai({...t,money:m,soVu:t.soVu-1,nghi:{...moNghi('so'),dau:m,giaDinh:0,caiTao:s.caiTao,tienCaiTao:0}})}
 /* Nghỉ vụ đi qua các bước: can (lên cân) > ketqua > (banbot, nếu nợ quá hạn mức) > caitao > so (sổ nghỉ vụ) <> coba (mua sắm), so <> matdo > vụ mới. Bán hết thiết bị vẫn không đủ thì ketqua > traao > doitrai.
    Mỗi hàm dưới đây vừa đổi tiền vừa đổi bước trong một lần, giao diện lưu ngay sau đó: mở lại bản lưu không bao giờ trừ tiền lần hai. */
 const moNghi=buoc=>({buoc,xuly:0,dauTu:0,ban:0}); // xuly, dauTu: tiền mua vật tư, thiết bị lúc nghỉ, tính cho vụ sắp thả
 function lenCan(S){const uoc=S.estN*S.w/1000*.97;S.trai.nghi={...moNghi('can'),can:{uoc,...sell(S,1)}}}
 function chotVu(S,lost){if(S.over)return;const t=S.trai;S.over=1;
- t.su.push({vu:t.soVu,d:S.d,ngay:Math.min(S.day,LAST),size:Math.round(1000/S.w),kg:Math.round(S.sold),loi:profit(S),dauTu:S.dauTu,sap:lost?1:0});t.nghi={...moNghi('ketqua'),dau:t.money}}
+ t.su.push({vu:t.soVu,d:S.d,ngay:Math.min(S.day,LAST),size:Math.round(1000/S.w),kg:Math.round(S.sold),loi:profit(S),dauTu:S.dauTu,sap:lost?1:0,vi:lost||profit(S)<0?lyDoLo(S,lost):null});t.nghi={...moNghi('ketqua'),dau:t.money}}
+// Lý do chính làm vụ thua: quy từng thứ ra tiền rồi lấy cái lớn nhất. Con tôm chết tính theo giá nếu nuôi được tới cuối vụ.
+function lyDoLo(S,lost){const W=mucTieu(LAST),gia=w=>w*price(w)/1e6,con=S.sold*1000/(.97*S.w),d={},cong=(k,v)=>{if(v>0)d[k]=(d[k]||0)+v};
+ const nang=Object.keys(S.suc).reduce((a,b)=>S.suc[b]>(S.suc[a]||0)?b:a,'oxy');
+ for(const k in S.chet)cong(k=='yeu'?nang:k,S.chet[k]*gia(W));
+ for(const k in S.hut)cong({bo:'doi',benh:'phan',yeu:nang}[k]||k,S.hut[k]*con*price(W)/1e6);
+ if(!lost&&S.day<26)cong(S.sick=='dom'?'dom':'som',con*(gia(W)-gia(mucTieu(S.day))));
+ cong('gia',S.income*(1/S.market-1));cong('du',(S.kg-S.sold*1.6)*FEED*(lost?0:1));cong('lai',S.cost.lai);
+ const k=Object.keys(d).reduce((a,b)=>d[b]>(d[a]||0)?b:a,'phi');return d[k]>Math.abs(profit(S))*.25?k:'phi'}
 const laiNghi=S=>Math.max(0,-S.trai.money)*LAI_NGHI;
 const TOI_THIEU=()=>tienGiong(60)+CAM_DAU; // ít nhất phải còn chừng này trong hạn mức thì mới thả được vụ sau
 // còn thiếu bao nhiêu để trả các khoản bắt buộc rồi thả được vụ thưa nhất; 0 là đủ

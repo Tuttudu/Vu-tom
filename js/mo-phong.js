@@ -40,11 +40,16 @@ function newGame(d,trai=moiTrai(),caiTao='ky'){
  while(wx.length<LAST+4){const p=wx.at(-1),r=R();wx.push(p=='bao'?(r<.5?'mua':'may'):p=='mua'?(r<.2?'bao':r<.5?'mua':r<.8?'may':'nang'):r<.45?'nang':r<.62?'nong':r<.82?'may':r<.95?'mua':'bao')}
  const n=d*1000,giong=tienGiong(d);trai.money-=giong;
  return{v:BAN,trai,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,caiTao,sludge:CAI_TAO[caiTao].day,phb:7.9,health:92,on:1,
-  cost:{giong,an:0,dien:0,xuly:0,lai:0},dauTu:0,dau:null,income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,
+  cost:{giong,an:0,dien:0,xuly:0,lai:0},dauTu:0,dau:null,chet:{},suc:{},hut:{},income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,
   did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[[1,1.5]],over:0,tips:{},...moiUoc(1.5),an:[0,0],bo:0,doi:0,tieu:0}
 }
 const bio=S=>S.n*S.w/1000;
 const ph=(S,h=S.h)=>S.phb+S.algae/100*1.1*Math.cos((h-15)/24*TAU);
+// ghi vì đâu mà tôm chết (S.chet, số con) và mất sức (S.suc), để cuối vụ nói lý do thua. Chỉ ghi, không đổi kết quả; hệ số phải khớp với hour()
+function ghiChet(S,k,st,dev,ngop,doi){const c=S.chet,s=S.suc,cong=(o,n,v)=>{if(v>0)o[n]=(o[n]||0)+v};
+ cong(c,'oxy',(Math.max(0,2-S.o)*.022+ngop*NO_HAO)*k);cong(c,'gas',Math.max(0,S.gas-4)*.0022*k);cong(c,'ph',Math.max(0,dev-.4)*.004*k);cong(c,'yeu',S.health<35?.0015*k:0);cong(c,'doi',doi*DOI_HAO*k);
+ if(S.sick)cong(c,S.sick,(S.sick=='dom'?.013:.0006)*k);
+ cong(s,'oxy',Math.max(0,3.5-S.o)*1.6+ngop*NO_SUC);cong(s,'gas',Math.max(0,S.gas-2)*.7);cong(s,'ph',dev*2);cong(s,'doi',st>0?0:doi*DOI_SUC);if(S.sick)cong(s,S.sick,.5)}
 function hour(S,h,dry){
  const sun=h>=6&&h<18?Math.sin((h-6)/12*Math.PI):0,wf=WX[S.wx[S.day-1]][1],B=bio(S),rain=S.wx[S.day-1]=='mua'?1:S.wx[S.day-1]=='bao'?2:0;
  const off=S.outage&&h>=19&&!S.trai.gen,f=off?0:S.on;
@@ -59,7 +64,7 @@ function hour(S,h,dry){
  if(doi&&S.health>DOI_SAN)S.health=Math.max(DOI_SAN,S.health-doi*DOI_SUC);
  let m=.00013*(1+S.d/400)+Math.max(0,2-S.o)*.022+Math.max(0,S.gas-4)*.0022+Math.max(0,dev-.4)*.004+(S.health<35?.0015:0)+doi*DOI_HAO+ngop*NO_HAO;
  if(S.sick=='dom')m+=.013;if(S.sick=='phan')m+=.0006;
- const x=S.n*Math.min(m,.5);S.n-=x;S.dead+=x;S.minO=Math.min(S.minO,S.o);
+ const x=S.n*Math.min(m,.5);S.n-=x;S.dead+=x;if(!dry)ghiChet(S,x/m,st,dev,ngop,doi);S.minO=Math.min(S.minO,S.o);
  // hết giờ một cữ thì xét có bỏ cữ không; hết cữ chiều thì tính ngày đói, ăn đủ lại thì hồi trong 1 tới 2 ngày
  const c=HET_CU.indexOf(h);if(c>=0&&S.an[c]<CU_DU)S.bo=1;
  if(c==1)S.doi=Math.min(...S.an)<CU_DU?S.doi+1:Math.max(0,Math.min(S.doi,2)-1);
@@ -117,6 +122,7 @@ function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
  }
  if(S.doi>1&&S.bo)log.push(`Tôm đói ${S.doi} ngày liền: yếu sức dần, con lớn ăn con nhỏ. Cho ăn đủ hai cữ thì 1 tới 2 ngày là lại sức.`);
  const lo=[0,1].filter(c=>!S.fed[c]),q=S.qua;S.mat.bo=lo.length;
+ {const g=tangToiDa(S,q.w)/2;for(const k in S.mat)S.hut[k]=(S.hut[k]||0)+S.mat[k]*g} // gam mỗi con hụt trong vụ, theo từng lý do
  const res={low:S.minO,dead:S.dead-d0,grow:S.w-w0,log,lo,lon:S.lon,toiDa:Math.max(S.lon,tangToiDa(S,q.w)),vi:Object.keys(S.mat).reduce((x,y)=>S.mat[y]>S.mat[x]?y:x),
   w0:q.w,w1:S.estW,gia0:giaUoc(S,w0,q.m,q.b),gia1:giaUoc(S)};
  Object.assign(S,moiUoc(S.estW,S.market,S.sick?1:0));
