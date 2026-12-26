@@ -24,7 +24,7 @@ function feedUI(){
  const slot=cuAn(S.h);if(slot<0)return fl(me.x,me.y-28,`Quá ${HET_CU[1]} giờ, để mai cho ăn`);if(S.fed[slot])return fl(me.x,me.y-28,slot?'Cữ chiều cho rồi':`Cữ sáng cho rồi, ${HET_CU[0]} giờ quay lại`);
  const base=advise(S),st=base>60?5:base>20?2:1;let kg=Math.max(1,Math.round((base)/st)*st);
  say(slot?'Cữ chiều':'Cữ sáng',`Sách vở khuyên khoảng ${num(base)} kg, tính theo số tôm bạn nghĩ là còn trong ao.${S.lastTray?'\nLần trước rải '+num(S.lastKg)+' kg: '+S.lastTray:'\nRải xong nhớ ra cầu xem sàng để biết thừa hay thiếu.'}`,
- [[`Rải thức ăn`,()=>{if(S.money-kg*FEED<-DEBT){fl(me.x,me.y-28,'Hết hạn mức nợ, không lấy được cám!');return}feed(S,kg);const[x,y]=inP();burst(x,y,'#b9763c',40,30);snd('splash');fl(x,y,num(kg)+' kg')}],['Để sau']]);
+ [[`Rải thức ăn`,()=>{if(S.money-kg*FEED<-DEBT){fl(me.x,me.y-28,'Hết hạn mức nợ, không lấy được cám!');return}feed(S,kg);const[x,y]=inP();burst(x,y,'#b9763c',40,30);raiThucAn(x,y);snd('splash');fl(x,y,num(kg)+' kg')}],['Để sau']]);
  const d=$('dextra');d.innerHTML='<div id="step"><button id="kgm" aria-label="Bớt">−</button><output id="kgv"></output><button id="kgp" aria-label="Thêm">+</button><span id="kgc"></span></div>';
  const up=()=>{$('kgv').textContent=num(kg)+' kg';$('kgc').textContent=mon(kg*FEED)};$('kgm').onclick=()=>{kg=Math.max(1,kg-st);up()};$('kgp').onclick=()=>{kg+=st;up()};up()}
 function tray(){

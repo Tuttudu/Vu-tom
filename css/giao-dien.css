@@ -38,6 +38,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .fl{position:absolute;transform:translate(-50%,-100%);color:#fff;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;font-size:24px;white-space:nowrap;animation:up 1.7s forwards}
 @keyframes up{to{margin-top:-46px;opacity:0}}
 #sys{position:absolute;right:14px;bottom:16px;display:flex;gap:8px}
+#mo,#sys canvas{display:none}
 #sys button{height:44px;padding:0 12px;border:3px solid var(--deep);background:var(--cream)}
 #tua{position:absolute;left:50%;bottom:148px;transform:translateX(-50%);height:46px;padding:0 18px;white-space:nowrap;font-size:24px;background:var(--gold);border:3px solid var(--deep)}
 #touch{display:none}
@@ -69,14 +70,24 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(max-width:1150px){#sys{bottom:auto;top:224px}}
 @media(max-width:760px),(max-height:520px){
  body{font-size:19px}
- #left{left:9px;top:9px;width:150px;padding:5px 8px}#left b{font-size:22px}#money{font-size:21px}
- #right{right:9px;top:9px;width:172px;padding:5px 8px}.bar{grid-template-columns:58px 1fr 32px;gap:4px;font-size:17px;line-height:18px}.bar i{height:9px}#size{font-size:17px}
- #hint{left:6px;top:160px;width:auto;right:6px;font-size:18px;padding:5px 9px}
+ /* lưới: hàng 1 hai bảng, hàng 2 gợi ý và nút; bảng cao thấp gì gợi ý cũng nằm dưới */
+ #hud{display:grid;grid-template:"trai phai phai" auto "goi goi nut" auto / 150px 1fr 148px;gap:12px;padding:9px;align-content:start;align-items:start}
+ #left,#right,#hint,#sys{position:relative;inset:auto}
+ #left{grid-area:trai;width:150px;padding:5px 8px}#left b{font-size:22px}#money{font-size:21px}
+ #right{grid-area:phai;justify-self:end;width:172px;padding:5px 8px}
+ #right:not(.mo) .phu:not(.warn):not(.bad),#right:not(.mo) #size{display:none}
+ #mo{display:block;position:absolute;inset:0;background:none;border:0;padding:0}
+ #mo::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--gold)}
+ #right.mo #mo::after{border:6px solid transparent;border-top:0;border-bottom-color:var(--gold)}
+.bar{grid-template-columns:58px 1fr 32px;gap:4px;font-size:17px;line-height:18px}.bar i{height:9px}#size{font-size:17px}
+ #hint{grid-area:goi;justify-self:start;width:auto;max-width:300px;font-size:18px;padding:5px 9px}
  #hot{bottom:10px;gap:3px;padding:5px}#hot button{width:48px;height:48px}#hot canvas{width:32px;height:32px}#tool{bottom:80px;font-size:19px}#tua{bottom:112px}
- #sys{right:9px;bottom:auto;top:222px}#sys button{font-size:18px}
+ #sys{grid-area:nut}#sys button{flex:none;width:44px;padding:0;display:grid;place-items:center}#sys canvas{display:block;width:24px;height:24px}#sys span{display:none}
  #dtext{font-size:21px}#dopts.two{grid-template-columns:1fr}
 }
-@media(max-height:520px){#hint{top:120px;right:auto;width:250px}#sys{top:172px}#dlg.dung #dopts{grid-template-columns:1fr 1fr}#dlg.dung h2{font-size:38px}}
+/* điện thoại xoay ngang: dồn hết lên một hàng để không đụng cần điều khiển */
+@media(max-height:520px) and (min-width:640px){#hud{grid-template:"trai goi nut phai" auto / 150px 1fr 148px 172px}}
+@media(max-height:520px){#dlg.dung #dopts{grid-template-columns:1fr 1fr}#dlg.dung h2{font-size:38px}}
 @media(pointer:coarse){
  #touch{display:block}
  #pad{position:absolute;left:18px;bottom:84px;width:124px;height:124px;border-radius:50%;background:#0c3b4777;border:3px solid #fff8;pointer-events:auto;touch-action:none}

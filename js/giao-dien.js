@@ -16,6 +16,14 @@ function fl(x,y,t){const e=document.createElement('div');e.className='fl';e.text
 $('hot').innerHTML=TOOLS.map(([k,n],i)=>`<button data-i="${i}" title="${n}" aria-label="${n}"><small>${i+1}</small><canvas width="18" height="18"></canvas><em></em></button>`).join('');
 [...$('hot').children].forEach((b,i)=>{b.querySelector('canvas').getContext('2d').drawImage(icons[TOOLS[i][0]],0,0);b.onclick=()=>{sel=i;hud();cv.focus({preventScroll:true})}});
 $('bars').innerHTML=['Oxy','pH','Khí độc','Tảo','Sức tôm'].map(n=>`<div class="bar"><span>${n}</span><i><u></u></i><span></span></div>`).join('');
+// nút biểu tượng cho màn hình nhỏ: dấu hỏi, tạm dừng và cái loa
+function veNut(id,hinh){const x=$(id).querySelector('canvas').getContext('2d');x.clearRect(0,0,12,12);hinh.forEach((h,y)=>[...h].forEach((c,i)=>{if(c!='.'){x.fillStyle=c=='x'?'#c93a2b':'#17616f';x.fillRect(i,y,1,1)}}))}
+veNut('help',['............','...#####....','..##...##...','..##...##...','.......##...','......##....','.....##.....','.....##.....','............','.....##.....','.....##.....','............']);
+veNut('stop',['............','............',...Array(8).fill('..###..###..'),'............','............']);
+function nutAm(){const t=mute?'Âm: tắt':'Âm: bật';$('snd').setAttribute('aria-label',t);$('snd').querySelector('span').textContent=t;
+ veNut('snd',mute?['............','....#.......','...##.......','..###..x..x.','#####...xx..','#####...xx..','#####..x..x.','..###.......','...##.......','....#.......','............','............']:['............','....#....#..','...##.....#.','..###..#..#.','#####...#.#.','#####...#.#.','#####...#.#.','..###..#..#.','...##.....#.','....#....#..','............','............'])}
+// màn hình nhỏ: bảng chỉ số chỉ hiện oxy, khí độc và cái đang cảnh báo; chạm để mở đủ
+$('mo').onclick=()=>{const m=$('right').classList.toggle('mo');$('mo').setAttribute('aria-expanded',m);$('mo').setAttribute('aria-label',m?'Thu gọn chỉ số ao':'Xem đủ chỉ số ao');cv.focus({preventScroll:true})};
 function hint(){
  if(S.sick=='dom')return['Đốm trắng! Chạy ra gặp chú Sáu thu gấp, tôm chết từng giờ.',1];
  if(S.o<3.3)return['Tôm nổi đầu! Bật thêm quạt ở tủ điện, hoặc tạt oxy viên.',1];
@@ -35,7 +43,7 @@ function hud(){
  const H=Math.floor(S.h),set=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v};
  set('day',`Ngày ${S.day}/${LAST}`);set('wx',`${H}:${String(Math.floor((S.h%1)*6)*10).padStart(2,'0')} · ${WX[S.wx[S.day-1]][0]}`);set('money',mon(S.money));$('money').className=S.money<0?'neg':'';
  const p=ph(S),B=[[S.o/10,dec(S.o),S.o<3.3?2:S.o<4.5?1:0],[(p-6)/4,dec(p),p<7.2||p>9.1?2:p<7.4||p>8.8?1:0],[S.gas/6,dec(S.gas),S.gas>2.6?2:S.gas>1.6?1:0],[S.algae/100,num(S.algae)+'%',S.algae>88?2:S.algae>75?1:0],[S.health/100,num(S.health)+'%',S.health<50?2:S.health<70?1:0]];
- [...$('bars').children].forEach((e,i)=>{const[v,t,c]=B[i];e.className='bar'+['',' warn',' bad'][c];e.querySelector('u').style.width=cl(v,.03,1)*100+'%';e.lastChild.textContent=t});
+ [...$('bars').children].forEach((e,i)=>{const[v,t,c]=B[i];e.className='bar'+(i==0||i==2?'':' phu')+['',' warn',' bad'][c];e.querySelector('u').style.width=cl(v,.03,1)*100+'%';e.lastChild.textContent=t});
  set('size',`Ước size ${num(1000/S.estW)} · ${num(S.estN/1000)} nghìn con`);
  $('tua').hidden=!!open||!!busy||!xongBuoi();set('tua',cuAn(S.h)?'Về ngủ':'Tua tới chiều');
  const[t,b]=hint();set('hint',t);$('hint').className=b?'bad':'';
