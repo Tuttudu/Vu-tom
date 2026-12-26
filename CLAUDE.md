@@ -29,7 +29,7 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 - `hour(S,h)` chạy một giờ: oxy, khí độc, pH, sức tôm, tôm chết, tiền điện.
 - `feed(S,kg)` cho ăn một cữ. `night(S)` chạy tới 6 giờ sáng, gồm bệnh, sự kiện, giá.
 - `forecast(S,kg)` dự báo oxy thấp nhất đêm nay, tính thử như vừa rải thêm `kg`. `sell(S,tỉLệ)` bán tôm.
-- `S.n`, `S.w` là số thật; `S.estN`, `S.estW` là số người chơi ước lượng. Giao diện chỉ được hiện số ước lượng.
+- `S.n`, `S.w` là số thật; `S.estN`, `S.estW` là số người chơi ước lượng. Giao diện chỉ được hiện số ước lượng. Ngoại lệ: chú Sáu bắt mẫu tại chỗ nên nói size và giá mỗi ký thật; tổng tiền thì vẫn theo `S.estN`, hiện dạng khoảng (`giaUoc`, `khoang`).
 - Phần cho ăn: `trangCu(S,c)` trạng thái cữ sáng/chiều; `tangUoc`, `tangToiDa`, `giaUoc`, `ghiUoc` tính số cho cảnh báo và báo cáo sáng, chỉ từ số ước lượng. `S.an`, `S.bo`, `S.doi` theo dõi đói; `S.tieu` là kg thức ăn còn trong bụng, làm tốn oxy; `S.hist` là `[ngày, size ước lượng]` cho biểu đồ.
 - `nangCap(s)` chuyển bản lưu cũ lên `BAN` (hiện là 2).
 

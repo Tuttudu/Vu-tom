@@ -70,7 +70,11 @@ const anDuoc=S=>Math.min(1,appetite(S)*1.04); // tôm chịu ăn mấy phần m�
 const tangUoc=(S,kg,w=S.estW)=>kg*1000/(S.estN*1.25)*cl(1.08-S.estN*w/16e6,.7,1); // ăn chừng này kg thì mỗi con lớn thêm mấy gam
 const cuSeLo=S=>[0,1].filter(c=>!S.fed[c]&&c>=(cuAn(S.h)<0?1:cuAn(S.h))); // đi ngủ bây giờ thì bỏ những cữ nào
 function tangToiDa(S,w){let x=w;for(let i=0;i<2;i++)x+=tangUoc(S,S.estN*x/1000*rate(x)*1.5,x);return x-w} // no đủ hai cữ, nước tốt
-const giaUoc=(S,w,m,b)=>S.estN*w/1000*.97*price(w)*m*(b?.72:1)/1000; // ao đáng bao nhiêu triệu
+// ao đáng bao nhiêu triệu: size w và giá là số chú Sáu bắt mẫu tại chỗ, số con là số ước lượng. Bảng chú Sáu và báo cáo sáng dùng chung hàm này.
+const giaUoc=(S,w=S.w,m=S.market,b=S.sick)=>S.estN*w/1000*.97*price(w)*m*(b?.72:1)/1000;
+// độ rộng khoảng đoán quanh số ước lượng: mới chài thì hẹp, lâu chưa chài thì rộng. ƯỚC LƯỢNG: chài lệch tối đa 8%, cả vụ hao chừng 15%.
+const CHAI_MOI=3,DOAN_HEP=.1,DOAN_RONG=.25;
+const moiChai=S=>S.sampled!=null&&S.day-S.sampled<=CHAI_MOI;
 // ghi cữ này lớn thêm bao nhiêu, hụt bao nhiêu và vì đâu
 function ghiUoc(S,kg){const a=advise(S),tran=anDuoc(S),an=Math.min(kg/a,tran),them=tangUoc(S,a*an),f=sucAn(S),vi=Object.keys(f).reduce((x,y)=>f[y]<f[x]?y:x);
  S.mat.thieu=(S.mat.thieu||0)+tran-an;S.mat[vi]=(S.mat[vi]||0)+1-tran;S.lon+=them;S.estW+=them}
@@ -110,7 +114,7 @@ function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
  if(S.doi>1&&S.bo)log.push(`Tôm đói ${S.doi} ngày liền: yếu sức dần, con lớn ăn con nhỏ. Cho ăn đủ hai cữ thì 1 tới 2 ngày là lại sức.`);
  const lo=[0,1].filter(c=>!S.fed[c]),q=S.qua;S.mat.bo=lo.length;
  const res={low:S.minO,dead:S.dead-d0,grow:S.w-w0,log,lo,lon:S.lon,toiDa:Math.max(S.lon,tangToiDa(S,q.w)),vi:Object.keys(S.mat).reduce((x,y)=>S.mat[y]>S.mat[x]?y:x),
-  w0:q.w,w1:S.estW,gia0:giaUoc(S,q.w,q.m,q.b),gia1:giaUoc(S,S.estW,S.market,S.sick)};
+  w0:q.w,w1:S.estW,gia0:giaUoc(S,w0,q.m,q.b),gia1:giaUoc(S)};
  Object.assign(S,moiUoc(S.estW,S.market,S.sick?1:0));
  S.dead0=S.dead;S.w0=S.w;S.did={};S.fed=[0,0];S.an=[0,0];S.tray=null;S.hist.push([S.day,+S.estW.toFixed(2)]); // size ước lượng mỗi sáng, cho biểu đồ
  return res

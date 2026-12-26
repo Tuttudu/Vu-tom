@@ -83,9 +83,9 @@ CHOAN=r'''async()=>{const loi=[],ok=(c,t)=>{if(!c)loi.push('cho an: '+t)},doi=t=
  moi(17.9,[1,0]);ok(!hint()[1],'chua 18 gio da canh bao');moi(18,[1,0]);ok(/Tôm đang đói, bỏ cữ chiều là chậm lớn/.test($('hint').textContent)&&$('hint').className=='bad','thieu canh bao 18 gio');
  moi(16,[1,0]);bed();ok(dau()=='Ra cho ăn'&&/Chưa cho ăn cữ chiều, tôm sẽ lớn chậm khoảng [\d,]+ g/.test($('dextra').textContent),'thieu canh bao truoc khi ngu');
  moi(21.5,[1,0]);$('tua').click();ok(/lớn chậm/.test($('dextra').textContent)&&/^Ngủ/.test(dau()),'nut ve ngu sau 21 gio');moi(16,[1,1]);bed();ok(!$('dextra').textContent,'cho an du ma con canh bao');
- // bao cao va canh bao khong doi khi chi doi so tom that
- const chu=async(n,w)=>{moi(16,[0,0]);S.n=n;S.w=w;S.did.chuong=1;const r=[];bed();r.push($('dextra').textContent);close();feedUI();r.push($('dextra').textContent.replace(/Oxy.*/,''));close();S.fed=[1,1];const e=structuredClone(S);S.lon=.5;const q=night(S);S=e;baoCao({...q,gia0:1,gia1:giaUoc(S,S.estW,1,0)});r.push($('dextra').lastChild.textContent);return r.join('|')};
- ok(await chu(120000,9)==await chu(70000,12),'lo so tom that');
+ // bao cao, canh bao va bang chu Sau khong doi khi chi doi so con that
+ const chu=async n=>{moi(16,[0,0]);S.n=n;S.did.chuong=1;const r=[];bed();r.push($('dextra').textContent);close();feedUI();r.push($('dextra').textContent.replace(/Oxy.*/,''));close();S.fed=[1,1];const e=structuredClone(S);S.lon=.5;const q=night(S);S=e;baoCao({...q,gia0:1,gia1:giaUoc(S)});r.push($('dextra').lastChild.textContent);trader();r.push($('dlg').textContent);close();return r.join('|')};
+ ok(await chu(120000)==await chu(70000),'lo so tom that');
  // du thi day thanh, bo cu thi ghi ly do
  for(const[c,re]of[[1,/^((?!Lớn chậm).)*$/s],[0,/Lớn chậm vì bỏ cữ chiều/]]){moi(8);feed(S,advise(S));S.h=15;S.o=6;if(c)feed(S,advise(S));S.h=20;doSleep();await doi(600);ok(re.test($('bao').textContent),'bao cao sang: '+$('bao').textContent)}
  // doi: ngay dau chi don bay, tu ngay hai yeu suc, an du lai thi hoi
@@ -93,6 +93,11 @@ CHOAN=r'''async()=>{const loi=[],ok=(c,t)=>{if(!c)loi.push('cho an: '+t)},doi=t=
  ok(g[0][0]==1&&g[0][1]&&g[0][2]>=90&&g[2][2]<g[0][2]&&g[4][0]==0&&!g[4][1]&&g[4][2]>g[2][2],'doi va hoi '+JSON.stringify(g));
  moi(16,[1,0]);S.w=S.estW=16;const a=forecast(S,1),b=forecast(S,advise(S));ok(a-b>.2,'du bao khong doi theo kg');feedUI();const t0=$('oxy').textContent;for(let i=0;i<12;i++)$('kgm').click();ok($('oxy').textContent!=t0,'hop cho an khong cap nhat oxy');
  S.on=S.fans;S.sludge=60;S.algae=80;feedUI();ok(/dưới 3/.test($('oxy').textContent),'thieu canh bao oxy');S.wx.fill('bao');feedUI();ok(/Mưa lớn, tôm ăn yếu/.test($('oxy').textContent),'thieu nhac mua lon');close();
+ // bang chu Sau: size that, tong tien theo so uoc luong, khop bao cao sang; chai trong 3 ngay thi khoang hep
+ const tien=t=>{const k=t.match(/([\d,.]+) tới ([\d,.]+) triệu/);return k&&k.slice(1).map(x=>+x.replace(/\./g,'').replace(',','.'))},het=()=>{trader();const t=$('dopts').children[1].textContent;close();return tien(t)},rong=k=>(k[1]-k[0])/(k[1]+k[0]);
+ moi(20,[1,1]);S.w=16;S.estW=13;S.n=90000;doSleep();await doi(600);{const a=tien($('bao').textContent.replace(/\s/g,' '));close();ok(a&&''+a==''+het(),'bao cao sang '+a+' khac bang chu Sau '+het())}
+ for(const[chai,hep]of[[null,0],[12,1],[9,1],[8,0]]){moi(16,[1,1]);S.w=16;S.estW=13;if(chai)S.sampled=chai;const k=het();ok(Math.abs(rong(k)-(hep?.1:.25))<.02,'khoang gia khi chai ngay '+chai+': '+k);trader();ok(/chài/.test($('dtext').textContent)==!hep&&/Size 63 /.test($('dtext').textContent),'loi chu Sau khi chai ngay '+chai);close()}
+ {moi(16,[1,1]);S.w=16;S.n=90000;const v=90000*16/1000*.97*price(16)*S.market/1000,m=S.money;keoLuoi();ok(Math.abs(S.money-m-v)<.01,'tien nhan phai theo so that');ok($('dtext').textContent.startsWith(`Ước ${num(120*16*.97)} kg, cân thật ${num(90*16*.97)} kg.`)&&!S.over,'thieu bang can');$('dopts').children[0].click();ok(S.over&&/Lời|Lỗ/.test($('dtext').textContent),'can xong phai toi tong ket');close()}
  // ban luu cu v1
  const v1=newGame(120);v1.v=1;v1.day=9;v1.estW=7;v1.fed=[1,0];v1.hist=[[9,7.4,99999]];for(const k of['lon','mat','qua','an','bo','doi','tieu'])delete v1[k];localStorage.setItem(KEY,JSON.stringify(v1));const s=load();
  ok(s&&s.v==BAN&&s.qua.w==7&&s.an[0]==1&&s.tieu===0&&s.hist.length==1&&s.hist[0][1]==7,'chuyen ban luu cu');S=s;feed(S,20);S.h=15;feed(S,20);night(S);ok(Object.values(S).every(v=>typeof v!='number'||isFinite(v)),'ban luu cu ra NaN');news();ok($('bd'),'thieu bieu do');close();localStorage.removeItem(KEY);
@@ -104,6 +109,8 @@ CANH=[('cu-1-cho-sang',''),('cu-2-sang-xong-cho-chieu','S.h=15;S.fed=[1,0]'),('c
  ('sang-tot','S.h=8;feed(S,advise(S));S.h=15;S.o=6;feed(S,advise(S));'+NGU),('sang-bo-cu','S.h=8;feed(S,advise(S));'+NGU),('truoc-khi-ngu','S.h=16;S.fed=[1,0];bed()'),
  ('cho-an-oxy-thap','S.h=16;S.fed=[1,0];S.w=S.estW=16;S.algae=65;S.sludge=35;feedUI()'),('cho-an-mua-lon',"S.h=16;S.fed=[1,0];S.wx.fill('bao');feedUI()"),
  ('tom-doi','S.h=15;S.bo=1;S.doi=2;S.w=S.estW=14;me.x=250;me.y=272;for(let i=0;i<900;i++){tick(.02);S.h=15;birds.length=0}'),
+ ('chu-sau-moi-chai','S.h=16;S.fed=[1,1];S.w=S.estW=16;S.sampled=11;trader()'),('chu-sau-lau-chua-chai','S.h=16;S.fed=[1,1];S.w=S.estW=16;trader()'),
+ ('can-tom','S.h=16;S.fed=[1,1];S.w=S.estW=16;S.n=104000;keoLuoi()'),
  ('bieu-do','S.day=18;S.hist=[[1,1.5]];for(let i=2;i<=18;i++)S.hist.push([i,mucTieu(i)*(i<8?1:1-(i-8)*.03)]);S.estW=S.hist.at(-1)[1];news()')]
 def chup(b,errs):
     for ten,o in (('mt',dict(viewport={'width':1280,'height':720})),('dt',dict(viewport={'width':360,'height':740},has_touch=True,is_mobile=True,device_scale_factor=2))):
@@ -153,7 +160,7 @@ with sync_playwright() as p:
         if pg.is_visible('#dlg'):pg.keyboard.press('ArrowUp');pg.keyboard.press('Enter');pg.wait_for_timeout(100)
     # ngu, roi thu
     pg.evaluate('()=>{VT.me2.x=108;VT.me2.y=142}');pg.wait_for_timeout(200);pg.keyboard.press('KeyE');pg.wait_for_timeout(100);pg.get_by_text('Ngủ tới sáng mai').click();pg.wait_for_timeout(900);print(pg.inner_text('#dtext'));pg.keyboard.press('Enter')
-    pg.evaluate('()=>{VT.me2.x=158;VT.me2.y=424}');pg.wait_for_timeout(200);pg.keyboard.press('KeyE');pg.click('#dopts button:nth-child(2)');pg.click('#dopts button:first-child');pg.wait_for_timeout(900);pg.screenshot(path=str(SHOTS/'7.png'))
+    pg.evaluate('()=>{VT.me2.x=158;VT.me2.y=424}');pg.wait_for_timeout(200);pg.keyboard.press('KeyE');pg.click('#dopts button:nth-child(2)');pg.click('#dopts button:first-child');pg.wait_for_timeout(900);print('  ',pg.inner_text('#dtext').replace('\n',' | '));pg.click('#dopts button:first-child');pg.wait_for_timeout(200);pg.screenshot(path=str(SHOTS/'7.png'))
     c=b.new_context(viewport={'width':390,'height':780},has_touch=True,is_mobile=True,device_scale_factor=2);m=c.new_page();m.on('pageerror',lambda e:errs.append(str(e)))
     m.goto(PAGE,wait_until='domcontentloaded');m.wait_for_timeout(600);m.tap('#new');m.tap('#dopts button');m.wait_for_timeout(100);m.tap('#dopts button');m.wait_for_timeout(500);m.evaluate('()=>{VT.me2.x=190;VT.me2.y=230}');m.wait_for_timeout(300);m.screenshot(path=str(SHOTS/'8.png'))
     k=b.new_page(viewport={'width':1280,'height':720});k.on('pageerror',lambda e:errs.append(str(e)));k.goto(PAGE,wait_until='domcontentloaded');k.wait_for_timeout(300)
