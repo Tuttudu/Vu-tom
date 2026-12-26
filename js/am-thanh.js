@@ -6,4 +6,5 @@ const MEL=[0,2,4,-1,3,2,1,-1,2,4,5,-1,4,3,2,-1,1,2,3,-1,2,1,0,-1,3,4,2,-1,1,0,0,
 function music(){if(!ac||mute||!S||document.hidden)return;if(nxt<ac.currentTime)nxt=ac.currentTime+.05;while(nxt<ac.currentTime+.4){const m=MEL[beat%32];if(m>=0)note(SCA[m],nxt,.7,.028);if(beat%8==0)note([98,131,110,147][(beat/8|0)%4],nxt,1.6,.045,'sine');beat++;nxt+=.36}}
 setInterval(music,150);
 const wake=()=>{try{ac??=new(window.AudioContext||webkitAudioContext);ac.resume()}catch{}};addEventListener('pointerdown',wake);addEventListener('keydown',wake);
-$('snd').onclick=()=>{mute^=1;$('snd').textContent=mute?'Âm: tắt':'Âm: bật'};
+$('snd').onclick=()=>{mute^=1;nutAm()};
+nutAm();
