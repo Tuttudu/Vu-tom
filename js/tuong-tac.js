@@ -12,7 +12,7 @@ const mon=v=>(v<0?'−':'')+(Math.abs(v)>=10?Math.abs(v).toFixed(0):Math.abs(v).
 function useTool(){
  const k=TOOLS[sel][0],[x,y]=inP();
  if(k=='an')return feedUI();
- if(k=='chai'){if(S.did.chai)return fl(me.x,me.y-28,'Hôm nay chài rồi, để tôm yên');S.did.chai=1;nets.push({x,y,t:0});snd('splash');burst(x,y,'#fff',20);S.estW=S.w*(.97+R()*.06);S.estN=S.n*(.92+R()*.16);S.sampled=S.day;S.qua.w=Math.max(.5,S.estW-S.lon);
+ if(k=='chai'){if(S.did.chai)return fl(me.x,me.y-28,'Hôm nay chài rồi, để tôm yên');S.did.chai=1;nets.push({x,y,t:0});snd('splash');burst(x,y,'#fff',20);S.estW=S.w*(.97+R()*.06);S.estN=S.n*(.92+R()*.16);S.sampled=S.day;S.qua.w=Math.max(.5,S.estW-S.lon);S.hist.at(-1)[1]=S.qua.w;
   setTimeout(()=>say('Mẻ chài',`Tôm cỡ ${num(1000/S.estW)} con/kg, nặng chừng ${dec(S.estW)} g.\nƯớc còn khoảng ${num(S.estN/1000)} nghìn con, tức ${num(S.estN*S.estW/1000)} kg trong ao.\n`+(S.sick=='dom'?'Vỏ có đốm trắng. Phải thu gấp!':S.sick=='phan'?'Ruột tôm trắng đục, đứt khúc.':S.health>75?'Vỏ bóng, ruột đầy. Tôm khỏe.':S.health>50?'Râu cụt, vỏ hơi nhám. Tôm đang bị stress.':'Tôm lờ đờ, vỏ mềm. Rất dễ dính bệnh!'),[['Biết rồi']]),900);return}
  if(!S.item[k])return fl(me.x,me.y-28,'Hết rồi, qua cô Ba mua thêm');
  S.item[k]--;snd('splash');burst(x,y,{voi:'#fff',vs:'#8fd070',oxy:'#bff0ff'}[k],34);
@@ -65,7 +65,7 @@ function fanUI(){const o=[];for(let i=0;i<=S.fans;i++)o.push([i?`Bật ${i} dàn
 function pumpUI(){say('Máy bơm','Nước cấp lấy từ kênh.'+(S.neighbor?' Ao hàng xóm đang có bệnh, thay nước lúc này rất liều!':''),[
  [`Thay 25% nước · ${mon(1.5)}`,()=>{if(pay(1.5,'xuly')){S.did.water=1;S.gas*=.7;S.algae*=.75;S.sludge*=.93;S.phb+=(7.9-S.phb)*.4;S.o+=.5;fl(536,248,'Nước mới vô ao');snd('splash')}},S.did.water?'Hôm nay làm rồi':'Loãng tảo và khí độc, kéo pH về giữa',S.did.water],
  [`Xi phông đáy · ${mon(1.8)}`,()=>{if(pay(1.8,'xuly')){S.did.si=1;S.sludge*=.52;S.gas*=.82;fl(536,248,'Hút sạch bùn đáy');snd('splash')}},S.did.si?'Hôm nay làm rồi':'Hút phân và thức ăn thừa, gốc của khí độc',S.did.si],['Thôi']])}
-function news(){const w=i=>WX[S.wx[S.day-1+i]][0].toLowerCase();say('Bảng tin ấp',`Hôm nay ${w(0)}. Ngày mai ${w(1)}. Ngày mốt ${w(2)}.\n${S.outage?'Tối nay cúp điện 19 giờ tới nửa đêm.\n':''}${S.neighbor?'Khu này đang có ổ bệnh đốm trắng.\n':''}Giá tôm tại ao, size 100: ${num(88*S.market)}k, size 50: ${num(122*S.market)}k, size 30: ${num(158*S.market)}k một ký.`,[['Đọc xong']])}
+function news(){const w=i=>WX[S.wx[S.day-1+i]][0].toLowerCase();say('Bảng tin ấp',`Hôm nay ${w(0)}. Ngày mai ${w(1)}. Ngày mốt ${w(2)}.\n${S.outage?'Tối nay cúp điện 19 giờ tới nửa đêm.\n':''}${S.neighbor?'Khu này đang có ổ bệnh đốm trắng.\n':''}Giá tôm tại ao, size 100: ${num(88*S.market)}k, size 50: ${num(122*S.market)}k, size 30: ${num(158*S.market)}k một ký.`,[['Đọc xong']]);bieuDo()}
 function trader(){
  const p=price(S.w)*S.market*(S.sick?.72:1),small=S.w<5,kg=bio(S);
  say('Chú Sáu thương lái',small?`Tôm mới cỡ ${num(1000/S.w)} con/kg, nhỏ xíu à. Bán bây giờ lỗ nặng, nhưng cần thì chú vẫn mua.`:`Size ${num(1000/S.w)} con/kg, hôm nay chú trả ${num(p)}k một ký.${S.sick?' Tôm bệnh nên phải ép giá.':S.market>1.1?' Đang được giá đó!':S.market<.9?' Giá đang xuống, đợi được thì đợi.':''}`,[

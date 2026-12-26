@@ -7,6 +7,13 @@ function say(h,t,o,face,two,mid){
  o.forEach(([n,f,sub,dis,stay])=>{const b=document.createElement('button');b.textContent=n;b.disabled=!!dis;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=()=>{if(!stay)close();snd('blip');f&&f();hud()};d.append(b);if(!dis)opts.push(b)});
  si=0;mark();$('dlg').scrollTop=0}
 const canhBao=(t,cho=$('dextra'))=>{const e=document.createElement('div');e.className='canh';e.textContent=t;cho.append(e)};
+// biểu đồ size theo ngày trong bảng tin: cột đứng là gam mỗi con, ghi bằng size cho quen
+function bieuDo(){const d=$('dextra'),W=Math.min(d.clientWidth,680),H=190,L=38,B=24,top=8,mx=Math.max(24,...S.hist.map(h=>h[1]*1.06)),X=n=>L+(n-1)/(LAST-1)*(W-L-10),Y=w=>H-B-w/mx*(H-B-top);
+ const duong=a=>a.map(([n,w],i)=>(i?'L':'M')+X(n).toFixed(1)+' '+Y(w).toFixed(1)).join(''),[n1,w1]=S.hist.at(-1),mt=mucTieu(n1),k=w1/mt;
+ d.innerHTML=`<div id="bd"><div class="chu"><span><i></i>Ao mình (ước)</span><span><i class="mt"></i>Mục tiêu vụ nuôi tốt</span></div><svg width="${W}" height="${H}" role="img" aria-label="Size tôm theo ngày">`+
+  [5,10,15,20,25,30].filter(w=>w<mx).map(w=>`<path class="luoi" d="M${L} ${Y(w)}H${W-10}"/><text x="${L-6}" y="${Y(w)+5}" text-anchor="end">${num(1000/w)}</text>`).join('')+
+  [1,10,20,30].map(n=>`<text x="${X(n)}" y="${H-5}" text-anchor="middle">${n==1?'Ngày 1':n}</text>`).join('')+
+  `<text x="0" y="${top+6}">size</text><path class="truc" d="M${L} ${Y(0)}H${W-10}"/><path class="mt" d="${duong(MUC_TIEU)}"/><path class="ao" d="${duong(S.hist)}"/><rect x="${X(n1)-5}" y="${Y(w1)-5}" width="10" height="10"/></svg><div>Sáng nay size <b>${num(1000/w1)}</b>, mục tiêu ${num(1000/mt)}: ${k<.93?'đang chậm hơn':k>1.07?'đang lớn nhanh hơn':'đang theo kịp'}.</div></div>`}
 const mark=()=>opts.forEach((b,i)=>b.classList.toggle('sel',i==si));
 function tamDung(){if(!S||S.over||open||busy)return;
  say('Tạm dừng','Đồng hồ đang đứng. Bấm P hoặc Chơi tiếp để quay lại ao, hoặc chọn tốc độ:',[['Chơi tiếp'],...Object.keys(GIAY_MOI_GIO).map(k=>[TEN_NHIP[k]+(k==nhip?' · đang chọn':''),()=>{datNhip(k);tamDung()},`1 giờ trong game = ${GIAY_MOI_GIO[k]} giây`])],null,0,1);

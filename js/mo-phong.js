@@ -25,16 +25,19 @@ const BAN=2; // đổi cấu trúc S thì tăng số này và thêm bước chuy
 const moiUoc=(w,m=1,b=0)=>({lon:0,mat:{},qua:{w,m,b}});
 // nhận bản lưu cũ, trả về bản dùng được hoặc null
 function nangCap(s){if(!s||!(s.v>=1&&s.v<=BAN))return null;
- if(s.v<2)Object.assign(s,moiUoc(s.estW,s.market,s.sick?1:0),{an:[...s.fed],bo:0,doi:0,tieu:0});
+ if(s.v<2)Object.assign(s,moiUoc(s.estW,s.market,s.sick?1:0),{an:[...s.fed],bo:0,doi:0,tieu:0,hist:[[s.day,+s.estW.toFixed(2)]]}); // hist cũ ghi số tôm thật nên bỏ, biểu đồ vẽ tiếp từ hôm nay
  s.v=BAN;return s}
 // an: phần sức ăn đã ăn ở từng cữ hôm nay; bo: vừa bỏ cữ mà chưa cho ăn lại; doi: số ngày liên tiếp có bỏ cữ; tieu: kg thức ăn còn trong bụng cả đàn
+// Đường mục tiêu: gam mỗi con lúc sáng của một vụ nuôi tốt. ƯỚC LƯỢNG, lấy trung vị các vụ chăm kỹ, đủ hai cữ do máy chơi; bốn mật độ gần như nhau.
+const MUC_TIEU=[[1,1.5],[5,2.8],[10,5.3],[15,8.3],[20,11.8],[25,16.1],[30,21]];
+const mucTieu=d=>{for(let i=1;i<MUC_TIEU.length;i++){const[a,p]=MUC_TIEU[i-1],[b,q]=MUC_TIEU[i];if(d<=b)return p+(q-p)*(d-a)/(b-a)}return MUC_TIEU.at(-1)[1]};
 function newGame(d){
  const wx=['nang','nang'];
  while(wx.length<LAST+4){const p=wx.at(-1),r=R();wx.push(p=='bao'?(r<.5?'mua':'may'):p=='mua'?(r<.2?'bao':r<.5?'mua':r<.8?'may':'nang'):r<.45?'nang':r<.62?'nong':r<.82?'may':r<.95?'mua':'bao')}
  const n=d*1000;
  return{v:BAN,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,sludge:5,phb:7.9,health:92,on:1,fans:2,gen:0,net:0,
   money:80-n*.00012,cost:{giong:n*.00012,an:0,dien:0,xuly:0,maymoc:0,lai:0},income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,
-  item:{voi:2,vs:2,oxy:2},did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[],over:0,tips:{},...moiUoc(1.5),an:[0,0],bo:0,doi:0,tieu:0}
+  item:{voi:2,vs:2,oxy:2},did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[[1,1.5]],over:0,tips:{},...moiUoc(1.5),an:[0,0],bo:0,doi:0,tieu:0}
 }
 const bio=S=>S.n*S.w/1000;
 const ph=(S,h=S.h)=>S.phb+S.algae/100*1.1*Math.cos((h-15)/24*TAU);
@@ -109,7 +112,7 @@ function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
  const res={low:S.minO,dead:S.dead-d0,grow:S.w-w0,log,lo,lon:S.lon,toiDa:Math.max(S.lon,tangToiDa(S,q.w)),vi:Object.keys(S.mat).reduce((x,y)=>S.mat[y]>S.mat[x]?y:x),
   w0:q.w,w1:S.estW,gia0:giaUoc(S,q.w,q.m,q.b),gia1:giaUoc(S,S.estW,S.market,S.sick)};
  Object.assign(S,moiUoc(S.estW,S.market,S.sick?1:0));
- S.dead0=S.dead;S.w0=S.w;S.did={};S.fed=[0,0];S.an=[0,0];S.tray=null;S.hist.push([S.day,+S.w.toFixed(2),Math.round(S.n)]);
+ S.dead0=S.dead;S.w0=S.w;S.did={};S.fed=[0,0];S.an=[0,0];S.tray=null;S.hist.push([S.day,+S.estW.toFixed(2)]); // size ước lượng mỗi sáng, cho biểu đồ
  return res
 }
 function sell(S,part){const kg=bio(S)*part*(.97),p=price(S.w)*S.market*(S.sick?.72:1),v=kg*p/1000;S.n*=1-part;S.estN*=1-part;S.sold+=kg;S.income+=v;S.money+=v;return{kg,p,v}}

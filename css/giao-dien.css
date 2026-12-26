@@ -67,6 +67,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .thanh{height:18px;margin:4px 0 6px;background:#d2b47a;border:2px solid var(--ink)}.thanh u{display:block;height:100%;background:var(--ok)}.thanh.it u{background:var(--gold)}
 #bao .ly{color:var(--red);margin-bottom:4px}
 #oxy{margin-top:8px;min-height:92px}
+#bd{margin-top:10px;padding-top:8px;border-top:2px solid var(--tan)}#bd b{font-weight:400;color:var(--blue)}
+#bd svg{display:block;margin:4px 0}#bd text{font-size:17px;fill:#76542c}#bd path{fill:none;stroke:var(--tan);stroke-width:1}#bd .truc{stroke:var(--ink);stroke-width:2}
+#bd .ao{stroke:var(--red);stroke-width:4;stroke-linejoin:round}#bd .mt{stroke:var(--blue);stroke-width:3;stroke-dasharray:7 5}#bd rect{fill:var(--red);stroke:var(--cream);stroke-width:2}
+.chu{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:19px}.chu i{display:inline-block;width:24px;margin-right:6px;vertical-align:5px;border-top:4px solid var(--red)}.chu i.mt{border-top:3px dashed var(--blue)}
 #step{display:flex;align-items:center;gap:10px;margin-top:10px}
 #step button{width:52px;height:46px;background:var(--tan);border:3px solid #b08b50;font-size:30px}
 #step output{font-size:36px;min-width:120px;text-align:center}
