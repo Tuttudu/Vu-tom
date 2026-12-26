@@ -17,7 +17,7 @@ function lyDoMoHop(){const c=cuAn(S.h),kg=S.raiQua[c],l=[];
  if(!kg)return[S.day>1?`Hôm qua không cho ăn cữ ${c?'chiều':'sáng'}, chưa biết rải bao nhiêu.`:'Ngày đầu tiên, chưa có số kg hôm trước để rải theo.'];
  if(S.sick)l.push('Tôm đang bệnh, ăn yếu.');
  if(S.wx[S.day-1]=='bao')l.push('Trời mưa lớn, tôm ăn yếu.');
- if(S.sang?.left>.1)l.push('Sàng gần nhất còn dư, nên bớt lại.');else if(S.sang?.hungry)l.push('Sàng gần nhất sạch trơn, tôm còn đói.');
+ if(S.sang?.left>.1)l.push('Sàng gần nhất còn dư, nên bớt lại.');else if(S.sang?.hungry)l.push('Sàng gần nhất sạch trơn, tôm còn đói. Coi lại lượng cám.');
  const low=forecast(S,kg);if(low<3.5)l.push(`Rải ${num(kg)} kg như hôm qua thì oxy đêm nay chỉ còn ${dec(low)}, dưới 3,5.`);
  if(!duTien(S,kg*FEED))l.push(`Không đủ hạn mức nợ để rải ${num(kg)} kg như hôm qua.`);return l}
 function raiNhanh(){const l=lyDoMoHop();if(l.length){snd('bad');feedUI(l)}else raiCam(S.raiQua[cuAn(S.h)])}
@@ -52,9 +52,11 @@ function feedUI(vi){
  const up=()=>{$('kgv').textContent=num(kg)+' kg';$('kgc').textContent=mon(kg*FEED);nhacOxy(kg,base)};if(vi)canhBao('Không rải nhanh được. '+vi.join(' '),$('vi'));$('kgm').onclick=()=>{kg=Math.max(1,kg-st);up()};$('kgp').onclick=()=>{kg+=st;up()};up()}
 function tray(){
  if(S.h<S.tray.at)return fl(me.x,me.y-28,'Mới cho ăn, chờ chút hãy kéo sàng');
- S.tray.seen=1;S.sang={left:S.tray.left,hungry:S.tray.hungry};const l=S.tray.left,m=S.tray.hungry?'sàng sạch trơn, tôm còn đói.':l<.02?'sàng vừa sạch.':l<.1?'sót chút xíu, vậy là vừa đủ.':l<.25?'còn dư, nên bớt lại.':'dư quá nhiều!';
- S.lastTray=m;const warn=l>.25&&appetite(S)<.75;
- say('Sàng ăn',m[0].toUpperCase()+m.slice(1)+(warn?'\nTôm ăn yếu hẳn. Coi lại oxy, khí độc, hoặc tôm đang bệnh.':S.tray.hungry?'\nCữ sau có thể tăng thêm chừng 10%.':l>.1?'\nThức ăn thừa chìm xuống đáy sẽ sinh khí độc.':''),[['Thả sàng xuống']])}
+ const t=S.tray,l=t.left,doi=t.hungry,lam=t.muc<DOI_LAM;t.seen=1;S.sang={left:l,hungry:doi};
+ const m=lam?'sàng sạch trơn từ sớm, tôm đói lắm.':doi?'sàng sạch trơn, tôm còn đói.':l<.02?'sàng vừa sạch, vậy là đủ.':l<.1?'sót chút xíu, vậy là vừa đủ.':l<.25?'còn dư, nên bớt lại.':'dư quá nhiều!';
+ S.lastTray=m;const vi=t.yeu.map(k=>YEU_VI[k]).join(', ');
+ say('Sàng ăn',m[0].toUpperCase()+m.slice(1)+(vi?`\nTôm đang ăn yếu vì ${vi}. ${doi?'Lo chuyện đó trước, đừng tăng cám.':'Lo chuyện đó trước, cám thì đừng ép.'}`:doi?`\nCữ sau có thể tăng thêm chừng ${num((theoSang(t)-1)*100)}%.`:l>.1?'\nThức ăn thừa chìm xuống đáy sẽ sinh khí độc.':''),[['Thả sàng xuống']])}
+const YEU_VI={oxy:'oxy thấp',gas:'khí độc cao',benh:'bệnh',mua:'mưa lớn'};
 const tuaChieu=()=>fade(()=>{for(let h=Math.floor(S.h)+1;h<=HET_CU[0];h++)hour(S,h);S.h=HET_CU[0];birds.length=0});
 const xongBuoi=()=>{const c=cuAn(S.h);return c<0||!!S.fed[c]&&(!S.tray||!!S.tray.seen)}; // đã cho ăn và xem sàng, hoặc đã hết giờ cho ăn
 $('tua').onclick=()=>{cv.focus({preventScroll:true});if(!S||open||busy||!xongBuoi())return;snd('blip');cuAn(S.h)?bed():tuaChieu()};

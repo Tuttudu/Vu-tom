@@ -9,7 +9,7 @@ GIEO='''()=>{let a=1;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>
 BOT='''()=>{
 window.nuoi=S=>{let bias=1;const t=S.trai,mua=(c,k)=>duTien(S,c)&&(ghiMua(S,c,k),1),step=()=>{S.h=Math.floor(S.h)+1;hour(S,S.h)},
  xai=(k,gia)=>t.item[k]>0?(t.item[k]--,1):mua(gia,'xuly'),
- an=()=>{const kg=Math.min(advise(S)*bias,(t.money+DEBT)/FEED);if(kg<1)return;feed(S,kg);if(S.tray.left>.1)bias*=.88;else if(S.tray.hungry)bias*=1.06};
+ an=()=>{const kg=Math.min(advise(S)*bias,(t.money+DEBT)/FEED);if(kg<1)return;feed(S,kg);bias*=theoSang(S.tray)};
  for(;;){while(S.h<7)step();an();while(S.h<14)step();an();if(S.day%4==0){S.estN=S.n;S.estW=S.w}
   if((S.gas>1.6||S.sick=='phan')&&xai('vs',1.2)){S.gas*=.6;S.sludge*=.76;S.algae=Math.max(12,S.algae-9);if(S.sick=='phan'&&++S.cure>1)S.sick=null}
   if(S.sludge>30&&mua(1.8,'xuly')){S.sludge*=.52;S.gas*=.82}if(S.algae>75&&!S.neighbor&&mua(1.5,'xuly')){S.algae*=.75;S.gas*=.7;S.did.water=1}if(S.phb<7.5&&xai('voi',.4))S.phb+=.35;

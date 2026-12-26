@@ -36,6 +36,7 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 - `S.trai.chi` cộng dồn chi giữa vụ và tiền bán thiết bị; vốn + lời các vụ − thiết bị + bán lại − chi phải luôn bằng `money`. `S.dau` chép trại lúc chuẩn bị thả, `choiLai` dùng để chơi lại vụ vừa thua (vụ 1 thì chọn lại mật độ với vốn ban đầu).
 - Lý do thua: `ghiChet` ghi số tôm chết và sức mất theo nguyên nhân (`S.chet`, `S.suc`), `S.hut` là gam hụt; `lyDoLo` quy ra tiền rồi lấy cái lớn nhất, chữ nằm ở `LY_THUA`. Sửa hệ số chết trong `hour()` thì sửa cả `ghiChet`.
 - Cho ăn nhanh (`js/tuong-tac.js`): `nhanLam`/`thaLam`/`demGiu`, giữ `GIU` giây thì rải `S.raiQua[cữ]`; `lyDoMoHop` liệt kê khi nào phải mở hộp. `S.sang` là lần xem sàng gần nhất.
+- Sàng ăn: `S.tray.muc` là kg đã rải chia kg tôm ăn được; dưới 0,7 đói lắm, 0,7 tới 0,95 còn đói, 0,95 tới 1,02 vừa đủ, trên nữa là dư. `S.tray.yeu` là các lý do làm tôm ăn yếu lúc rải, có thì không khuyên tăng cám. `theoSang(tray)` cho hệ số cữ sau, bot dùng chung.
 - Tiền mua thiết bị là đầu tư của trại: `S.dauTu` (mua cho vụ này) và `S.trai.dauTu` (cộng dồn), không nằm trong `S.cost` nên không vào `profit(S)`. Mua gì cũng ghi qua `ghiMua`.
 - `newGame(mậtĐộ,trại,cảiTạo)` tạo `S` cho vụ mới và trừ tiền giống; không đưa trại vào thì mở trại mới.
 - `hour(S,h)` chạy một giờ: oxy, khí độc, pH, sức tôm, tôm chết, tiền điện.
@@ -43,7 +44,7 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 - `forecast(S,kg)` dự báo oxy thấp nhất đêm nay, tính thử như vừa rải thêm `kg`. `sell(S,tỉLệ)` bán tôm.
 - `S.n`, `S.w` là số thật; `S.estN`, `S.estW` là số người chơi ước lượng. Giao diện chỉ được hiện số ước lượng. Ngoại lệ: chú Sáu bắt mẫu tại chỗ nên nói size và giá mỗi ký thật; tổng tiền thì vẫn theo `S.estN`, hiện dạng khoảng (`giaUoc`, `khoang`).
 - Phần cho ăn: `trangCu(S,c)` trạng thái cữ sáng/chiều; `tangUoc`, `tangToiDa`, `giaUoc`, `ghiUoc` tính số cho cảnh báo và báo cáo sáng, chỉ từ số ước lượng. `S.an`, `S.bo`, `S.doi` theo dõi đói; `S.tieu` là kg thức ăn còn trong bụng, làm tốn oxy; `S.hist` là `[ngày, size ước lượng]` cho biểu đồ.
-- `nangCap(s)` chuyển bản lưu cũ lên `BAN` (hiện là 4). Bản lưu thật của các đời trước nằm ở `tools/ban-luu-cu/`, dùng để kiểm tra; tăng `BAN` thì thêm một bản.
+- `nangCap(s)` chuyển bản lưu cũ lên `BAN` (hiện là 5). Bản lưu thật của các đời trước nằm ở `tools/ban-luu-cu/`, dùng để kiểm tra; tăng `BAN` thì thêm một bản.
 
 ## Quy tắc
 - Dùng `<script src>` thường, không dùng `type="module"`/`import`: trình duyệt chặn module khi mở file trực tiếp từ máy.

@@ -10,7 +10,7 @@ PAGE=(ROOT/'index.html').as_uri()
 BOT='''([d,skill,N])=>{const V=VT,out=[];for(let k=0;k<N;k++){const S=V.newGame(d);S.w0=1.5;let bias=1,end=null;
 for(;;){ // skill 0: chi cho an, ngu; 1: kha
  const step=()=>{S.h=Math.floor(S.h)+1;V.hour(S,S.h)};
- const fd=()=>{V.feed(S,Math.max(1,V.advise(S)*bias));if(skill){const t=S.tray;if(t.left>.1)bias*=.88;else if(t.hungry)bias*=1.06;}};
+ const fd=()=>{V.feed(S,Math.max(1,V.advise(S)*bias));if(skill){bias*=theoSang(S.tray);}};
  const buy=(c,k)=>{if(S.trai.money-c<-220)return 0;S.trai.money-=c;if(k=='dauTu')S.dauTu+=c;else S.cost[k]+=c;return 1};
  const vs=()=>{if(buy(1.2,'xuly')){S.gas*=.6;S.sludge*=.76;S.algae=Math.max(12,S.algae-9);if(S.sick=='phan'&&++S.cure>1)S.sick=null}};
  while(S.h<7)step();fd();while(S.h<14)step();fd();
@@ -32,7 +32,7 @@ return {d,skill,med:P[N>>1],p10:P[N/10|0],p90:P[N*.9|0],c,ex:out.slice(0,3)}}'''
 # ba kieu cho an, may choi cham ky nhu skill 1. Moi vu co hat giong rieng nen chay lai ra dung ket qua cu.
 GIEO='()=>{let s=1;window.gieo=v=>{s=v};window.hat=()=>s;Math.random=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}'
 CHOI='''window.mot=(S,o,st)=>{const V=VT,step=()=>{S.h=Math.floor(S.h)+1;V.hour(S,S.h)},buy=(c,k)=>{if(S.trai.money-c<-220)return 0;S.trai.money-=c;if(k=='dauTu')S.dauTu+=c;else S.cost[k]+=c;return 1},
- fd=(m=1)=>{if(!m)return;V.feed(S,Math.max(1,V.advise(S)*st.bias*m));const t=S.tray;if(m==1){if(t.left>.1)st.bias*=.88;else if(t.hungry)st.bias*=1.06}},
+ fd=(m=1)=>{if(!m)return;V.feed(S,Math.max(1,V.advise(S)*st.bias*m));if(m==1)st.bias*=theoSang(S.tray)},
  vs=()=>{if(buy(1.2,'xuly')){S.gas*=.6;S.sludge*=.76;S.algae=Math.max(12,S.algae-9);if(S.sick=='phan'&&++S.cure>1)S.sick=null}};
  while(S.h<7)step();if(S.h==7)fd();while(S.h<14)step();if(o.hook)o.hook(S,st);fd(o.pm(S));
  if(S.day%4==0){S.estN=S.n;S.estW=S.w}
@@ -87,10 +87,16 @@ CHOAN=r'''async()=>{const loi=[],ok=(c,t)=>{if(!c)loi.push('cho an: '+t)},doi=t=
  // bao cao, canh bao va bang chu Sau khong doi khi chi doi so con that
  const chu=async n=>{moi(16,[0,0]);S.n=n;S.did.chuong=1;const r=[];bed();r.push($('dextra').textContent);close();feedUI();r.push($('dextra').textContent.replace(/Oxy.*/,''));close();S.fed=[1,1];const e=structuredClone(S);S.lon=.5;const q=night(S);S=e;baoCao({...q,gia0:1,gia1:giaUoc(S)});r.push($('dextra').lastChild.textContent);trader();r.push($('dlg').textContent);close();return r.join('|')};
  ok(await chu(120000)==await chu(70000),'lo so tom that');
+ // sang an: rai bao nhieu phan suc an thi bao dung muc do, khuyen tang dung chung do
+ for(const[k,re,tang,x]of[[.4,/sạch trơn từ sớm, tôm đói lắm/,25,1.25],[.69,/sạch trơn từ sớm, tôm đói lắm/,25,1.25],[.71,/sạch trơn, tôm còn đói/,10,1.1],[.94,/sạch trơn, tôm còn đói/,10,1.1],[.96,/vừa sạch, vậy là đủ/,0,1],[1.01,/vừa sạch, vậy là đủ/,0,1],[1.05,/ót chút xíu/,0,1],[1.2,/òn dư, nên bớt lại/,0,.88],[1.6,/ư quá nhiều/,0,.88]]){
+  const rai=o=>{moi(8);S.sick=null;Object.assign(S,o||{});feed(S,need(S)*appetite(S)*1.04*k);S.h=10;const f=theoSang(S.tray);tray();const t=$('dtext').textContent;close();return[t,f]};
+  let[t,f]=rai();ok(re.test(t)&&f==x&&(tang?t.includes('tăng thêm chừng '+tang+'%'):!/tăng thêm/.test(t))&&!/ăn yếu/.test(t),'sang '+k+': '+t);ok(S.sang.hungry==k<.95,'sang '+k+' nho sai');
+  S.h=15;S.raiQua=[9,9];ok(/Sàng gần nhất sạch trơn/.test(lyDoMoHop().join())==k<.95,'cho an nhanh, sang '+k);
+  for(const[o,vi]of[[{o:3},'oxy thấp'],[{gas:4},'khí độc cao'],[{sick:'phan'},'bệnh'],[{wx:Array(34).fill('bao')},'mưa lớn']]){[t,f]=rai(o);ok(re.test(t)&&t.includes('ăn yếu vì '+vi)&&!/tăng thêm/.test(t)&&f<=1,'sang '+k+' '+vi+': '+t)}}
  // du thi day thanh, bo cu thi ghi ly do
  for(const[c,re]of[[1,/^((?!Lớn chậm).)*$/s],[0,/Lớn chậm vì bỏ cữ chiều/]]){moi(8);feed(S,advise(S));S.h=15;S.o=6;if(c)feed(S,advise(S));S.h=20;doSleep();await doi(600);ok(re.test($('bao').textContent),'bao cao sang: '+$('bao').textContent)}
  // doi: ngay dau chi don bay, tu ngay hai yeu suc, an du lai thi hoi
- moi(6);S.health=90;const g=[];for(const f of[0,0,0,1,1]){S.n=120000;S.w=9;S.sick=null;S.neighbor=0;S.gas=.3;S.algae=40;S.day=12;S.h=8;S.o=6;feed(S,need(S));S.h=15;if(f)feed(S,need(S));night(S);g.push([S.doi,S.bo,Math.round(S.health)])}
+ moi(6);S.health=90;const g=[];for(const f of[0,0,0,1,1]){S.n=120000;S.w=9;S.sick=null;S.neighbor=0;S.outage=0;S.gas=.3;S.algae=40;S.day=12;S.h=8;S.o=6;feed(S,need(S));S.h=15;if(f)feed(S,need(S));night(S);g.push([S.doi,S.bo,Math.round(S.health)])}
  ok(g[0][0]==1&&g[0][1]&&g[0][2]>=90&&g[2][2]<g[0][2]&&g[4][0]==0&&!g[4][1]&&g[4][2]>g[2][2],'doi va hoi '+JSON.stringify(g));
  moi(16,[1,0]);S.w=S.estW=16;const a=forecast(S,1),b=forecast(S,advise(S));ok(a-b>.2,'du bao khong doi theo kg');feedUI();const t0=$('oxy').textContent;for(let i=0;i<12;i++)$('kgm').click();ok($('oxy').textContent!=t0,'hop cho an khong cap nhat oxy');
  S.on=S.trai.fans;S.sludge=60;S.algae=80;feedUI();ok(/dưới 3/.test($('oxy').textContent),'thieu canh bao oxy');S.wx.fill('bao');feedUI();ok(/Mưa lớn, tôm ăn yếu/.test($('oxy').textContent),'thieu nhac mua lon');close();
@@ -109,6 +115,7 @@ NGU="S.h=20;doSleep();await new Promise(r=>setTimeout(r,900))"
 CANH=[('cu-1-cho-sang',''),('cu-2-sang-xong-cho-chieu','S.h=15;S.fed=[1,0]'),('cu-3-canh-bao-18-gio','S.h=18.5;S.fed=[1,0]'),('cu-4-lo-chieu','S.h=21.5;S.fed=[1,0]'),
  ('sang-tot','S.h=8;feed(S,advise(S));S.h=15;S.o=6;feed(S,advise(S));'+NGU),('sang-bo-cu','S.h=8;feed(S,advise(S));'+NGU),('truoc-khi-ngu','S.h=16;S.fed=[1,0];bed()'),
  ('cho-an-oxy-thap','S.h=16;S.fed=[1,0];S.w=S.estW=16;S.algae=65;S.sludge=35;feedUI()'),('cho-an-mua-lon',"S.h=16;S.fed=[1,0];S.wx.fill('bao');feedUI()"),
+ *[(f'sang-{i+1}',f"S.h=8;{o}feed(S,need(S)*appetite(S)*1.04*{k});S.h=10;S.o=6;me.x=258;me.y=268;tray()") for i,(k,o) in enumerate([(.5,''),(.85,''),(1,''),(1.06,''),(1.2,''),(1.6,''),(.6,'S.o=3;S.gas=4;')])],
  ('tom-doi','S.h=15;S.bo=1;S.doi=2;S.w=S.estW=14;me.x=250;me.y=272;for(let i=0;i<900;i++){tick(.02);S.h=15;birds.length=0}'),
  ('chu-sau-moi-chai','S.h=16;S.fed=[1,1];S.w=S.estW=16;S.sampled=11;trader()'),('chu-sau-lau-chua-chai','S.h=16;S.fed=[1,1];S.w=S.estW=16;trader()'),
  ('can-tom','S.h=16;S.fed=[1,1];S.w=S.estW=16;S.n=104000;keoLuoi()'),

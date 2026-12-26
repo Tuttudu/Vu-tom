@@ -3,7 +3,7 @@ const THU=['localhost','127.0.0.1','[::1]'].includes(location.hostname),NGAY_THU
 // máy nuôi từ ngày 1 tới sáng ngày thử bằng đúng các hàm mô phỏng. tot: chăm đủ; không thì ngày một cữ, bỏ mặc nước
 function nuoiThu(s,tot){
  const mua=(c,k)=>duTien(s,c)&&(ghiMua(s,c,k),1),toi=h=>{while(s.h<h){s.h=Math.floor(s.h)+1;hour(s,s.h)}};let bot=1;
- const an=()=>{feed(s,Math.max(1,advise(s)*bot));if(tot)bot*=s.tray.left>.1?.88:s.tray.hungry?1.06:1};
+ const an=()=>{feed(s,Math.max(1,advise(s)*bot));if(tot)bot*=theoSang(s.tray)};
  while(s.day<NGAY_THU&&s.n>s.n0*.03){toi(7);an();toi(14);
   if(tot){an();if(s.day%4==0){s.estN=s.n;s.estW=s.w}
    if((s.gas>1.6||s.sick=='phan')&&mua(1.2,'xuly')){s.gas*=.6;s.sludge*=.76;s.algae=Math.max(12,s.algae-9);if(s.sick=='phan'&&++s.cure>1)s.sick=null}

@@ -20,7 +20,7 @@ const WX={nang:['Nắng đẹp',1],nong:['Nắng gắt',1.15],may:['Nhiều mây
 const PRICE=[[250,45],[150,68],[100,88],[80,98],[60,112],[50,122],[40,136],[30,158],[25,170]];
 const rate=w=>.085*Math.pow(w,-.36);
 function price(w){const s=1000/w;if(s>=250)return 45*250/s;for(let i=1;i<PRICE.length;i++){const[a,p]=PRICE[i-1],[b,q]=PRICE[i];if(s>=b)return p+(q-p)*(a-s)/(a-b)}return 170}
-const BAN=4; // đổi cấu trúc S thì tăng số này và thêm bước chuyển vào nangCap
+const BAN=5; // đổi cấu trúc S thì tăng số này và thêm bước chuyển vào nangCap
 // sổ ước lượng trong ngày: lon là số gam lớn thêm, mat là phần sức ăn mất theo từng lý do, qua là size, giá, bệnh lúc sáng
 const moiUoc=(w,m=1,b=0)=>({lon:0,mat:{},qua:{w,m,b}});
 // nhận bản lưu cũ, trả về bản dùng được hoặc null
@@ -28,6 +28,7 @@ function nangCap(s){if(!s||!(s.v>=1&&s.v<=BAN))return null;
  if(s.v<2)Object.assign(s,moiUoc(s.estW,s.market,s.sick?1:0),{an:[...s.fed],bo:0,doi:0,tieu:0,hist:[[s.day,+s.estW.toFixed(2)]]}); // hist cũ ghi số tôm thật nên bỏ, biểu đồ vẽ tiếp từ hôm nay
  if(s.v<3)tachTrai(s);
  if(s.v<4)themSoNo(s);
+ if(s.v<5)suaSang(s);
  s.v=BAN;return s}
 // rai, raiQua: số kg đã rải từng cữ hôm nay và hôm qua; sang: {left,hungry} của lần xem sàng gần nhất. Dùng cho cho ăn nhanh
 // an: phần sức ăn đã ăn ở từng cữ hôm nay; bo: vừa bỏ cữ mà chưa cho ăn lại; doi: số ngày liên tiếp có bỏ cữ; tieu: kg thức ăn còn trong bụng cả đàn
@@ -88,12 +89,19 @@ const moiChai=S=>S.sampled!=null&&S.day-S.sampled<=CHAI_MOI;
 // ghi cữ này lớn thêm bao nhiêu, hụt bao nhiêu và vì đâu
 function ghiUoc(S,kg){const a=advise(S),tran=anDuoc(S),an=Math.min(kg/a,tran),them=tangUoc(S,a*an),f=sucAn(S),vi=Object.keys(f).reduce((x,y)=>f[y]<f[x]?y:x);
  S.mat.thieu=(S.mat.thieu||0)+tran-an;S.mat[vi]=(S.mat[vi]||0)+1-tran;S.lon+=them;S.estW+=them}
+// sàng ăn: muc là số kg đã rải chia cho số kg tôm ăn được của cữ đó; dưới DOI_LAM là đói lắm, dưới VUA_SACH là còn đói
+const DOI_LAM=.7,VUA_SACH=.95,AN_YEU=.9; // AN_YEU: oxy, khí độc, bệnh, mưa lớn làm sức ăn còn dưới mức này thì sàng phải nói rõ
+const anYeu=S=>{const f=sucAn(S);return['oxy','gas','benh','mua'].filter(k=>f[k]<AN_YEU)};
+// nên nhân lượng cám cữ sau với bao nhiêu theo sàng; tôm đang ăn yếu thì không khuyên tăng
+const theoSang=t=>t.left>.1?.88:t.yeu.length||t.muc>=VUA_SACH?1:t.muc<DOI_LAM?1.25:1.1;
+// bản lưu cũ chưa có muc, và chữ hungry cũ bị ngược: coi như sàng vừa sạch
+function suaSang(s){if(s.tray){s.tray.muc=s.tray.left>.02?1/(1-s.tray.left):1;s.tray.hungry=false;s.tray.yeu=[]}if(s.sang)s.sang={left:s.sang.left,hungry:false};s.lastTray=''}
 function feed(S,kg){
- const slot=S.h<HET_CU[0]?0:1,n=need(S)*appetite(S)*1.04,eat=Math.min(kg,n),left=(kg-eat)/kg;
+ const slot=S.h<HET_CU[0]?0:1,n=need(S)*appetite(S)*1.04,eat=Math.min(kg,n),left=(kg-eat)/kg,yeu=anYeu(S);
  S.fed[slot]=1;S.rai[slot]=kg;S.an[slot]=eat/n;if(eat/n>=CU_DU)S.bo=0;S.tieu+=eat;ghiUoc(S,kg);S.kg+=kg;S.lastKg=kg;const c=kg*FEED;S.trai.money-=c;S.cost.an+=c;
  S.w+=eat*1000/(S.n*1.25)*cl(1.08-bio(S)/16000,.7,1);
  S.sludge=cl(S.sludge+(eat*.25+(kg-eat))*.045,0,100);S.algae=cl(S.algae+kg*.012,0,100);
- S.tray={left,hungry:eat/n>.97&&left<.02,at:S.h+1.5,seen:0};
+ S.tray={left,muc:kg/n,hungry:kg/n<VUA_SACH,yeu,at:S.h+1.5,seen:0};
 }
 // kg: tính thử như vừa rải thêm chừng đó, theo số tôm ước lượng
 const forecast=(S,kg=0)=>{const T=JSON.parse(JSON.stringify(S));T.minO=99;if(kg){const an=Math.min(kg,advise(S)*anDuoc(S));T.tieu+=an;T.sludge=cl(T.sludge+(an*.25+kg-an)*.045,0,100);T.algae=cl(T.algae+kg*.012,0,100)}for(let h=Math.ceil(T.h);h<24;h++)hour(T,h,1);for(let h=0;h<6;h++)hour(T,h,1);return T.minO};
