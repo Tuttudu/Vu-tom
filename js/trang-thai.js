@@ -38,13 +38,15 @@ function draw(){
  for(const n of nets){const r=n.t<.5?n.t*2:1-(n.t-.5)*.6;g.strokeStyle='rgba(255,250,225,.9)';for(const k of[1,.66,.33]){g.beginPath();g.ellipse(n.x,n.y,30*r*k,17*r*k,0,0,TAU);g.stroke()}}
  for(const p of parts){g.fillStyle=p.c;g.fillRect(p.x|0,p.y|0,p.s,p.s)}
  // chỉ dấu trên vật có việc
- if(S&&!open){const mark=(x,y)=>{const k=Math.sin(T*5)*2|0;g.fillStyle='#2b1a1c';g.fillRect(x-3,y-1+k,6,12);g.fillStyle='#f0b02e';g.fillRect(x-2,y+k,4,6);g.fillRect(x-2,y+8+k,4,2)};if(S.tray&&!S.tray.seen&&S.h>=S.tray.at)mark(280,236);if(S.sick=='dom')mark(158,374);if(S.o<3.5&&S.on<S.fans)mark(182,134)}
+ if(S&&!open){const mark=(x,y)=>{const k=Math.sin(T*5)*2|0;g.fillStyle='#2b1a1c';g.fillRect(x-3,y-1+k,6,12);g.fillStyle='#f0b02e';g.fillRect(x-2,y+k,4,6);g.fillRect(x-2,y+8+k,4,2)};if(S.tray&&!S.tray.seen&&S.h>=S.tray.at)mark(280,236);if(S.sick=='dom')mark(158,374);if(S.o<3.5&&S.on<S.fans)mark(182,134);if(trangCu(S,1)=='cho'){const[x,y]=mepAo(me.x,me.y);mark(x|0,(y|0)-9)}}
  g.setTransform(1,0,0,1,0,0);
  if(rain){g.fillStyle='rgba(215,240,255,.6)';for(let i=0;i<rain*(calm?25:90);i++){const x=(hsh(i,1)*VW*1.3-T*60-cx+VW*9)%VW,y=(hsh(i,2)*VH+T*330)%VH;g.fillRect(x|0,y|0,1,5)}g.fillStyle=`rgba(40,60,90,${rain*.11})`;g.fillRect(0,0,VW,VH)}
  if(wx=='nong'&&h<17){g.fillStyle='rgba(255,200,80,.09)';g.fillRect(0,0,VW,VH)}
  // tông màu theo giờ, đèn, đom đóm
  veSang(h,wx,cx,cy);g.translate(-cx,-cy);veAm(h);veAnhNuoc(h,wx);veDom(h,wx);g.setTransform(1,0,0,1,0,0);
 }
+// điểm trên mép ao gần (x,y) nhất, lấn xuống nước một chút
+function mepAo(x,y){for(let i=0;i<3;i++){const d=pondD(x,y)+7,a=pondD(x+1,y)-pondD(x-1,y),b=pondD(x,y+1)-pondD(x,y-1),m=Math.hypot(a,b)||1;x-=a/m*d;y-=b/m*d}return[x,y]}
 const shadow=(x,y,r)=>{if(!r)return;g.fillStyle='rgba(20,30,20,.2)';g.fillRect(x-r|0,y-2,r*2,4);g.fillRect((x-r|0)-2,y-1,r*2+4,2)};
 function burst(x,y,c,n=16,up=40){for(let i=0;i<n;i++)parts.push({x:x+(R()-.5)*30,y:y+(R()-.5)*16,vx:(R()-.5)*30,vy:-R()*up,c,s:R()<.5?1:2,t:.6+R()*.5})}
 
@@ -61,10 +63,12 @@ function tick(dt){
  if(m>.2){x/=Math.max(1,m);y/=Math.max(1,m);const v=96*dt;if(!solid(me.x+x*v,me.y))me.x+=x*v;if(!solid(me.x,me.y+y*v))me.y+=y*v;me.d=Math.abs(x)>Math.abs(y)?(x<0?1:2):(y<0?3:0);me.f=(me.f+dt*8)%4}else me.f=0;
  // đồng hồ: gio là số giờ trong game vừa trôi qua ở khung hình này
  const gio=choCuDau()?0:dt/GIAY_MOI_GIO[nhip],h0=Math.floor(S.h);S.h+=gio;if(Math.floor(S.h)>h0&&S.h<24)hour(S,Math.floor(S.h));
- if(S.h>=24){S.h=23.9;say('Khuya quá rồi','Mắt díp lại, bạn lết về nhà ngủ.',[['Ngủ',doSleep]]);return}
+ if(S.h>=24){S.h=23.9;say('Khuya quá rồi','Mắt díp lại, bạn lết về nhà ngủ.',[['Ngủ',doSleep]]);nhacBoCu();return}
  if(S.n<S.n0*.03){finish(1);return}
  // báo một lần khi còn 1 giờ là hết cữ mà chưa cho ăn
  const c=cuAn(S.h);if(c>=0&&!S.fed[c]&&S.h>=HET_CU[c]-1&&!S.did['bao'+c]){S.did['bao'+c]=1;fl(me.x,me.y-30,c?'Sắp hết cữ chiều!':'Sắp hết cữ sáng!');snd('bad')}
+ // vô cữ chiều mà chưa cho ăn: rung chuông, một lần mỗi ngày
+ if(c==1&&!S.fed[1]&&!S.did.chuong){S.did.chuong=1;fl(me.x,me.y-30,'Tới cữ chiều rồi!');snd('chuong')}
  // cò
  if(S.w>2.5&&S.h<17&&S.h>7&&birds.length<2&&!S.net&&R()<gio*CO_XUONG){const t=R()<.5;birds.push({x:215+R()*270,y:t?186:356,fly:0,t:0});if(!S.tips.co){S.tips.co=1;fl(me.x,me.y-30,'Có cò xuống ăn tôm, chạy lại đuổi!')}}
  for(let i=birds.length;i--;){const b=birds[i];if(b.fly){b.x+=70*dt;b.y-=55*dt;if(b.y<-20)birds.splice(i,1)}else{const e=S.n*CO_AN*gio;S.n-=e;S.dead+=e;if(Math.hypot(b.x-me.x,b.y-me.y)<44||S.h>18){b.fly=1;fl(b.x,b.y-14,'Quác!');snd('blip')}}}
