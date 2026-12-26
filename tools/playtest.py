@@ -1,4 +1,4 @@
-import json,os
+import json,os,sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -6,47 +6,48 @@ ROOT=Path(__file__).resolve().parent.parent
 SHOTS=ROOT/'tools'/'shots'
 SHOTS.mkdir(exist_ok=True)
 PAGE=(ROOT/'index.html').as_uri()
+# loi lo o day tru ca tien mua thiet bi trong vu, de so duoc voi moc cu
 BOT='''([d,skill,N])=>{const V=VT,out=[];for(let k=0;k<N;k++){const S=V.newGame(d);S.w0=1.5;let bias=1,end=null;
 for(;;){ // skill 0: chi cho an, ngu; 1: kha
  const step=()=>{S.h=Math.floor(S.h)+1;V.hour(S,S.h)};
- const fd=()=>{V.feed(S,Math.max(1,V.advise(S)*bias));if(skill){const t=S.tray;if(t.left>.1)bias*=.88;else if(t.hungry)bias*=1.06;}};
- const buy=(c,k)=>{if(S.money-c<-220)return 0;S.money-=c;S.cost[k]+=c;return 1};
+ const fd=()=>{V.feed(S,Math.max(1,V.advise(S)*bias));if(skill){bias*=theoSang(S.tray);}};
+ const buy=(c,k)=>{if(S.trai.money-c<-220)return 0;S.trai.money-=c;if(k=='dauTu')S.dauTu+=c;else S.cost[k]+=c;return 1};
  const vs=()=>{if(buy(1.2,'xuly')){S.gas*=.6;S.sludge*=.76;S.algae=Math.max(12,S.algae-9);if(S.sick=='phan'&&++S.cure>1)S.sick=null}};
  while(S.h<7)step();fd();while(S.h<14)step();fd();
  if(skill){ if(S.day%4==0){S.estN=S.n;S.estW=S.w}
   if(S.gas>1.6||S.sick=='phan')vs(); if(S.sludge>30&&buy(1.8,'xuly')){S.sludge*=.52;S.gas*=.82}
   if(S.algae>75&&!S.neighbor&&buy(1.5,'xuly')){S.algae*=.75;S.gas*=.7;S.did.water=1}
   if(S.phb<7.5&&buy(.4,'xuly'))S.phb+=.35;
-  while(S.h<18)step(); S.on=1; while(S.on<S.fans&&V.forecast(S)<4.2)S.on++;
-  while(V.forecast(S)<3.7&&S.fans<6&&buy(12,'maymoc')){S.fans++;S.on++}
-  if(S.outage&&!S.gen&&V.forecast(S)<3&&buy(14,'maymoc'))S.gen=1;
+  while(S.h<18)step(); S.on=1; while(S.on<S.trai.fans&&V.forecast(S)<4.2)S.on++;
+  while(V.forecast(S)<3.7&&S.trai.fans<6&&buy(12,'dauTu')){S.trai.fans++;S.on++}
+  if(S.outage&&!S.trai.gen&&V.forecast(S)<3&&buy(14,'dauTu'))S.trai.gen=1;
   if(S.sick=='dom'){V.sell(S,1);end='dom';break}
   if(S.day>=30){V.sell(S,1);end='ok';break}
  }else{S.on=2;if(S.day>=30){V.sell(S,1);end='ok';break}}
  V.night(S); if(S.n<S.n0*.03){end='sap';break}
 }
-out.push([end,S.day,Math.round(V.profit(S)),+(S.w).toFixed(1),+(S.kg/Math.max(1,S.sold)).toFixed(2),S.fans,+Math.min(S.money).toFixed(0)])}
+out.push([end,S.day,Math.round(V.profit(S)-S.dauTu),+(S.w).toFixed(1),+(S.kg/Math.max(1,S.sold)).toFixed(2),S.trai.fans,+Math.min(S.trai.money).toFixed(0)])}
 const P=out.map(o=>o[2]).sort((a,b)=>a-b),c={};out.forEach(o=>c[o[0]]=(c[o[0]]||0)+1);
 return {d,skill,med:P[N>>1],p10:P[N/10|0],p90:P[N*.9|0],c,ex:out.slice(0,3)}}'''
 # ba kieu cho an, may choi cham ky nhu skill 1. Moi vu co hat giong rieng nen chay lai ra dung ket qua cu.
 GIEO='()=>{let s=1;window.gieo=v=>{s=v};window.hat=()=>s;Math.random=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}'
-CHOI='''window.mot=(S,o,st)=>{const V=VT,step=()=>{S.h=Math.floor(S.h)+1;V.hour(S,S.h)},buy=(c,k)=>{if(S.money-c<-220)return 0;S.money-=c;S.cost[k]+=c;return 1},
- fd=(m=1)=>{if(!m)return;V.feed(S,Math.max(1,V.advise(S)*st.bias*m));const t=S.tray;if(m==1){if(t.left>.1)st.bias*=.88;else if(t.hungry)st.bias*=1.06}},
+CHOI='''window.mot=(S,o,st)=>{const V=VT,step=()=>{S.h=Math.floor(S.h)+1;V.hour(S,S.h)},buy=(c,k)=>{if(S.trai.money-c<-220)return 0;S.trai.money-=c;if(k=='dauTu')S.dauTu+=c;else S.cost[k]+=c;return 1},
+ fd=(m=1)=>{if(!m)return;V.feed(S,Math.max(1,V.advise(S)*st.bias*m));if(m==1)st.bias*=theoSang(S.tray)},
  vs=()=>{if(buy(1.2,'xuly')){S.gas*=.6;S.sludge*=.76;S.algae=Math.max(12,S.algae-9);if(S.sick=='phan'&&++S.cure>1)S.sick=null}};
  while(S.h<7)step();if(S.h==7)fd();while(S.h<14)step();if(o.hook)o.hook(S,st);fd(o.pm(S));
  if(S.day%4==0){S.estN=S.n;S.estW=S.w}
  if(S.gas>1.6||S.sick=='phan')vs();if(S.sludge>30&&buy(1.8,'xuly')){S.sludge*=.52;S.gas*=.82}
  if(S.algae>75&&!S.neighbor&&buy(1.5,'xuly')){S.algae*=.75;S.gas*=.7;S.did.water=1}if(S.phb<7.5&&buy(.4,'xuly'))S.phb+=.35;
- while(S.h<18)step();S.on=1;while(S.on<S.fans&&V.forecast(S)<4.2)S.on++;
- while(V.forecast(S)<3.7&&S.fans<(o.maxFan||6)&&buy(12,'maymoc')){S.fans++;S.on++}
- if(!o.nogen&&S.outage&&!S.gen&&V.forecast(S)<3&&buy(14,'maymoc'))S.gen=1;
+ while(S.h<18)step();S.on=1;while(S.on<S.trai.fans&&V.forecast(S)<4.2)S.on++;
+ while(V.forecast(S)<3.7&&S.trai.fans<(o.maxFan||6)&&buy(12,'dauTu')){S.trai.fans++;S.on++}
+ if(!o.nogen&&S.outage&&!S.trai.gen&&V.forecast(S)<3&&buy(14,'dauTu'))S.trai.gen=1;
  if(S.sick=='dom'||S.day>=30){V.sell(S,1);return 1}V.night(S);return S.n<S.n0*.03};
-window.vu=(d,i)=>{gieo(i*7919+d);const S=VT.newGame(d);S.w0=1.5;return S};window.giua=a=>a.sort((x,y)=>x-y)[a.length>>1];'''
-KIEU='''([d,kieu,N])=>{const pm={mot:()=>0,xen:S=>S.day%2,hai:()=>1}[kieu],P=[],W=[];for(let i=0;i<N;i++){const S=vu(d,i),st={bias:1};while(!mot(S,{pm},st));P.push(VT.profit(S));W.push(S.w)}return[giua(P),giua(W)]}'''
+window.loiDu=S=>VT.profit(S)-S.dauTu;window.vu=(d,i)=>{gieo(i*7919+d);const S=VT.newGame(d);S.w0=1.5;return S};window.giua=a=>a.sort((x,y)=>x-y)[a.length>>1];'''
+KIEU='''([d,kieu,N])=>{const pm={mot:()=>0,xen:S=>S.day%2,hai:()=>1}[kieu],P=[],W=[];for(let i=0;i<N;i++){const S=vu(d,i),st={bias:1};while(!mot(S,{pm},st));P.push(loiDu(S));W.push(S.w)}return[giua(P),giua(W)]}'''
 # dem ma cho an du thi oxy du bao duoi 3 va quat da chay het: tach vu lam hai, mot ben du, mot ben nua cu, choi tiep toi het vu
 DEM='''([d,N])=>{const L=[],c=o=>JSON.parse(JSON.stringify(o));for(let i=0;i<N;i++){const S=vu(d,i),st={bias:1},maxFan=2+i%5;
- const hook=(S,st)=>{if(S.day<6||S.sick)return;S.on=S.fans;const h=hat();if(VT.forecast(S,VT.advise(S)*st.bias)>=3)return;
-  const r=[1,.5].map(m=>{const U=c(S),s2={...st};let dau=1;gieo(h);while(!mot(U,{maxFan,nogen:1,pm:()=>dau?(dau=0,m):1},s2));return VT.profit(U)});gieo(h);L.push(r[1]-r[0])};
+ const hook=(S,st)=>{if(S.day<6||S.sick)return;S.on=S.trai.fans;const h=hat();if(VT.forecast(S,VT.advise(S)*st.bias)>=3)return;
+  const r=[1,.5].map(m=>{const U=c(S),s2={...st};let dau=1;gieo(h);while(!mot(U,{maxFan,nogen:1,pm:()=>dau?(dau=0,m):1},s2));return loiDu(U)});gieo(h);L.push(r[1]-r[0])};
  while(!mot(S,{hook,maxFan,nogen:1,pm:()=>1},st));}
  const n=L.length,tb=L.reduce((a,b)=>a+b,0)/n;return{n,tb,loi:L.filter(x=>x>0).length/n,giua:giua(L)}}'''
 # truoc khi sua phan cho an (ban 94ce171): trung vi loi lo va g/con, kieu du hai cu, cung 400 hat giong
@@ -86,21 +87,27 @@ CHOAN=r'''async()=>{const loi=[],ok=(c,t)=>{if(!c)loi.push('cho an: '+t)},doi=t=
  // bao cao, canh bao va bang chu Sau khong doi khi chi doi so con that
  const chu=async n=>{moi(16,[0,0]);S.n=n;S.did.chuong=1;const r=[];bed();r.push($('dextra').textContent);close();feedUI();r.push($('dextra').textContent.replace(/Oxy.*/,''));close();S.fed=[1,1];const e=structuredClone(S);S.lon=.5;const q=night(S);S=e;baoCao({...q,gia0:1,gia1:giaUoc(S)});r.push($('dextra').lastChild.textContent);trader();r.push($('dlg').textContent);close();return r.join('|')};
  ok(await chu(120000)==await chu(70000),'lo so tom that');
+ // sang an: rai bao nhieu phan suc an thi bao dung muc do, khuyen tang dung chung do
+ for(const[k,re,tang,x]of[[.4,/sạch trơn từ sớm, tôm đói lắm/,25,1.25],[.69,/sạch trơn từ sớm, tôm đói lắm/,25,1.25],[.71,/sạch trơn, tôm còn đói/,10,1.1],[.94,/sạch trơn, tôm còn đói/,10,1.1],[.96,/vừa sạch, vậy là đủ/,0,1],[1.01,/vừa sạch, vậy là đủ/,0,1],[1.05,/ót chút xíu/,0,1],[1.2,/òn dư, nên bớt lại/,0,.88],[1.6,/ư quá nhiều/,0,.88]]){
+  const rai=o=>{moi(8);S.sick=null;Object.assign(S,o||{});feed(S,need(S)*appetite(S)*1.04*k);S.h=10;const f=theoSang(S.tray);tray();const t=$('dtext').textContent;close();return[t,f]};
+  let[t,f]=rai();ok(re.test(t)&&f==x&&(tang?t.includes('tăng thêm chừng '+tang+'%'):!/tăng thêm/.test(t))&&!/ăn yếu/.test(t),'sang '+k+': '+t);ok(S.sang.hungry==k<.95,'sang '+k+' nho sai');
+  S.h=15;S.raiQua=[9,9];ok(/Sàng gần nhất sạch trơn/.test(lyDoMoHop().join())==k<.95,'cho an nhanh, sang '+k);
+  for(const[o,vi]of[[{o:3},'oxy thấp'],[{gas:4},'khí độc cao'],[{sick:'phan'},'bệnh'],[{wx:Array(34).fill('bao')},'mưa lớn']]){[t,f]=rai(o);ok(re.test(t)&&t.includes('ăn yếu vì '+vi)&&!/tăng thêm/.test(t)&&f<=1,'sang '+k+' '+vi+': '+t)}}
  // du thi day thanh, bo cu thi ghi ly do
  for(const[c,re]of[[1,/^((?!Lớn chậm).)*$/s],[0,/Lớn chậm vì bỏ cữ chiều/]]){moi(8);feed(S,advise(S));S.h=15;S.o=6;if(c)feed(S,advise(S));S.h=20;doSleep();await doi(600);ok(re.test($('bao').textContent),'bao cao sang: '+$('bao').textContent)}
  // doi: ngay dau chi don bay, tu ngay hai yeu suc, an du lai thi hoi
- moi(6);S.health=90;const g=[];for(const f of[0,0,0,1,1]){S.n=120000;S.w=9;S.sick=null;S.neighbor=0;S.gas=.3;S.algae=40;S.day=12;S.h=8;S.o=6;feed(S,need(S));S.h=15;if(f)feed(S,need(S));night(S);g.push([S.doi,S.bo,Math.round(S.health)])}
+ moi(6);S.health=90;const g=[];for(const f of[0,0,0,1,1]){S.n=120000;S.w=9;S.sick=null;S.neighbor=0;S.outage=0;S.gas=.3;S.algae=40;S.day=12;S.h=8;S.o=6;feed(S,need(S));S.h=15;if(f)feed(S,need(S));night(S);g.push([S.doi,S.bo,Math.round(S.health)])}
  ok(g[0][0]==1&&g[0][1]&&g[0][2]>=90&&g[2][2]<g[0][2]&&g[4][0]==0&&!g[4][1]&&g[4][2]>g[2][2],'doi va hoi '+JSON.stringify(g));
  moi(16,[1,0]);S.w=S.estW=16;const a=forecast(S,1),b=forecast(S,advise(S));ok(a-b>.2,'du bao khong doi theo kg');feedUI();const t0=$('oxy').textContent;for(let i=0;i<12;i++)$('kgm').click();ok($('oxy').textContent!=t0,'hop cho an khong cap nhat oxy');
- S.on=S.fans;S.sludge=60;S.algae=80;feedUI();ok(/dưới 3/.test($('oxy').textContent),'thieu canh bao oxy');S.wx.fill('bao');feedUI();ok(/Mưa lớn, tôm ăn yếu/.test($('oxy').textContent),'thieu nhac mua lon');close();
+ S.on=S.trai.fans;S.sludge=60;S.algae=80;feedUI();ok(/dưới 3/.test($('oxy').textContent),'thieu canh bao oxy');S.wx.fill('bao');feedUI();ok(/Mưa lớn, tôm ăn yếu/.test($('oxy').textContent),'thieu nhac mua lon');close();
  // bang chu Sau: size that, tong tien theo so uoc luong, khop bao cao sang; chai trong 3 ngay thi khoang hep
  const tien=t=>{const k=t.match(/([\d,.]+) tới ([\d,.]+) triệu/);return k&&k.slice(1).map(x=>+x.replace(/\./g,'').replace(',','.'))},het=()=>{trader();const t=$('dopts').children[1].textContent;close();return tien(t)},rong=k=>(k[1]-k[0])/(k[1]+k[0]);
  moi(20,[1,1]);S.w=16;S.estW=13;S.n=90000;doSleep();await doi(600);{const a=tien($('bao').textContent.replace(/\s/g,' '));close();ok(a&&''+a==''+het(),'bao cao sang '+a+' khac bang chu Sau '+het())}
  for(const[chai,hep]of[[null,0],[12,1],[9,1],[8,0]]){moi(16,[1,1]);S.w=16;S.estW=13;if(chai)S.sampled=chai;const k=het();ok(Math.abs(rong(k)-(hep?.1:.25))<.02,'khoang gia khi chai ngay '+chai+': '+k);trader();ok(/chài/.test($('dtext').textContent)==!hep&&/Size 63 /.test($('dtext').textContent),'loi chu Sau khi chai ngay '+chai);close()}
- {moi(16,[1,1]);S.w=16;S.n=90000;const v=90000*16/1000*.97*price(16)*S.market/1000,m=S.money;keoLuoi();ok(Math.abs(S.money-m-v)<.01,'tien nhan phai theo so that');ok($('dtext').textContent.startsWith(`Ước ${num(120*16*.97)} kg, cân thật ${num(90*16*.97)} kg.`)&&!S.over,'thieu bang can');$('dopts').children[0].click();ok(S.over&&/Lời|Lỗ/.test($('dtext').textContent),'can xong phai toi tong ket');close()}
+ {moi(16,[1,1]);S.w=16;S.n=90000;const v=90000*16/1000*.97*price(16)*S.market/1000,m=S.trai.money;keoLuoi();ok(Math.abs(S.trai.money-m-v)<.01,'tien nhan phai theo so that');ok($('dtext').textContent.startsWith(`Ước ${num(120*16*.97)} kg, cân thật ${num(90*16*.97)} kg.`)&&!S.over,'thieu bang can');$('dopts').children[0].click();ok(S.over&&/(Lời|Lỗ) vụ này.*Đầu tư thiết bị/.test($('dextra').textContent),'can xong phai toi tong ket');close()}
  // ban luu cu v1
- const v1=newGame(120);v1.v=1;v1.day=9;v1.estW=7;v1.fed=[1,0];v1.hist=[[9,7.4,99999]];for(const k of['lon','mat','qua','an','bo','doi','tieu'])delete v1[k];localStorage.setItem(KEY,JSON.stringify(v1));const s=load();
- ok(s&&s.v==BAN&&s.qua.w==7&&s.an[0]==1&&s.tieu===0&&s.hist.length==1&&s.hist[0][1]==7,'chuyen ban luu cu');S=s;feed(S,20);S.h=15;feed(S,20);night(S);ok(Object.values(S).every(v=>typeof v!='number'||isFinite(v)),'ban luu cu ra NaN');news();ok($('bd'),'thieu bieu do');close();localStorage.removeItem(KEY);
+ const v1=newGame(120);v1.v=1;v1.day=9;v1.estW=7;v1.fed=[1,0];Object.assign(v1,v1.trai);v1.cost.maymoc=17;delete v1.trai;v1.hist=[[9,7.4,99999]];for(const k of['lon','mat','qua','an','bo','doi','tieu'])delete v1[k];localStorage.setItem(KEY,JSON.stringify(v1));const s=load();
+ ok(s&&s.v==BAN&&s.qua.w==7&&s.an[0]==1&&s.tieu===0&&s.hist.length==1&&s.hist[0][1]==7&&s.trai.money==v1.money&&s.trai.fans==2&&s.dauTu==17&&!('money'in s),'chuyen ban luu cu');S=s;feed(S,20);S.h=15;feed(S,20);night(S);ok(Object.values(S).every(v=>typeof v!='number'||isFinite(v)),'ban luu cu ra NaN');news();ok($('bd'),'thieu bieu do');close();localStorage.removeItem(KEY);
  return loi}'''
 # anh chup may tinh (mt) va dien thoai 360 (dt)
 DUNG="()=>{if(open)close();gieo(5);S=newGame(120);S.wx.fill('nang');S.w0=S.w=S.estW=9;Object.assign(S,moiUoc(9));S.on=2;S.day=12;S.h=9;S.did.chuong=1;birds.length=0;me.x=190;me.y=215;$('title').hidden=true;$('fls').innerHTML=''}"
@@ -108,6 +115,7 @@ NGU="S.h=20;doSleep();await new Promise(r=>setTimeout(r,900))"
 CANH=[('cu-1-cho-sang',''),('cu-2-sang-xong-cho-chieu','S.h=15;S.fed=[1,0]'),('cu-3-canh-bao-18-gio','S.h=18.5;S.fed=[1,0]'),('cu-4-lo-chieu','S.h=21.5;S.fed=[1,0]'),
  ('sang-tot','S.h=8;feed(S,advise(S));S.h=15;S.o=6;feed(S,advise(S));'+NGU),('sang-bo-cu','S.h=8;feed(S,advise(S));'+NGU),('truoc-khi-ngu','S.h=16;S.fed=[1,0];bed()'),
  ('cho-an-oxy-thap','S.h=16;S.fed=[1,0];S.w=S.estW=16;S.algae=65;S.sludge=35;feedUI()'),('cho-an-mua-lon',"S.h=16;S.fed=[1,0];S.wx.fill('bao');feedUI()"),
+ *[(f'sang-{i+1}',f"S.h=8;{o}feed(S,need(S)*appetite(S)*1.04*{k});S.h=10;S.o=6;me.x=258;me.y=268;tray()") for i,(k,o) in enumerate([(.5,''),(.85,''),(1,''),(1.06,''),(1.2,''),(1.6,''),(.6,'S.o=3;S.gas=4;')])],
  ('tom-doi','S.h=15;S.bo=1;S.doi=2;S.w=S.estW=14;me.x=250;me.y=272;for(let i=0;i<900;i++){tick(.02);S.h=15;birds.length=0}'),
  ('chu-sau-moi-chai','S.h=16;S.fed=[1,1];S.w=S.estW=16;S.sampled=11;trader()'),('chu-sau-lau-chua-chai','S.h=16;S.fed=[1,1];S.w=S.estW=16;trader()'),
  ('can-tom','S.h=16;S.fed=[1,1];S.w=S.estW=16;S.n=104000;keoLuoi()'),
@@ -135,7 +143,11 @@ NHIP='''async()=>{const loi=[],ok=(c,t)=>{if(!c)loi.push('nhip: '+t)},giay=n=>{f
  const hao={};for(const k in GIAY_MOI_GIO){moi(3,8);datNhip(k);S.w=10;S.health=100;me.x=600;me.y=300;S.tips.co=1;birds.push({x:300,y:186,fly:0},{x:400,y:186,fly:0});const n0=S.n,luu=hour;hour=()=>{};while(S.h<16)tick(.02);hour=luu;hao[k]=+((1-S.n/n0)*100).toFixed(2)}
  const v=Object.values(hao);ok(Math.max(...v)-Math.min(...v)<.02,'co an khac nhau theo toc do');
  return{loi,hao}}'''
-errs=[];mo_phong(errs)
+# khong tham so: chay het. 'so': chi phan mo phong; 'man': chi phan man hinh. Hai phan khong dinh nhau nen chay cung luc duoc
+PHAN=sys.argv[1] if len(sys.argv)>1 else ''
+errs=[]
+if PHAN!='man':mo_phong(errs)
+if PHAN=='so':print('Loi:',errs or 'khong co');raise SystemExit(1 if errs else 0)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox'])
     pg=b.new_page(viewport={'width':1280,'height':720})
@@ -150,7 +162,7 @@ with sync_playwright() as p:
     pg.keyboard.press('KeyE');pg.wait_for_timeout(200);pg.screenshot(path=str(SHOTS/'3.png'))
     pg.keyboard.press('KeyE');pg.wait_for_timeout(300)
     # duong di toi moi diem
-    pg.evaluate('()=>{const S=VT.S;S.h=20;S.day=22;S.w=17;S.estW=17;S.wx[21]="mua";S.fans=4;S.on=3;S.o=5;VT.me2.x=488;VT.me2.y=140}');pg.wait_for_timeout(600)
+    pg.evaluate('()=>{const S=VT.S;S.h=20;S.day=22;S.w=17;S.estW=17;S.wx[21]="mua";S.trai.fans=4;S.on=3;S.o=5;VT.me2.x=488;VT.me2.y=140}');pg.wait_for_timeout(600)
     pg.screenshot(path=str(SHOTS/'4.png'))
     pg.keyboard.press('KeyE');pg.wait_for_timeout(200);pg.screenshot(path=str(SHOTS/'5.png'));pg.keyboard.press('ArrowUp');pg.keyboard.press('Enter')
     for n,x,y in (('house',108,142),('trader',158,424),('board',206,134),('pump',592,276),('cab',182,186),('tray',258,268)):

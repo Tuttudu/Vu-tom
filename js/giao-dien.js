@@ -16,7 +16,7 @@ function bieuDo(){const d=$('dextra'),W=Math.min(d.clientWidth,680),H=190,L=38,B
   `<text x="0" y="${top+6}">size</text><path class="truc" d="M${L} ${Y(0)}H${W-10}"/><path class="mt" d="${duong(MUC_TIEU)}"/><path class="ao" d="${duong(S.hist)}"/><rect x="${X(n1)-5}" y="${Y(w1)-5}" width="10" height="10"/></svg><div>Sáng nay size <b>${num(1000/w1)}</b>, mục tiêu ${num(1000/mt)}: ${k<.93?'đang chậm hơn':k>1.07?'đang lớn nhanh hơn':'đang theo kịp'}.</div></div>`}
 const mark=()=>opts.forEach((b,i)=>b.classList.toggle('sel',i==si));
 function tamDung(){if(!S||S.over||open||busy)return;
- say('Tạm dừng','Đồng hồ đang đứng. Bấm P hoặc Chơi tiếp để quay lại ao, hoặc chọn tốc độ:',[['Chơi tiếp'],...Object.keys(GIAY_MOI_GIO).map(k=>[TEN_NHIP[k]+(k==nhip?' · đang chọn':''),()=>{datNhip(k);tamDung()},`1 giờ trong game = ${GIAY_MOI_GIO[k]} giây`])],null,0,1);
+ say('Tạm dừng','Đồng hồ đang đứng. Bấm P hoặc Chơi tiếp để quay lại ao, hoặc chọn tốc độ:',[['Chơi tiếp'],...Object.keys(GIAY_MOI_GIO).map(k=>[TEN_NHIP[k]+(k==nhip?' · đang chọn':''),()=>{datNhip(k);tamDung()},`1 giờ trong game = ${GIAY_MOI_GIO[k]} giây`]),...nutThu()],null,0,1);
  dung=1;$('dstop').hidden=true;$('dlg').classList.add('dung')}
 function close(){open=0;$('dlg').hidden=true;cv.focus({preventScroll:true})}
 function fade(f){busy=1;$('fade').style.opacity=1;setTimeout(()=>{busy=0;f();hud();$('fade').style.opacity=0},420)}
@@ -56,14 +56,14 @@ function hint(){
  if(c==0)return[S.day%5==0&&!S.did.chai?'Lâu lâu quăng chài để biết tôm còn bao nhiêu.':'Rảnh tay thì ghé bảng tin, hoặc về võng nghỉ tới chiều.'];
  return[c<0&&!S.fed[1]?'Hết giờ cho ăn rồi. Về ngủ, mai cho ăn sớm.':'Xong việc rồi. Vào nhà ngủ tới sáng.']}
 function hud(){
- if(!S||S.over){$('hud').hidden=!S;return}$('hud').hidden=false;
+ if(!S||S.trai.nghi){$('hud').hidden=true;return}$('hud').hidden=false;
  const H=Math.floor(S.h),set=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v};
- set('day',`Ngày ${S.day}/${LAST}`);set('wx',`${H}:${String(Math.floor((S.h%1)*6)*10).padStart(2,'0')} · ${WX[S.wx[S.day-1]][0]}`);veCu(0);veCu(1);set('money',mon(S.money));$('money').className=S.money<0?'neg':'';
+ set('day',`Ngày ${S.day}/${LAST}`);set('wx',`${H}:${String(Math.floor((S.h%1)*6)*10).padStart(2,'0')} · ${WX[S.wx[S.day-1]][0]}`);veCu(0);veCu(1);set('money',mon(S.trai.money));$('money').className=S.trai.money<0?'neg':'';
  const p=ph(S),B=[[S.o/10,dec(S.o),S.o<3.3?2:S.o<4.5?1:0],[(p-6)/4,dec(p),p<7.2||p>9.1?2:p<7.4||p>8.8?1:0],[S.gas/6,dec(S.gas),S.gas>2.6?2:S.gas>1.6?1:0],[S.algae/100,num(S.algae)+'%',S.algae>88?2:S.algae>75?1:0],[S.health/100,num(S.health)+'%',S.health<50?2:S.health<70?1:0]];
  [...$('bars').children].forEach((e,i)=>{const[v,t,c]=B[i];e.className='bar'+(i==0||i==2?'':' phu')+['',' warn',' bad'][c];e.querySelector('u').style.width=cl(v,.03,1)*100+'%';e.lastChild.textContent=t});
  set('size',`Ước size ${num(1000/S.estW)} · ${num(S.estN/1000)} nghìn con`);
  $('tua').hidden=!!open||!!busy||!xongBuoi();set('tua',cuAn(S.h)?'Về ngủ':'Tua tới chiều');
  const[t,b]=hint();set('hint',t);$('hint').className=b?'bad':'';
- [...$('hot').children].forEach((e,i)=>{e.className=i==sel?'on':'';const k=TOOLS[i][0];e.querySelector('em').textContent=S.item[k]??''});set('tool',TOOLS[sel][1]+': '+HELP[TOOLS[sel][0]]);
+ [...$('hot').children].forEach((e,i)=>{e.className=i==sel?'on':'';const k=TOOLS[i][0];e.querySelector('em').textContent=S.trai.item[k]??''});set('tool',TOOLS[sel][1]+': '+HELP[TOOLS[sel][0]]);
 }
-function tip(){const e=$('tip');if(!near||open||busy||!S){e.hidden=true;return}e.hidden=false;const t=(matchMedia('(pointer:coarse)').matches?'':'E · ')+near.n;if(e.textContent!==t)e.textContent=t;e.style.left=cl((me.x-cam[0])*SC,100,innerWidth-100)+'px';e.style.top=(me.y-30-cam[1])*SC+'px'}
+function tip(){const e=$('tip');if(!near||open||busy||!S||giu){e.hidden=true;return}e.hidden=false;const t=(matchMedia('(pointer:coarse)').matches?'':'E · ')+near.n;if(e.textContent!==t)e.textContent=t;e.style.left=cl((me.x-cam[0])*SC,100,innerWidth-100)+'px';e.style.top=(me.y-30-cam[1])*SC+'px'}
