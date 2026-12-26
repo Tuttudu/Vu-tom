@@ -9,6 +9,7 @@ const LAI_NGHI=.05; // lãi tính một lần trên số nợ lúc nghỉ vụ
 const GIA_TB={fans:12,gen:14,net:5},TEN_TB={fans:'dàn quạt nước',gen:'máy phát điện',net:'lưới chắn cò'},FANS_GOC=2; // hai dàn quạt có sẵn của ao thì không bán
 const BAN_LAI=.5; // bán lại thiết bị được mấy phần giá mua
 const CAM_DAU=5; // phải chừa lại chừng này triệu trong hạn mức nợ để mua cám đầu vụ
+const VON_VU=60; // tiền cám, điện của vụ thưa nhất tới lúc bán (đo bằng máy chơi); hạn mức còn ít hơn thì cảnh báo
 // money: tiền mặt, âm là đang nợ cô Ba; item: vật tư còn dư; soVu: số thứ tự vụ đang nuôi; su: lịch sử các vụ đã xong
 // dauTu: tổng tiền đã mua thiết bị từ lúc mở trại; S.dauTu là phần mua cho riêng vụ đó, không tính vào lời lỗ của vụ
 // chi: cộng dồn từ lúc mở trại tiền gia đình, cải tạo, lãi lúc nghỉ và tiền bán lại thiết bị
@@ -45,6 +46,7 @@ const giaBanHet=S=>Object.entries(banDuoc(S)).reduce((a,[k,n])=>a+n*GIA_TB[k]*BA
 // xem nợ rồi chọn bước: đủ thì đi tiếp, thiếu thì bán bớt, bán hết vẫn thiếu thì trả ao
 function xetNo(S){const g=S.trai.nghi,t=thieuNo(S);g.buoc=!t?g.giaDinh==null?'caitao':'so':t>giaBanHet(S)*(g.giaDinh==null&&S.trai.money<0?1+LAI_NGHI:1)+1e-9?'traao':'banbot'}
 function banTB(S,k){const t=S.trai,v=GIA_TB[k]*BAN_LAI;if(t.nghi?.buoc!='banbot'||!thieuNo(S)||!banDuoc(S)[k])return;t[k]--;t.money+=v;t.chi.ban+=v;t.nghi.ban+=v}
+const duKy=S=>duTien(S,laiNghi(S)+GIA_DINH+CAI_TAO.ky.gia+TOI_THIEU()); // làm kỹ xong còn đủ thả vụ sau không
 function traChiPhi(S,k){const t=S.trai,g=t.nghi;if(g?.buoc!='caitao')return;
  Object.assign(g,{buoc:'so',lai:laiNghi(S),giaDinh:GIA_DINH,caiTao:k,tienCaiTao:CAI_TAO[k].gia});t.money-=g.lai+g.giaDinh+g.tienCaiTao;t.chi.lai+=g.lai;t.chi.giaDinh+=g.giaDinh;t.chi.caiTao+=g.tienCaiTao}
 // chép trại lúc chuẩn bị thả vụ, để thua thì chơi lại được; lịch sử vụ thì lấy ở trại hiện tại cho khỏi lưu hai lần
