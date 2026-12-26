@@ -15,7 +15,7 @@ function draw(){
  const fx=S?me.x:352+Math.sin(T/9)*60,fy=S?me.y-8:262;
  cam=[Math.round(cl(fx-VW/2,0,MW-VW)),Math.round(cl(fy-VH/2,0,MH-VH))];
  const[cx,cy]=cam;g.setTransform(1,0,0,1,0,0);g.drawImage(ground,-cx,-cy);g.translate(-cx,-cy);
- veAo(s,h,wx);veKenh(wx);
+ veAo(s,h,wx);veKenh(wx);veLucBinh();veCo(cx,cy);
  // ống nước, cầu ao, sàng ăn
  g.fillStyle='#17616f';g.fillRect(494,254,84,4);g.fillStyle='#3a93a3';g.fillRect(494,254,84,1);
  {const[x,y,w,H]=PIER;g.fillStyle='#4a2f22';for(let i=8;i<w;i+=20){g.fillRect(x+i,y+H,3,6)}g.fillStyle='#8b5a38';g.fillRect(x,y,w,H+2);for(let i=0;i<w;i+=6){g.fillStyle=i%12?'#c08a55':'#b07c49';g.fillRect(x+i,y,5,H)}g.fillStyle='#d9a76e';g.fillRect(x,y,w,1)}
@@ -24,6 +24,7 @@ function draw(){
  veNhay();
  // vật thể xếp theo chiều sâu
  const L2=props.map(p=>[p[2],()=>{const sw=(p[0]==palms[0]||p[0]==palms[1]||p[0]==palms[2]);shadow(p[1],p[2],p[3]||8);g.drawImage(p[0],Math.round(p[1]-p[0].width/2),p[2]-p[0].height+1+(sw?0:p[0]==baS||p[0]==sauS?(Math.sin(T*2)>0?0:1):0));sangCua(p[0],h)}]);
+ for(const[s,x,y]of vatThem)if(x>cx-40&&x<cx+VW+40&&y>cy&&y<cy+VH+50)L2.push([y,()=>{const a=Array.isArray(s)?s[0]:s;g.drawImage(a,Math.round(x-a.width/2),Math.round(y)-a.height+1)}]);
  if(S)L2.push([me.y,()=>{shadow(me.x,me.y,6);g.drawImage(meS[me.d][me.f|0],Math.round(me.x)-9,Math.round(me.y)-26)}]);
  for(const k of hens)L2.push([k.y,()=>{const m=k.tx<k.x;g.save();g.translate(k.x|0,k.y|0);if(m)g.scale(-1,1);g.drawImage(chick[(k.f|0)%2],-6,-11);g.restore()}]);
  for(const b of birds)L2.push([b.fly?999:b.y,()=>g.drawImage(heron[b.fly?1:0],b.x-12|0,(b.y-19+(b.fly?Math.sin(T*14)*2:0))|0)]);
