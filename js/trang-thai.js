@@ -23,7 +23,7 @@ function draw(){
  const song=hens.map(k=>[chick[(k.f|0)%2],k.x|0,k.y|0]);for(const b of birds)if(!b.fly)song.push([heron[0],b.x|0,b.y|0]);if(S)song.push([meS[me.d][me.f|0],Math.round(me.x),Math.round(me.y)]);veBong(h,wx,cx,cy,song);
  veNhay();
  // vật thể xếp theo chiều sâu
- const L2=props.map(p=>[p[2],()=>{const a=anhGio(p[0],p[1],p[2],wx);shadow(p[1],p[2],p[3]||8);g.drawImage(a,Math.round(p[1]-a.width/2),p[2]-a.height+1+((p[0]==baS||p[0]==sauS)&&Math.sin(tr()*2)<=0?1:0));sangCua(p[0],h)}]);
+ const L2=props.map(p=>[p[2],()=>{const a=anhGio(p[0],p[1],p[2],wx);shadow(p[1],p[2]-p[0].height+1+chan(p[0]),p[0]==house||p[0]==shop?0:p[3]||8);g.drawImage(a,Math.round(p[1]-a.width/2),p[2]-a.height+1+((p[0]==baS||p[0]==sauS)&&Math.sin(tr()*2)<=0?1:0));sangCua(p[0],h)}]);
  for(const[s,x,y]of vatThem)if(x>cx-40&&x<cx+VW+40&&y>cy&&y<cy+VH+50)L2.push([y,()=>{const a=Array.isArray(s)?s[Math.abs(Math.round(gioTai(x,y,wx)))%2]:anhGio(s,x,y,wx);g.drawImage(a,Math.round(x-a.width/2),Math.round(y)-a.height+1)}]);
  if(S)L2.push([me.y,()=>{shadow(me.x,me.y,6);g.drawImage(meS[me.d][me.f|0],Math.round(me.x)-9,Math.round(me.y)-26)}]);
  for(const k of hens)L2.push([k.y,()=>{const m=k.tx<k.x;g.save();g.translate(k.x|0,k.y|0);if(m)g.scale(-1,1);g.drawImage(chick[(k.f|0)%2],-6,-11);g.restore()}]);
@@ -38,9 +38,9 @@ function draw(){
  if(rain){g.fillStyle='rgba(215,240,255,.6)';for(let i=0;i<rain*(calm?25:90);i++){const x=(hsh(i,1)*VW*1.3-T*60-cx+VW*9)%VW,y=(hsh(i,2)*VH+T*330)%VH;g.fillRect(x|0,y|0,1,5)}g.fillStyle=`rgba(40,60,90,${rain*.11})`;g.fillRect(0,0,VW,VH)}
  if(wx=='nong'&&h<17){g.fillStyle='rgba(255,200,80,.09)';g.fillRect(0,0,VW,VH)}
  // tông màu theo giờ, đèn, đom đóm
- veSang(h,wx,cx,cy);g.translate(-cx,-cy);veAnhNuoc(h,wx);veDom(h,wx);g.setTransform(1,0,0,1,0,0);
+ veSang(h,wx,cx,cy);g.translate(-cx,-cy);veAm(h);veAnhNuoc(h,wx);veDom(h,wx);g.setTransform(1,0,0,1,0,0);
 }
-const shadow=(x,y,r)=>{g.fillStyle='rgba(20,30,20,.2)';g.fillRect(x-r|0,y-2,r*2,4);g.fillRect((x-r|0)-2,y-1,r*2+4,2)};
+const shadow=(x,y,r)=>{if(!r)return;g.fillStyle='rgba(20,30,20,.2)';g.fillRect(x-r|0,y-2,r*2,4);g.fillRect((x-r|0)-2,y-1,r*2+4,2)};
 function burst(x,y,c,n=16,up=40){for(let i=0;i<n;i++)parts.push({x:x+(R()-.5)*30,y:y+(R()-.5)*16,vx:(R()-.5)*30,vy:-R()*up,c,s:R()<.5?1:2,t:.6+R()*.5})}
 
 function tick(dt){
