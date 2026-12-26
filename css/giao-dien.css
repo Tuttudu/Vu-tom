@@ -120,3 +120,5 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .hai{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.hai div{background:#fff7e2;border:2px solid var(--tan);padding:3px 9px;line-height:1.05}.hai b{display:block;font-weight:400;font-size:1.45em;color:var(--blue)}.hai .lo b{color:var(--red)}.hai small{font-size:.86em;color:#76542c}
 .ghi{margin-top:8px;color:var(--blue)}
 .ss{width:100%;margin-top:8px;border-collapse:collapse;border-top:2px solid var(--tan);line-height:21px}.ss th{font-weight:400;text-align:left;color:#76542c;white-space:nowrap}.ss td,.ss tr:first-child th{text-align:right;white-space:nowrap}.ss td:nth-child(2){color:var(--blue)}
+/* sổ tay đặt lú */
+.ss.lu td,.ss.lu th{padding:0 3px}.ss.lu tr:nth-child(odd) td{background:#fff7e2}.cuoi{margin-top:8px;padding-top:6px;border-top:2px solid var(--tan);font-size:.88em;line-height:1.1}.cuoi p{margin:0 0 4px}.cuoi b{font-weight:400;color:var(--blue)}

@@ -10,7 +10,15 @@ function cocUI(i){const l=S.lu.dat[i],bao=t=>fl(me.x,me.y-28,t);
  if(l&&!l.bat)return bao('Lú đang ngâm, sáng mai ra thăm');
  if(l)return S.h>23.4?bao('Khuya rồi, về ngủ thôi'):lamLu('keo',i,()=>xemLu(i));
  const con=luRanh(S),som=S.h<DAT_LU[0],ly=som?`Từ ${DAT_LU[0]} giờ mới đặt`:!gioDatLu(S.h)?`Quá ${DAT_LU[1]} giờ rồi`:con<1?'Hết lú trống':'';
- say('Cọc số '+(i+1),`Còn ${con} lú trống trong ${S.trai.lu.so} cái. Đặt chiều nay, sáng mai thăm trước ${LU_TRE} giờ, trễ là hao bớt.`,
- [...Object.entries(MOI).map(([m,{ten,gia:v}])=>[`Mồi ${ten.toLowerCase()} · ${gia(v)}`,()=>{lamLu('dat',i,()=>{datLu(S,i,m);fl(me.x,me.y-30,'Đã đặt lú, còn '+luRanh(S)+' cái')})},ly||(m=='cam'?'Rẻ, con gì cũng ăn chút đỉnh':duMoi(S,m)?'Mùi tanh, cua ưa lắm':'Hết hạn mức nợ'),!!ly||!duMoi(S,m)]),['Thôi']])}
-function xemLu(i){keoLu(S,i);say('Kéo lú, cọc số '+(i+1),'Lú trống trơn.',[['Biết rồi']])}
+ say('Cọc số '+(i+1),`Còn ${con} lú trống trong ${S.trai.lu.so} cái. Đặt chiều nay, sáng mai thăm trước ${LU_TRE} giờ, trễ là hao bớt.\nHôm nay ${TEN_NUOC[conNuoc(S)]}, trời ${WX[S.wx[S.day-1]][0].toLowerCase()}.${S.trai.lu.sotay[i].cuoi?`\nLần trước ở đây: ${lanCuoi(S.trai.lu.sotay[i].cuoi)}.`:''}`,
+ [...Object.entries(MOI).map(([m,{ten,gia:v}])=>[`Mồi ${ten.toLowerCase()} · ${gia(v)}`,()=>{lamLu('dat',i,()=>{datLu(S,i,m);fl(me.x,me.y-30,'Đã đặt lú, còn '+luRanh(S)+' cái')})},ly||(m=='cam'?'Rẻ, con gì cũng ăn chút đỉnh':duMoi(S,m)?'Mùi tanh, cua ưa lắm':'Hết hạn mức nợ'),!!ly||!duMoi(S,m)]),['Sổ tay đặt lú',soTay],['Thôi']])}
+// "2 con cua, 1 mớ ốc"
+const keCon=o=>Object.keys(LOAI).filter(k=>o[k]).map(k=>`${o[k]} ${k=='oc'?'mớ':'con'} ${LOAI[k]}`).join(', ');
+function xemLu(i){const r=keoLu(S,i),co=r.bat.length;
+ say('Kéo lú, cọc '+(i+1),(co?`Được ${keCon(demCon(r.bat))}.`:r.mat?'Lú không còn con nào.':'Lú trống trơn.')+(r.mat?`\nThăm trễ, thấy dấu ${r.mat} con đã sổng ra.`:''),[[co?'Bỏ vô giỏ':'Biết rồi'],['Sổ tay đặt lú',soTay]])}
+// sổ tay: từng cọc đã bắt được gì
+const lanCuoi=c=>`${TEN_NUOC[c.nuoc]}, ${WX[c.wx][0].toLowerCase()}, mồi ${MOI[c.moi].ten.toLowerCase()}: ${keCon(c.bat)||'không có gì'}`;
+function soTay(){const s=S.trai.lu.sotay,cot=Object.keys(LOAI),co=s.some(x=>x.lan);
+ say('Sổ tay đặt lú',co?'Đã bắt được ở từng cọc, tính từ lúc mở trại:':'Chưa ghi gì hết. Kéo cái lú đầu tiên lên là sổ tự ghi.',[['Gấp sổ']],null,0,1);if(!co)return;
+ $('dextra').innerHTML=`<table class="ss vu lu"><tr>${['Cọc','Cua','Cá lóc','Tôm càng','Ốc','Trống'].map(x=>`<th>${x}</th>`).join('')}</tr>${s.map((x,i)=>`<tr><td>${i+1}</td>${x.lan?cot.map(k=>`<td>${x[k]||'·'}</td>`).join('')+`<td>${x.trong}/${x.lan}</td>`:'<td colspan="5">chưa đặt</td>'}</tr>`).join('')}</table><div class="cuoi">${s.map((x,i)=>x.cuoi?`<p><b>Cọc ${i+1} lần cuối</b> ${lanCuoi(x.cuoi)}</p>`:'').join('')}</div>`}
 COC.forEach(([x,y],i)=>SPOTS.push({x:x-17,y,r:19,get n(){return tenViecCoc(i)},f:()=>cocUI(i)}));

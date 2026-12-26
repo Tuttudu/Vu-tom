@@ -55,7 +55,7 @@ with sync_playwright() as p:
         # ban luu cu that, chep tu cac doi truoc
         for v in('v1','v2','v3','v4','v5'):
             cu=json.loads((CU/f'{v}.json').read_text());mo();pg.evaluate('s=>localStorage.setItem(KEY,s)',json.dumps(cu));mo();s=tt();t=s['trai'];moi=cu;cu={**cu,**cu['trai'],'cost':{**cu['cost'],'maymoc':0}} if v>='v3' else cu
-            ok(s['v']==6 and s['lu']=={'dat':[0]*6,'tien':0} and s['trai']['lu']['so']==2 and s['trai']['chi']['lu']==0 and s['day']==cu['day'] and s['n']==cu['n'] and s['w']==cu['w'],f'{v}: sai phan vu')
+            ok(s['v']==6 and s['lu']=={'dat':[0]*6,'gio':[],'tien':0} and s['trai']['lu']['so']==2 and s['trai']['chi']['lu']==0 and s['day']==cu['day'] and s['n']==cu['n'] and s['w']==cu['w'],f'{v}: sai phan vu')
             ok(all(t[k]==cu[k] for k in('money','fans','gen','net','item')) and t['soVu']==(2 if v>='v3' else 1) and len(t['su'])==t['soVu']-1 and t['nghi'] is None,f'{v}: sai phan trai')
             ok((v>='v3' or s['dauTu']==t['dauTu']==cu['cost']['maymoc']) and 'maymoc' not in s['cost'] and gan(pg.evaluate('profit(S)'),-sum(x for k,x in cu['cost'].items() if k!='maymoc')),f'{v}: tien thiet bi chua tach khoi vu')
             ok(not any(k in s for k in('money','fans','gen','net','item')),f'{v}: con sot truong cu')
