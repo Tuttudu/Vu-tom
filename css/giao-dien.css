@@ -63,6 +63,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* cảnh báo trong hộp thoại: có dấu chấm than, không chỉ dựa vào màu */
 .canh{position:relative;margin-top:10px;padding:7px 10px 7px 40px;background:#a92a1d;color:#fff;line-height:1.1}
 .canh::before{content:"!";position:absolute;left:10px;top:50%;transform:translateY(-50%);width:20px;text-align:center;background:var(--gold);color:var(--ink);font-size:24px;line-height:26px}
+#bao{margin-top:10px;padding-top:8px;border-top:2px solid var(--tan)}#bao b{font-weight:400;color:var(--blue)}
+.thanh{height:18px;margin:4px 0 6px;background:#d2b47a;border:2px solid var(--ink)}.thanh u{display:block;height:100%;background:var(--ok)}.thanh.it u{background:var(--gold)}
+#bao .ly{color:var(--red);margin-bottom:4px}
 #step{display:flex;align-items:center;gap:10px;margin-top:10px}
 #step button{width:52px;height:46px;background:var(--tan);border:3px solid #b08b50;font-size:30px}
 #step output{font-size:36px;min-width:120px;text-align:center}

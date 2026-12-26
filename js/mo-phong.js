@@ -12,13 +12,20 @@ const WX={nang:['Nắng đẹp',1],nong:['Nắng gắt',1.15],may:['Nhiều mây
 const PRICE=[[250,45],[150,68],[100,88],[80,98],[60,112],[50,122],[40,136],[30,158],[25,170]];
 const rate=w=>.085*Math.pow(w,-.36);
 function price(w){const s=1000/w;if(s>=250)return 45*250/s;for(let i=1;i<PRICE.length;i++){const[a,p]=PRICE[i-1],[b,q]=PRICE[i];if(s>=b)return p+(q-p)*(a-s)/(a-b)}return 170}
+const BAN=2; // đổi cấu trúc S thì tăng số này và thêm bước chuyển vào nangCap
+// sổ ước lượng trong ngày: lon là số gam lớn thêm, mat là phần sức ăn mất theo từng lý do, qua là size, giá, bệnh lúc sáng
+const moiUoc=(w,m=1,b=0)=>({lon:0,mat:{},qua:{w,m,b}});
+// nhận bản lưu cũ, trả về bản dùng được hoặc null
+function nangCap(s){if(!s||!(s.v>=1&&s.v<=BAN))return null;
+ if(s.v<2)Object.assign(s,moiUoc(s.estW,s.market,s.sick?1:0));
+ s.v=BAN;return s}
 function newGame(d){
  const wx=['nang','nang'];
  while(wx.length<LAST+4){const p=wx.at(-1),r=R();wx.push(p=='bao'?(r<.5?'mua':'may'):p=='mua'?(r<.2?'bao':r<.5?'mua':r<.8?'may':'nang'):r<.45?'nang':r<.62?'nong':r<.82?'may':r<.95?'mua':'bao')}
  const n=d*1000;
- return{v:1,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,sludge:5,phb:7.9,health:92,on:1,fans:2,gen:0,net:0,
+ return{v:BAN,d,n,n0:n,w:1.5,estN:n,estW:1.5,day:1,h:6,o:6,gas:.2,algae:32,sludge:5,phb:7.9,health:92,on:1,fans:2,gen:0,net:0,
   money:80-n*.00012,cost:{giong:n*.00012,an:0,dien:0,xuly:0,maymoc:0,lai:0},income:0,sold:0,wx,market:1,fed:[0,0],tray:null,lastTray:'',lastKg:0,
-  item:{voi:2,vs:2,oxy:2},did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[],over:0,tips:{}}
+  item:{voi:2,vs:2,oxy:2},did:{},sick:null,cure:0,neighbor:0,outage:0,cuts:0,dead:0,kg:0,minO:6,hist:[],over:0,tips:{},...moiUoc(1.5)}
 }
 const bio=S=>S.n*S.w/1000;
 const ph=(S,h=S.h)=>S.phb+S.algae/100*1.1*Math.cos((h-15)/24*TAU);
@@ -36,18 +43,23 @@ function hour(S,h,dry){
  const x=S.n*Math.min(m,.5);S.n-=x;S.dead+=x;S.minO=Math.min(S.minO,S.o);
  if(!dry&&!off){const c=S.on*.02;S.money-=c;S.cost.dien+=c}
 }
-function appetite(S){return cl((S.o-1.5)/3,.15,1)*cl(1.15-S.gas*.09,.3,1)*(S.sick=='phan'?.5:S.sick=='dom'?.25:1)*cl(S.health/70,.4,1)*(S.wx[S.day-1]=='bao'?.75:1)}
+const sucAn=S=>({oxy:cl((S.o-1.5)/3,.15,1),gas:cl(1.15-S.gas*.09,.3,1),benh:S.sick=='phan'?.5:S.sick=='dom'?.25:1,yeu:cl(S.health/70,.4,1),mua:S.wx[S.day-1]=='bao'?.75:1}); // từng thứ làm tôm ăn yếu
+const appetite=S=>Object.values(sucAn(S)).reduce((a,b)=>a*b,1);
 const need=S=>bio(S)*rate(S.w)*1.5; // một cữ
 const advise=S=>S.estN*S.estW/1000*rate(S.estW)*1.5;
 // Phần người chơi được thấy: chỉ dùng số tôm ước lượng và các chỉ số trên bảng, không đụng S.n, S.w
 const anDuoc=S=>Math.min(1,appetite(S)*1.04); // tôm chịu ăn mấy phần một cữ
 const tangUoc=(S,kg,w=S.estW)=>kg*1000/(S.estN*1.25)*cl(1.08-S.estN*w/16e6,.7,1); // ăn chừng này kg thì mỗi con lớn thêm mấy gam
 const cuSeLo=S=>[0,1].filter(c=>!S.fed[c]&&c>=(cuAn(S.h)<0?1:cuAn(S.h))); // đi ngủ bây giờ thì bỏ những cữ nào
+function tangToiDa(S,w){let x=w;for(let i=0;i<2;i++)x+=tangUoc(S,S.estN*x/1000*rate(x)*1.5,x);return x-w} // no đủ hai cữ, nước tốt
+const giaUoc=(S,w,m,b)=>S.estN*w/1000*.97*price(w)*m*(b?.72:1)/1000; // ao đáng bao nhiêu triệu
+// ghi cữ này lớn thêm bao nhiêu, hụt bao nhiêu và vì đâu
+function ghiUoc(S,kg){const a=advise(S),tran=anDuoc(S),an=Math.min(kg/a,tran),them=tangUoc(S,a*an),f=sucAn(S),vi=Object.keys(f).reduce((x,y)=>f[y]<f[x]?y:x);
+ S.mat.thieu=(S.mat.thieu||0)+tran-an;S.mat[vi]=(S.mat[vi]||0)+1-tran;S.lon+=them;S.estW+=them}
 function feed(S,kg){
  const slot=S.h<HET_CU[0]?0:1,n=need(S)*appetite(S)*1.04,eat=Math.min(kg,n),left=(kg-eat)/kg;
- S.fed[slot]=1;S.kg+=kg;S.lastKg=kg;const c=kg*FEED;S.money-=c;S.cost.an+=c;
+ S.fed[slot]=1;ghiUoc(S,kg);S.kg+=kg;S.lastKg=kg;const c=kg*FEED;S.money-=c;S.cost.an+=c;
  S.w+=eat*1000/(S.n*1.25)*cl(1.08-bio(S)/16000,.7,1);
- S.estW+=Math.min(kg,advise(S))*1000/(S.estN*1.25);
  S.sludge=cl(S.sludge+(eat*.25+(kg-eat))*.045,0,100);S.algae=cl(S.algae+kg*.012,0,100);
  S.tray={left,hungry:eat/n>.97&&left<.02,at:S.h+1.5,seen:0};
 }
@@ -76,7 +88,10 @@ function night(S){ // ngủ tới 6 giờ sáng, trả về nhật ký
   else if(r<.23){S.market=Math.max(.75,S.market-.13);log.push('Tôm ra rộ khắp vùng, thương lái ép giá.')}
   else if(r<.27){S.item.vs++;log.push('Hội nuôi tôm ấp cho 1 gói vi sinh dùng thử.')}
  }
- const res={low:S.minO,dead:S.dead-d0,grow:S.w-w0,log};
+ const lo=[0,1].filter(c=>!S.fed[c]),q=S.qua;S.mat.bo=lo.length;
+ const res={low:S.minO,dead:S.dead-d0,grow:S.w-w0,log,lo,lon:S.lon,toiDa:Math.max(S.lon,tangToiDa(S,q.w)),vi:Object.keys(S.mat).reduce((x,y)=>S.mat[y]>S.mat[x]?y:x),
+  w0:q.w,w1:S.estW,gia0:giaUoc(S,q.w,q.m,q.b),gia1:giaUoc(S,S.estW,S.market,S.sick)};
+ Object.assign(S,moiUoc(S.estW,S.market,S.sick?1:0));
  S.dead0=S.dead;S.w0=S.w;S.did={};S.fed=[0,0];S.tray=null;S.hist.push([S.day,+S.w.toFixed(2),Math.round(S.n)]);
  return res
 }
