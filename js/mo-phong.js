@@ -39,6 +39,10 @@ function hour(S,h,dry){
 function appetite(S){return cl((S.o-1.5)/3,.15,1)*cl(1.15-S.gas*.09,.3,1)*(S.sick=='phan'?.5:S.sick=='dom'?.25:1)*cl(S.health/70,.4,1)*(S.wx[S.day-1]=='bao'?.75:1)}
 const need=S=>bio(S)*rate(S.w)*1.5; // một cữ
 const advise=S=>S.estN*S.estW/1000*rate(S.estW)*1.5;
+// Phần người chơi được thấy: chỉ dùng số tôm ước lượng và các chỉ số trên bảng, không đụng S.n, S.w
+const anDuoc=S=>Math.min(1,appetite(S)*1.04); // tôm chịu ăn mấy phần một cữ
+const tangUoc=(S,kg,w=S.estW)=>kg*1000/(S.estN*1.25)*cl(1.08-S.estN*w/16e6,.7,1); // ăn chừng này kg thì mỗi con lớn thêm mấy gam
+const cuSeLo=S=>[0,1].filter(c=>!S.fed[c]&&c>=(cuAn(S.h)<0?1:cuAn(S.h))); // đi ngủ bây giờ thì bỏ những cữ nào
 function feed(S,kg){
  const slot=S.h<HET_CU[0]?0:1,n=need(S)*appetite(S)*1.04,eat=Math.min(kg,n),left=(kg-eat)/kg;
  S.fed[slot]=1;S.kg+=kg;S.lastKg=kg;const c=kg*FEED;S.money-=c;S.cost.an+=c;

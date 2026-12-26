@@ -63,7 +63,7 @@ function tick(dt){
  if(m>.2){x/=Math.max(1,m);y/=Math.max(1,m);const v=96*dt;if(!solid(me.x+x*v,me.y))me.x+=x*v;if(!solid(me.x,me.y+y*v))me.y+=y*v;me.d=Math.abs(x)>Math.abs(y)?(x<0?1:2):(y<0?3:0);me.f=(me.f+dt*8)%4}else me.f=0;
  // đồng hồ: gio là số giờ trong game vừa trôi qua ở khung hình này
  const gio=choCuDau()?0:dt/GIAY_MOI_GIO[nhip],h0=Math.floor(S.h);S.h+=gio;if(Math.floor(S.h)>h0&&S.h<24)hour(S,Math.floor(S.h));
- if(S.h>=24){S.h=23.9;say('Khuya quá rồi','Mắt díp lại, bạn lết về nhà ngủ.',[['Ngủ',doSleep]]);return}
+ if(S.h>=24){S.h=23.9;say('Khuya quá rồi','Mắt díp lại, bạn lết về nhà ngủ.',[['Ngủ',doSleep]]);nhacBoCu();return}
  if(S.n<S.n0*.03){finish(1);return}
  // báo một lần khi còn 1 giờ là hết cữ mà chưa cho ăn
  const c=cuAn(S.h);if(c>=0&&!S.fed[c]&&S.h>=HET_CU[c]-1&&!S.did['bao'+c]){S.did['bao'+c]=1;fl(me.x,me.y-30,c?'Sắp hết cữ chiều!':'Sắp hết cữ sáng!');snd('bad')}
