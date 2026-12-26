@@ -129,3 +129,6 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .khoe canvas{position:relative;width:196px;height:154px;animation:bung .5s ease-out}.khoe b{position:relative;font-weight:400;font-size:28px;color:var(--cream)}
 @keyframes xoay{to{transform:rotate(360deg)}}@keyframes bung{0%{transform:scale(.2)}70%{transform:scale(1.15)}}
 @media(max-height:520px){.khoe{padding:6px 0}.khoe canvas{width:112px;height:88px}}
+.bo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.bo>div{display:flex;gap:8px;align-items:center;padding:5px 7px;background:#fff7e2;border:2px solid var(--tan)}.bo .chua{background:var(--tan)}
+.bo canvas{flex:none;width:70px;height:55px}.bo p{margin:0;font-size:.84em;line-height:1.05;color:#5f3f1d}.bo b{display:block;font-weight:400;font-size:1.15em;color:var(--blue)}.bo .chua b{color:var(--ink)}
+@media(max-width:560px){.bo{grid-template-columns:1fr;gap:4px}.bo>div{padding:2px 6px}.bo canvas{width:56px;height:44px}}

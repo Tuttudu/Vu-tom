@@ -33,7 +33,7 @@ const HIEM={
  xu:{ten:'đồng xu cũ',dv:'',nuoc:['kem'],cho:[3],goi:'Nước kém, lòng kênh cạn, mấy thứ chìm dưới bãi bùn nhiều ốc mới lòi ra.'},
  chai:{ten:'chai có lá thư',dv:'',troi:['mua','bao'],cho:[4,5],goi:'Ai thả trôi không biết. Mưa gió là tấp vô bờ.'},
  tuong:{ten:'tượng gỗ nhỏ',dv:'',nuoc:['lon'],troi:['may','bao'],cho:[1],goi:'Trôi từ trên nguồn về theo nước lớn, hay mắc trong đám bèo.'},
- lac:{ten:'lục lạc đồng',dv:'cái',nuoc:['kem'],troi:['nang','nong','may'],cho:[5],goi:'Chắc trâu nhà ai lội qua kênh làm rớt. Trời ráo, nước kém thì dễ thấy.'},
+ lac:{ten:'lục lạc đồng',dv:'cái',nuoc:['kem'],troi:['nang','nong','may'],cho:[5],goi:'Trâu lội qua kênh làm rớt. Trời ráo, nước kém, chỗ bờ cạn dễ thấy.'},
  rua:{ten:'rùa',dv:'con',troi:['nang','nong'],cho:[1,5],goi:'Trời nắng nó hay bò lên phơi mình gần đám bèo, bờ cạn.'}};
 const TEN_DO={...LOAI,...Object.fromEntries(Object.entries(HIEM).map(([k,h])=>[k,h.ten]))},DON_VI=k=>HIEM[k]?HIEM[k].dv:k=='oc'?'mớ':'con';
 // thả rùa: RUA_CHO đêm đầu chưa có gì, rồi RUA_DAI đêm sau chỗ đó hên: dễ dính hơn và dễ gặp món hiếm hơn

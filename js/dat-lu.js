@@ -35,7 +35,7 @@ const KE_HIEM={
  rua:'Con rùa già rụt cổ ngó mình. Ông bà nói gặp rùa thì thả, mấy bữa sau hên lắm.'};
 function khoeUI(r,sau){const k=r.hiem,h=HIEM[k];snd('hiem');
  say(r.moiGap?'Món lạ, mới gặp lần đầu!':'Trúng món hiếm!',KE_HIEM[k],[[k=='rua'?'Thả nó về kênh':h.gia?`Bỏ vô giỏ, bán được ${gia(h.gia)}`:'Cất vô hộp ở nhà',()=>{if(k=='rua')snd('splash');sau()}]],null,0,1);
- $('dextra').innerHTML=`<div class="khoe"><canvas width="28" height="22"></canvas><b>${h.ten}</b></div>`;$('dextra').querySelector('canvas').getContext('2d').drawImage(hinhHiem[k],0,0)}
+ $('dextra').innerHTML=`<div class="khoe"><canvas width="28" height="22"></canvas><b>${hoa(h.ten)}</b></div>`;$('dextra').querySelector('canvas').getContext('2d').drawImage(hinhHiem[k],0,0)}
 const datLai=(i,m)=>lamLu('dat',i,()=>{datLu(S,i,m);fl(me.x,me.y-30,'Đã đặt lú, còn '+luRanh(S)+' cái')});
 // giỏ đồ, mở ở tiệm cô Ba: bán hết, bán từng loài, hoặc để dành
 const keGio=S=>keCon(demCon(S.lu.gio));
@@ -43,7 +43,14 @@ function gioUI(){const o={};for(const c of S.lu.gio)o[c.k]=(o[c.k]||0)+1;const b
  say('Giỏ đồ bắt được',`${keGio(S)}. Đồ ngâm một đêm để được ${GIU_DO} ngày, ngâm lâu hơn thì ${GIU_DO-1} ngày.${hu.length?`\n${keCon(demCon(hu))} chỉ còn để được tới hết hôm nay.`:''}`,[[`Bán hết · ${gia(giaGio(S))}`,ban()],...(Object.keys(o).length>1?Object.keys(TEN_DO).filter(k=>o[k]).map(k=>[`Bán ${TEN_DO[k]} · ${gia(giaGio(S,k))}`,ban(k),`Có ${o[k]} ${DON_VI(k)}`]):[]),['Để dành',shopUI]],baS,1)}
 // sổ tay: từng cọc đã bắt được gì
 const lanCuoi=c=>`${TEN_NUOC[c.nuoc]}, ${WX[c.wx][0].toLowerCase()}, mồi ${MOI[c.moi].ten.toLowerCase()}${c.dem?`, ${c.dem} đêm`:''}: ${keCon(c.bat)||'không có gì'}`;
+const hoa=t=>t[0].toUpperCase()+t.slice(1);
+const nutBo=()=>[`Bộ sưu tập · ${Object.keys(HIEM).filter(k=>S.trai.lu.bo[k]).length}/${Object.keys(HIEM).length} món`,boSuuTap];
 function soTay(){const s=S.trai.lu.sotay,cot=Object.keys(LOAI),co=s.some(x=>x.lan);
- say('Sổ tay đặt lú',(S.lu.gio.length?`Trong giỏ có ${keGio(S)}.\n`:'')+(co?'Đã bắt được ở từng cọc, tính từ lúc mở trại:':'Chưa ghi gì hết. Kéo cái lú đầu tiên lên là sổ tự ghi.'),[['Gấp sổ']],null,0,1);if(!co)return;
+ say('Sổ tay đặt lú',(S.lu.gio.length?`Trong giỏ có ${keGio(S)}.\n`:'')+(co?'Đã bắt được ở từng cọc, tính từ lúc mở trại:':'Chưa ghi gì hết. Kéo cái lú đầu tiên lên là sổ tự ghi.'),[nutBo(),['Gấp sổ']],null,0,1);if(!co)return;
  $('dextra').innerHTML=`<table class="ss vu lu"><tr>${['Cọc','Cua','Cá lóc','Tôm càng','Ốc','Trống'].map(x=>`<th>${x}</th>`).join('')}</tr>${s.map((x,i)=>`<tr><td>${i+1}</td>${x.lan?cot.map(k=>`<td>${x[k]||'·'}</td>`).join('')+`<td>${x.trong}/${x.lan}</td>`:'<td colspan="5">chưa đặt</td>'}</tr>`).join('')}</table><div class="cuoi">${s.map((x,i)=>x.cuoi?`<p><b>Cọc ${i+1} lần cuối</b> ${lanCuoi(x.cuoi)}</p>`:'').join('')}</div>`}
+// bộ sưu tập: món chưa gặp là bóng đen kèm một gợi ý
+function boSuuTap(){const bo=S.trai.lu.bo,ks=Object.keys(HIEM);
+ say('Bộ sưu tập',ks.every(k=>bo[k])?'Đủ hết rồi, khúc kênh này chẳng còn giấu gì nữa.':'Món nào chưa gặp thì còn đen thui. Ngâm lú lâu thì dễ gặp hơn.',[['Về sổ tay',soTay],['Gấp sổ']],null,0,1);
+ $('dextra').innerHTML=`<div class="bo">${ks.map(k=>`<div class="${bo[k]?'':'chua'}"><canvas width="28" height="22"></canvas><p><b>${bo[k]?hoa(HIEM[k].ten)+(bo[k]>1?' ×'+bo[k]:''):'Chưa gặp'}</b>${bo[k]?HIEM[k].gia?'Bán được '+gia(HIEM[k].gia):k=='rua'?'Đã thả về kênh':'Cất trong hộp ở nhà':HIEM[k].goi}</p></div>`).join('')}</div>`;
+ [...$('dextra').querySelectorAll('canvas')].forEach((c,i)=>{const x=c.getContext('2d');x.drawImage(hinhHiem[ks[i]],0,0);if(!bo[ks[i]]){x.globalCompositeOperation='source-in';x.fillStyle='#1c1418';x.fillRect(0,0,28,22)}})}
 COC.forEach(([x,y],i)=>SPOTS.push({x:x-17,y,r:19,get n(){return tenViecCoc(i)},f:()=>cocUI(i)}));
