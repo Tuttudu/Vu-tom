@@ -4,7 +4,7 @@ Game quản lý ao tôm, pixel art góc nhìn từ trên xuống, chạy trên t
 
 ## Hiện trạng
 - JavaScript thuần: không framework, không bước build, không file ảnh. Hình vẽ bằng code trên canvas, font VT323 nhúng sẵn trong CSS. Mở thẳng `index.html` là chơi được, không cần máy chủ.
-- Nhịp thời gian: `GIAY_MOI_GIO` trong `js/trang-thai.js` (1 giờ game = 9, 6 hoặc 3 giây thật; người chơi chọn, nhớ ở khóa `vutom1_nhip`). Giờ hết cữ ăn: `HET_CU` trong `js/mo-phong.js`. Việc gì ảnh hưởng tới tôm phải tính theo giờ trong game, không theo giây thật.
+- Nhịp thời gian: `GIAY_MOI_GIO` trong `js/trang-thai.js` (1 giờ game = 9, 6 hoặc 3 giây thật; người chơi chọn, nhớ ở khóa `vutom1_nhip`). Giờ hết cữ ăn: `HET_CU` trong `js/mo-phong.js`. Việc gì ảnh hưởng tới tôm phải tính theo giờ trong game, không theo giây thật. Làm cùng một việc phải tốn số giờ game như nhau ở Vừa và Nhanh: tốc độ đi và việc nào chờ theo giây thật thì nhân hoặc chia cho `mauGap()`; ở Chậm người đi nhanh như Vừa.
 - Một ao, nhiều vụ nối tiếp, mỗi vụ 30 ngày. 1 ngày trong game ~ 3 ngày thật. Tiền tính bằng triệu đồng.
 
 ## Cấu trúc file

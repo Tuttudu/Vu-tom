@@ -1,5 +1,5 @@
 # Do mot ngay lam het moi viec can bao nhieu gio trong game: python3 tools/mot_ngay.py
-# Duong di tim tren ban do that (ham solid), di 96 px moi giay, viec dat va keo lu tinh GIO_LU. Doc bang thi dong ho dung nen khong tinh.
+# Duong di tim tren ban do that (ham solid), toc do di lay tu game (DI, mauGap), viec dat va keo lu tinh GIO_LU. Doc bang thi dong ho dung nen khong tinh.
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -13,7 +13,7 @@ DO='''()=>{const B=4,W=MW/B|0,H=MH/B|0,di=(a,b)=>{ // Dijkstra 8 huong
  const kich={
   'chi lo ao':[['bang tin',BANG],['cho an sang',AN,0,6,14],['xem sang an',SANG,0,'+1.5'],['co Ba',TIEM],['may bom',BOM],['cho an chieu',AN,0,14,21],['chai',AN],['xem sang an',SANG,0,'+1.5'],['tu dien',TU],['chu Sau',SAU],['ve nha',NHA]],
   'lo ao va 5 lu':[['bang tin',BANG],['cho an sang',AN,0,6,14],...lu([0,1,2,3,4],'keo',0),['may bom',BOM],['co Ba',TIEM],['xem sang an',SANG,0,'+1.5'],['cho an chieu',AN,0,14,21],['chai',AN],...lu([4,3,2,1,0],'dat',1),['xem sang an',SANG,0,'+1.5'],['tu dien',TU],['chu Sau',SAU],['ve nha',NHA]]};
- const out={v:{}};for(const nh of['cham','vua','nhanh'])for(const t in kich){let h=6,p=[108,142],an=0,ban=0,cho=0;const L=[];for(const[v,c,g=0,som=0,tre=24]of kich[t]){const d=di(p,c)/96/GIAY_MOI_GIO[nh];h+=d;ban+=d+g;const s=som=='+1.5'?an+1.5:som;if(h<s){cho+=s-h;h=s}h+=g;if(/cho an/.test(v))an=h;L.push([v,h,h-g>tre]);p=c}out.v[nh+' | '+t]={L,ban,cho,h}}return out}'''
+ const out={v:{}};for(const nh of['cham','vua','nhanh'])for(const t in kich){let h=6,p=[108,142],an=0,ban=0,cho=0;datNhip(nh);const L=[];for(const[v,c,g=0,som=0,tre=24]of kich[t]){const d=di(p,c)/(DI*mauGap())/GIAY_MOI_GIO[nh];h+=d;ban+=d+g;const s=som=='+1.5'?an+1.5:som;if(h<s){cho+=s-h;h=s}h+=g;if(/cho an/.test(v))an=h;L.push([v,h,h-g>tre]);p=c}out.v[nh+' | '+t]={L,ban,cho,h}}return out}'''
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox']);q=b.new_page();q.goto(PAGE,wait_until='domcontentloaded');r=q.evaluate(DO)['v'];b.close()
 g=lambda h:f'{int(h)}:{int(h%1*60):02d}'

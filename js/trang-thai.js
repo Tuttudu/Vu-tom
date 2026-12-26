@@ -2,6 +2,9 @@
 // Nhịp thời gian: 1 giờ trong game dài bao nhiêu giây thật. Muốn chỉnh nhịp thì sửa ở đây.
 const GIAY_MOI_GIO={cham:9,vua:6,nhanh:3},TEN_NHIP={cham:'Chậm',vua:'Vừa',nhanh:'Nhanh'},KEY_NHIP='vutom1_nhip';
 let nhip='vua';try{const k=localStorage.getItem(KEY_NHIP);if(Object.hasOwn(GIAY_MOI_GIO,k))nhip=k}catch{}
+// Làm cùng một việc thì tốn số giờ game như nhau ở Vừa và Nhanh: đồng hồ chạy mau gấp mấy thì người cũng làm mau gấp mấy. Ở Chậm thì đi như Vừa.
+const DI=96,mauGap=()=>Math.max(1,GIAY_MOI_GIO.vua/GIAY_MOI_GIO[nhip]); // DI: đi bộ, điểm ảnh mỗi giây thật ở Vừa
+const giayGio=()=>giu?Math.max(GIAY_MOI_GIO[nhip],GIAY_MOI_GIO.vua):GIAY_MOI_GIO[nhip]; // lúc giữ nút cho ăn nhanh thì đồng hồ không chạy mau hơn Vừa, để vẫn giữ đủ nửa giây
 function datNhip(k){nhip=k;try{localStorage.setItem(KEY_NHIP,k)}catch{}}
 const choCuDau=()=>S.day==1&&cuAn(S.h)==0&&!S.fed[0]&&duTien(S,FEED); // ngày đầu: đồng hồ đợi rải xong cữ sáng (trừ khi hết tiền mua cám)
 const $=i=>document.getElementById(i);
@@ -63,9 +66,9 @@ function tick(dt){
  if(!S||open||busy)return;
  // đi lại
  let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+joy[0],y=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0)+joy[1];const m=Math.hypot(x,y);
- if(m>.2&&!lam){x/=Math.max(1,m);y/=Math.max(1,m);const v=96*dt;if(!solid(me.x+x*v,me.y))me.x+=x*v;if(!solid(me.x,me.y+y*v))me.y+=y*v;me.d=Math.abs(x)>Math.abs(y)?(x<0?1:2):(y<0?3:0);me.f=(me.f+dt*8)%4}else me.f=0;
+ if(m>.2&&!lam){x/=Math.max(1,m);y/=Math.max(1,m);const k=mauGap(),b=Math.ceil(k),v=DI*k*dt/b;for(let i=0;i<b;i++){if(!solid(me.x+x*v,me.y))me.x+=x*v;if(!solid(me.x,me.y+y*v))me.y+=y*v} /* chia bước nhỏ cho khỏi xuyên vật cản */me.d=Math.abs(x)>Math.abs(y)?(x<0?1:2):(y<0?3:0);me.f=(me.f+dt*8*k)%4}else me.f=0;
  // đồng hồ: gio là số giờ trong game vừa trôi qua ở khung hình này
- const gio=lam?GIO_LU*Math.min(dt,LAM_GIAY-lam.t)/LAM_GIAY:choCuDau()?0:dt/GIAY_MOI_GIO[nhip],h0=Math.floor(S.h);S.h+=gio;if(Math.floor(S.h)>h0&&S.h<24)hour(S,Math.floor(S.h));
+ const gio=lam?GIO_LU*Math.min(dt,LAM_GIAY-lam.t)/LAM_GIAY:choCuDau()?0:dt/giayGio(),h0=Math.floor(S.h);S.h+=gio;if(Math.floor(S.h)>h0&&S.h<24)hour(S,Math.floor(S.h));
  if(S.h>=24){S.h=23.9;say('Khuya quá rồi','Mắt díp lại, bạn lết về nhà ngủ.',[['Ngủ',doSleep]]);nhacBoCu();return}
  if(S.n<S.n0*.03){finish(1);return}
  // báo một lần khi còn 1 giờ là hết cữ mà chưa cho ăn

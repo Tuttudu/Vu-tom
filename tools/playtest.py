@@ -142,6 +142,16 @@ NHIP='''async()=>{const loi=[],ok=(c,t)=>{if(!c)loi.push('nhip: '+t)},giay=n=>{f
  // co: hai con dau ca ngay khong ai duoi, hao phai nhu nhau o moi toc do
  const hao={};for(const k in GIAY_MOI_GIO){moi(3,8);datNhip(k);S.w=10;S.health=100;me.x=600;me.y=300;S.tips.co=1;birds.push({x:300,y:186,fly:0},{x:400,y:186,fly:0});const n0=S.n,luu=hour;hour=()=>{};while(S.h<16)tick(.02);hour=luu;hao[k]=+((1-S.n/n0)*100).toFixed(2)}
  const v=Object.values(hao);ok(Math.max(...v)-Math.min(...v)<.02,'co an khac nhau theo toc do');
+ // cung mot viec thi Vua va Nhanh ton so gio game nhu nhau; Cham thi di nhanh nhu Vua (diem anh moi giay that)
+ {const viec={},v={},het=setTimeout;for(const k in GIAY_MOI_GIO){const g=viec[k]={},dat=(h=8)=>{moi(3,h);datNhip(k);S.fed=[1,1];S.did.chuong=1};
+   dat();me.x=300;me.y=440;let n=0,h=S.h;keys.ArrowRight=1;while(me.x<500&&n<900){tick(.02);n++}keys.ArrowRight=0;g.di=S.h-h;v[k]=200/(n*.02);
+   dat();S.lu.dat[1]={moi:'cam',ngay:2,bat:[]};me.x=COC[1][0]-18;me.y=COC[1][1];h=S.h;act();for(let i=0;i<99&&lam;i++)tick(.02);g.keo=S.h-h;close();
+   dat();S.fed=[0,0];S.raiQua=[20,20];S.on=2;S.wx.fill('nang');me.x=190;me.y=215;h=S.h;near=target();nhanLam();for(let i=0;i<99&&!S.fed[0]&&!open;i++)tick(.02);ok(S.fed[0],'giu nut khong rai o '+k);g.giu=S.h-h;giu=0;
+   dat();sel=4;me.x=190;me.y=215;let ms=0;setTimeout=(f,t)=>{if(t>100&&t<1000)ms=t;return 0};useTool();setTimeout=het;g.chai=ms/1000/GIAY_MOI_GIO[k];sel=0}
+  for(const c in viec.vua)ok(viec.vua[c]>0&&Math.abs(viec.vua[c]-viec.nhanh[c])<.01,`viec ${c}: Vua ${viec.vua[c].toFixed(3)} gio, Nhanh ${viec.nhanh[c].toFixed(3)} gio`);
+  ok(Math.abs(v.cham-v.vua)<1&&Math.abs(v.vua-96)<2&&Math.abs(v.nhanh-2*v.vua)<4,'toc do di '+JSON.stringify(v));ok(Math.abs(viec.cham.keo-.5)<.01,'keo lu o Cham');
+  // di mau, khung hinh thua: khong duoc xuyen qua vat can hay xuong ao
+  datNhip('nhanh');for(const[x,y,p]of[[182,200,'ArrowUp'],[592,290,'ArrowUp'],[352,150,'ArrowDown'],[158,440,'ArrowUp'],[600,240,'ArrowRight']]){moi(3,8);S.fed=[1,1];S.did.chuong=1;me.x=x;me.y=y;const luu=solid(x,y);keys[p]=1;for(let i=0;i<40;i++){tick(.05);if(solid(me.x,me.y)){ok(luu,'dung trong vat can '+me.x+','+me.y);break}}keys[p]=0;if(p=='ArrowUp'&&y<300)ok(me.y>y-34,'xuyen vat can tu '+x+','+y+' toi '+me.y)}datNhip('vua')}
  // cup dien ban dem: khong may phat thi quat dung, co may phat thi quat van quay (co bot nuoc)
  for(const[gen,outage,h,quay]of[[0,0,20,2],[0,1,20,0],[1,1,20,2],[0,1,15,2]]){moi(6,h);S.on=2;S.outage=outage;S.trai.gen=gen;let n=0;const cu=wg.drawImage;wg.drawImage=function(a,...x){if(bot.includes(a))n++;return cu.call(this,a,...x)};draw();delete wg.drawImage;ok(n==quay,`quat ve quay ${n} dan, may phat ${gen}, cup dien ${outage}, ${h} gio`)}
  return{loi,hao}}'''

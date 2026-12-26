@@ -31,7 +31,7 @@ function useTool(){
  const k=TOOLS[sel][0],[x,y]=inP();
  if(k=='an')return feedUI();
  if(k=='chai'){if(S.did.chai)return fl(me.x,me.y-28,'Hôm nay chài rồi, để tôm yên');S.did.chai=1;nets.push({x,y,t:0});snd('splash');burst(x,y,'#fff',20);S.estW=S.w*(.97+R()*.06);S.estN=S.n*(.92+R()*.16);S.sampled=S.day;S.qua.w=Math.max(.5,S.estW-S.lon);S.hist.at(-1)[1]=S.qua.w;
-  setTimeout(()=>say('Mẻ chài',`Tôm cỡ ${num(1000/S.estW)} con/kg, nặng chừng ${dec(S.estW)} g.\nƯớc còn khoảng ${num(S.estN/1000)} nghìn con, tức ${num(S.estN*S.estW/1000)} kg trong ao.\n`+(S.sick=='dom'?'Vỏ có đốm trắng. Phải thu gấp!':S.sick=='phan'?'Ruột tôm trắng đục, đứt khúc.':S.health>75?'Vỏ bóng, ruột đầy. Tôm khỏe.':S.health>50?'Râu cụt, vỏ hơi nhám. Tôm đang bị stress.':'Tôm lờ đờ, vỏ mềm. Rất dễ dính bệnh!'),[['Biết rồi']]),900);return}
+  setTimeout(()=>say('Mẻ chài',`Tôm cỡ ${num(1000/S.estW)} con/kg, nặng chừng ${dec(S.estW)} g.\nƯớc còn khoảng ${num(S.estN/1000)} nghìn con, tức ${num(S.estN*S.estW/1000)} kg trong ao.\n`+(S.sick=='dom'?'Vỏ có đốm trắng. Phải thu gấp!':S.sick=='phan'?'Ruột tôm trắng đục, đứt khúc.':S.health>75?'Vỏ bóng, ruột đầy. Tôm khỏe.':S.health>50?'Râu cụt, vỏ hơi nhám. Tôm đang bị stress.':'Tôm lờ đờ, vỏ mềm. Rất dễ dính bệnh!'),[['Biết rồi']]),900/mauGap());return}
  if(!S.trai.item[k])return fl(me.x,me.y-28,'Hết rồi, qua cô Ba mua thêm');
  S.trai.item[k]--;snd('splash');burst(x,y,{voi:'#fff',vs:'#8fd070',oxy:'#bff0ff'}[k],34);
  if(k=='voi'){S.phb+=.35;fl(x,y,'pH tăng')}
