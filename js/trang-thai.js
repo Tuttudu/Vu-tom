@@ -31,9 +31,10 @@ function draw(){
  // ống nước, cầu ao, sàng ăn
  g.fillStyle='#17616f';g.fillRect(494,254,84,4);g.fillStyle='#3a93a3';g.fillRect(494,254,84,1);
  {const[x,y,w,H]=PIER;g.fillStyle='#4a2f22';for(let i=8;i<w;i+=20){g.fillRect(x+i,y+H,3,6)}g.fillStyle='#8b5a38';g.fillRect(x,y,w,H+2);for(let i=0;i<w;i+=6){g.fillStyle=i%12?'#c08a55':'#b07c49';g.fillRect(x+i,y,5,H)}g.fillStyle='#d9a76e';g.fillRect(x,y,w,1)}
- g.fillStyle='#4a2f22';g.fillRect(266,250,2,20);g.fillRect(266,250,14,2);g.strokeStyle='#eee6cc';g.strokeRect(273.5,264.5,13,8);g.fillStyle='#d8ceb0aa';g.fillRect(274,265,12,7);g.fillStyle='#eee6cc';g.fillRect(280,252,1,12);
+ g.fillStyle='#4a2f22';g.fillRect(266,250,2,20);g.fillRect(266,250,14,2);g.strokeStyle='#eee6cc';g.strokeRect(273.5,264.5,13,8);g.fillStyle='#d8ceb0aa';g.fillRect(274,265,12,7);g.fillStyle='#eee6cc';g.fillRect(280,252,1,12);denCau(h);
+ const song=hens.map(k=>[chick[(k.f|0)%2],k.x|0,k.y|0]);for(const b of birds)if(!b.fly)song.push([heron[0],b.x|0,b.y|0]);if(S)song.push([meS[me.d][me.f|0],Math.round(me.x),Math.round(me.y)]);veBong(h,wx,cx,cy,song);
  // vật thể xếp theo chiều sâu
- const L2=props.map(p=>[p[2],()=>{const sw=(p[0]==palms[0]||p[0]==palms[1]||p[0]==palms[2]);shadow(p[1],p[2],p[3]||8);g.drawImage(p[0],Math.round(p[1]-p[0].width/2),p[2]-p[0].height+1+(sw?0:p[0]==baS||p[0]==sauS?(Math.sin(T*2)>0?0:1):0))}]);
+ const L2=props.map(p=>[p[2],()=>{const sw=(p[0]==palms[0]||p[0]==palms[1]||p[0]==palms[2]);shadow(p[1],p[2],p[3]||8);g.drawImage(p[0],Math.round(p[1]-p[0].width/2),p[2]-p[0].height+1+(sw?0:p[0]==baS||p[0]==sauS?(Math.sin(T*2)>0?0:1):0));sangCua(p[0],h)}]);
  if(S)L2.push([me.y,()=>{shadow(me.x,me.y,6);g.drawImage(meS[me.d][me.f|0],Math.round(me.x)-9,Math.round(me.y)-26)}]);
  for(const k of hens)L2.push([k.y,()=>{const m=k.tx<k.x;g.save();g.translate(k.x|0,k.y|0);if(m)g.scale(-1,1);g.drawImage(chick[(k.f|0)%2],-6,-11);g.restore()}]);
  for(const b of birds)L2.push([b.fly?999:b.y,()=>g.drawImage(heron[b.fly?1:0],b.x-12|0,(b.y-19+(b.fly?Math.sin(T*14)*2:0))|0)]);
@@ -44,12 +45,11 @@ function draw(){
  if(S&&!open){const mark=(x,y)=>{const k=Math.sin(T*5)*2|0;g.fillStyle='#2b1a1c';g.fillRect(x-3,y-1+k,6,12);g.fillStyle='#f0b02e';g.fillRect(x-2,y+k,4,6);g.fillRect(x-2,y+8+k,4,2)};if(S.tray&&!S.tray.seen&&S.h>=S.tray.at)mark(280,236);if(S.sick=='dom')mark(158,374);if(S.o<3.5&&S.on<S.fans)mark(182,134)}
  g.setTransform(1,0,0,1,0,0);
  if(rain){g.fillStyle='rgba(215,240,255,.6)';for(let i=0;i<rain*(calm?25:90);i++){const x=(hsh(i,1)*VW*1.3-T*60-cx+VW*9)%VW,y=(hsh(i,2)*VH+T*330)%VH;g.fillRect(x|0,y|0,1,5)}g.fillStyle=`rgba(40,60,90,${rain*.11})`;g.fillRect(0,0,VW,VH)}
- // chiều tối và đèn
- const nt=h<17?0:h<20?(h-17)/3:1;if(nt>0){const u=cl(nt*1.6,0,1);dg.globalCompositeOperation='copy';dg.fillStyle=nt<.55?`rgba(210,110,50,${.2*u})`:`rgba(18,24,74,${.24+.36*(nt-.55)/.45})`;dg.fillRect(0,0,VW,VH);dg.globalCompositeOperation='destination-out';
-  if(nt>.5)for(const[x,y,r]of[[84,98,44],[134,98,40],[488,112,60],[182,164,34],[270,262,42],[130,424,44],[me.x,me.y-10,34]])for(const k of[1,.86,.72,.56,.38]){dg.fillStyle='rgba(0,0,0,.2)';dg.beginPath();dg.arc(x-cx,y-cy,r*k,0,TAU);dg.fill()}g.drawImage(dark,0,0)}
  if(wx=='nong'&&h<17){g.fillStyle='rgba(255,200,80,.09)';g.fillRect(0,0,VW,VH)}
+ // tông màu theo giờ, đèn, đom đóm
+ veSang(h,wx,cx,cy);g.translate(-cx,-cy);veDom(h,wx);g.setTransform(1,0,0,1,0,0);
 }
-const shadow=(x,y,r)=>{g.fillStyle='rgba(20,30,20,.25)';g.fillRect(x-r|0,y-2,r*2,4);g.fillRect((x-r|0)-2,y-1,r*2+4,2)};
+const shadow=(x,y,r)=>{g.fillStyle='rgba(20,30,20,.2)';g.fillRect(x-r|0,y-2,r*2,4);g.fillRect((x-r|0)-2,y-1,r*2+4,2)};
 function burst(x,y,c,n=16,up=40){for(let i=0;i<n;i++)parts.push({x:x+(R()-.5)*30,y:y+(R()-.5)*16,vx:(R()-.5)*30,vy:-R()*up,c,s:R()<.5?1:2,t:.6+R()*.5})}
 
 function tick(dt){
